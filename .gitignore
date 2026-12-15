@@ -1,0 +1,29 @@
+# 系统和编辑器
+.DS_Store
+Thumbs.db
+*.swp
+
+# 依赖和临时文件
+node_modules/
+*.log
+/tmp/
+
+# 服务器存下的试玩记录（含玩家作答，不进仓库）
+/data/
+server/data/
+
+# 密钥和本地配置，一律不进仓库
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+claude-key.txt
+*-key.txt
+
+# Cloudflare wrangler 本地状态
+.wrangler/
+
+# Lean 构建产物
+.lake/

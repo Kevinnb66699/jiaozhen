@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>较真试玩原型</title>
+<meta name="claude:search" content="中文逻辑解谜小游戏《较真》的试玩原型，共六关。玩家用积木把日常的一句话拼成精确的说法，或者搭出一个小世界来抓出 AI 写错的地方；所有判定事先由 Lean 定理证明器算好并核验。页面像一本方格作业本，过关时盖一枚红色印章。">
+<style>
+:root {
+  /* 一本方格作业本：玩家用蓝墨水作答，较真用橙色批注，Lean 盖朱红印章。单栏，手机优先。 */
+  --paper: #f2f5f0;
+  --grid: #e1e8df;
+  --sheet: #fffffb;
+  --ink: #1a2130;
+  --muted: #586273;
+  --rule: #cfd8ce;
+  --blue: #2245a0;
+  --blue-wash: #e7edfb;
+  --amber: #a4530a;
+  --amber-wash: #fbf0e3;
+  --seal: #bf3520;
+  --yes: #1f6f45;
+  --yes-wash: #e0f1e6;
+  --no: #5a6373;
+  --no-wash: #e9edf2;
+  --code: #eef1f5;
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-var: "Times New Roman", "STIX Two Text", Georgia, serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.7 var(--font-body);
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; display: grid; gap: 22px; }
+:focus-visible { outline: 3px solid #e0a106; outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; }
+p { margin: 0; }
+
+/* 顶栏 */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; letter-spacing: .12em; display: flex; align-items: baseline; gap: 10px; }
+.brand small { font-family: var(--font-body); font-weight: 500; font-size: .75rem; letter-spacing: 0; color: var(--muted); }
+.dots { display: flex; gap: 6px; }
+.dot { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; border: 1.5px solid var(--rule); background: var(--sheet); color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.dot.cur { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+.dot.done { background: var(--seal); border-color: var(--seal); color: #fff; }
+.dot.skip { background: var(--no-wash); color: var(--no); text-decoration: line-through; }
+
+/* 开始页 */
+.hero { padding: 24px 0 4px; display: grid; gap: 20px; }
+.title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(4.2rem, 24vw, 7.5rem); line-height: 1; letter-spacing: .04em; display: flex; align-items: flex-start; gap: 18px; }
+.lede { font-size: 1.22rem; line-height: 1.6; max-width: 26em; text-wrap: balance; }
+.cast { margin: 0; display: grid; }
+.cast div { display: grid; grid-template-columns: 4.4em 1fr; gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--rule); }
+.cast div:last-child { border-bottom: 1px solid var(--rule); }
+.cast dt { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; color: var(--blue); }
+.cast dt.c-critic { color: var(--amber); }
+.cast dt.c-seal { color: var(--seal); font-family: var(--font-var); font-style: italic; }
+.cast dd { margin: 0; }
+.start-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.start-row label { width: 100%; font-size: .9rem; color: var(--muted); }
+.start-row input { width: 10em; }
+input[type=text], textarea { font: inherit; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); }
+textarea { width: 100%; min-height: 88px; resize: vertical; }
+.meta { color: var(--muted); font-size: .92rem; }
+.host { background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 16px; }
+.host summary { cursor: pointer; font-weight: 600; }
+.host ol { padding-left: 1.3em; margin: 10px 0; display: grid; gap: 6px; }
+.fine { font-size: .85rem; color: var(--muted); }
+
+/* 按钮 */
+.btn { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.btn:hover { background: #f4f6f8; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2b3446; }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn.small { padding: 6px 14px; font-size: .92rem; border-color: var(--blue); color: var(--blue); }
+.btn.link { border: none; background: none; padding: 6px 2px; color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.btn.link:hover { color: var(--ink); background: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 16px; }
+.aside { color: var(--muted); font-size: .86rem; }
+
+/* 题目 */
+.level { display: grid; gap: 8px; }
+.eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; }
+.tag { padding: 1px 10px; border-radius: 999px; font-weight: 700; font-size: .82rem; }
+.tag.build { background: var(--blue-wash); color: var(--blue); }
+.tag.hunt { background: var(--amber-wash); color: var(--amber); }
+.level h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 1.55rem; line-height: 1.3; }
+.setting { color: var(--muted); }
+.original { margin: 6px 0 0; padding: 14px 18px 16px; border-left: 4px solid var(--ink); background: var(--sheet); }
+.original .label { display: block; font-size: .78rem; color: var(--muted); letter-spacing: .2em; }
+.original p { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.45rem, 5.6vw, 1.9rem); line-height: 1.45; text-wrap: balance; }
+
+/* 作答区：白纸，左边一道蓝色页边线 */
+.sheet { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; padding: 18px 18px 18px 28px; box-shadow: 0 10px 24px -20px rgba(26, 33, 48, .5); }
+.sheet::before { content: ""; position: absolute; left: 13px; top: 0; bottom: 0; width: 2px; background: var(--blue-wash); }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sheet-head h3 { margin: 0; font-size: 1rem; letter-spacing: .1em; }
+.sentence { margin: 12px 0 4px; font-size: 1.1rem; line-height: 2.7; }
+.fixed { white-space: pre-wrap; }
+.v { font-family: var(--font-var); font-style: italic; font-weight: 400; font-size: 1.12em; padding: 0 1px; }
+.tile { font: inherit; font-size: 1.02rem; line-height: 1.55; display: inline-block; padding: 2px 10px; margin: 0 4px; border-radius: 6px; border: 1.5px dashed var(--blue); background: transparent; color: var(--blue); cursor: pointer; vertical-align: baseline; }
+.tile .q { display: inline-block; min-width: 2.2em; font-weight: 700; }
+.tile.filled { border-style: solid; background: var(--blue-wash); font-weight: 600; }
+.tile.none { border-style: dotted; border-color: var(--muted); color: var(--muted); background: transparent; font-weight: 400; }
+.tile.active { box-shadow: 0 0 0 3px rgba(34, 69, 160, .22); }
+.tile:disabled { cursor: default; }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; margin: 6px 0 4px; border-radius: 8px; background: var(--blue-wash); }
+.tray-label { font-size: .88rem; color: var(--blue); }
+.opt { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1.5px solid var(--blue); background: var(--sheet); color: var(--blue); cursor: pointer; }
+.opt.on { background: var(--blue); color: #fff; }
+.opt.on .v { color: #fff; }
+.swap-row { margin-top: 4px; }
+.lean-row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; }
+code.lean { font-family: var(--font-mono); font-size: .9rem; padding: 3px 8px; border-radius: 6px; background: var(--code); color: #24304a; overflow-wrap: anywhere; }
+pre.lean { font-family: var(--font-mono); font-size: .8rem; line-height: 1.55; background: var(--code); color: #24304a; padding: 10px 12px; border-radius: 6px; overflow-x: auto; white-space: pre; margin: 8px 0; }
+.hint { margin-top: 12px; padding: 8px 12px; border-radius: 6px; background: var(--blue-wash); color: var(--blue); }
+
+/* 较真的批注 */
+.critic { display: flex; gap: 12px; align-items: flex-start; }
+.badge { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--amber); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: 1.1rem; }
+.say b { display: block; font-family: var(--font-display); font-size: 1.22rem; line-height: 1.4; color: var(--amber); margin-bottom: 2px; }
+.claim { display: grid; gap: 10px; padding: 14px 16px; background: var(--amber-wash); border-left: 4px solid var(--amber); border-radius: 4px; }
+.claim .say b { font-size: 1rem; }
+.ai-sentence { font-size: 1.12rem; font-weight: 600; }
+.task { line-height: 1.7; }
+.ai-sentence, .why, .say, .task, .setting, .mine { text-wrap: pretty; }
+
+/* 结果 */
+.result { padding: 18px; border-radius: 4px; display: grid; gap: 14px; outline: none; }
+.result.bad { background: var(--amber-wash); border-left: 4px solid var(--amber); }
+.result.ok { display: block; background: var(--sheet); border: 1px solid var(--rule); }
+.result.ok > * + * { margin-top: 12px; }
+.result.ok h3 { margin: 4px 0 0; font-family: var(--font-display); font-weight: 900; font-size: 1.6rem; color: var(--seal); }
+.result.stale > :not(.stale-note) { opacity: .55; }
+.stale-note { font-size: .88rem; font-weight: 600; color: var(--amber); }
+.mine { line-height: 1.9; }
+.who { font-weight: 700; margin-right: 8px; }
+.verdicts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; clear: both; }
+.verdicts li { display: grid; gap: 4px; padding: 10px 14px; background: var(--sheet); border-radius: 6px; border: 1px solid var(--rule); }
+.v-head { display: flex; align-items: center; gap: 4px; }
+.chip { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: .82rem; font-weight: 700; line-height: 1.7; }
+.chip.yes { background: var(--yes-wash); color: var(--yes); }
+.chip.no { background: var(--no-wash); color: var(--no); }
+.why { color: var(--muted); font-size: .94rem; }
+details summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+
+/* 印章 */
+.seal { float: right; margin: -2px 0 12px 16px; width: 86px; height: 86px; border: 3px solid var(--seal); border-radius: 12px; color: var(--seal); display: grid; place-content: center; text-align: center; font-family: var(--font-display); font-weight: 900; font-size: 1.02rem; line-height: 1.18; transform: rotate(-9deg); box-shadow: inset 0 0 0 3px var(--sheet), inset 0 0 0 5px var(--seal); background: var(--sheet); animation: stamp .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+.seal > span:first-child { font-family: var(--font-var); font-style: italic; font-weight: 700; }
+.seal-mini { float: none; margin: .35em 0 0; width: 62px; height: 62px; font-size: .78rem; border-width: 2.5px; animation-delay: .25s; }
+@keyframes stamp { 0% { transform: rotate(-9deg) scale(2.1); opacity: 0; } 60% { opacity: 1; } 100% { transform: rotate(-9deg) scale(1); opacity: 1; } }
+
+/* 世界 */
+.world { margin: 0; padding: 14px; background: var(--sheet); border: 1px dashed var(--rule); border-radius: 6px; }
+.world.plain { margin-top: 12px; padding: 4px 0 0; border: none; background: none; }
+.world figcaption { font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+.ents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ent { display: grid; gap: 6px; text-align: center; padding: 10px 8px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
+.ent-name { font-weight: 700; }
+.flag { font: inherit; font-size: .88rem; padding: 4px 6px; border-radius: 6px; border: 1.5px solid var(--rule); background: var(--paper); color: var(--muted); }
+.flag.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.flag { cursor: pointer; }
+button.flag:hover { border-color: var(--ink); }
+.grid-wrap { overflow-x: auto; }
+.grid { border-collapse: separate; border-spacing: 6px; margin: 0 auto; }
+.grid th { font-size: .85rem; font-weight: 600; color: var(--muted); white-space: nowrap; padding: 0 4px; }
+.grid td { padding: 0; }
+.cell { width: 66px; height: 44px; display: grid; place-items: center; border-radius: 8px; border: 1.5px solid var(--rule); background: var(--paper); color: var(--muted); font: inherit; font-size: .9rem; font-weight: 600; }
+.cell.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.cell { cursor: pointer; }
+button.cell:hover { border-color: var(--ink); }
+.arrows { display: block; width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
+.arrows .node { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.arrows text { font: 600 15px var(--font-body); fill: var(--ink); }
+.arrows .edge { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.arrows .edge.self { stroke: var(--amber); stroke-width: 2; }
+.arrows .ah { fill: var(--ink); }
+.arrows .ah.self { fill: var(--amber); }
+.legend, .edge-list { margin-top: 6px; font-size: .85rem; color: var(--muted); text-align: center; }
+
+/* 结束页 */
+.end { display: grid; gap: 20px; }
+.end h2 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 900; font-size: 1.8rem; }
+.summary-wrap { overflow-x: auto; }
+.summary { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--sheet); }
+.summary th, .summary td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.summary th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.q { display: grid; gap: 8px; }
+.q p { font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { font: inherit; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--sheet); color: var(--ink); cursor: pointer; }
+.choice.on { border-color: var(--blue); background: var(--blue); color: #fff; }
+.copybox { font-family: var(--font-mono); font-size: .8rem; min-height: 180px; }
+.lvl-foot { display: flex; justify-content: flex-end; }
+
+@media (max-width: 420px) {
+  .sheet { padding: 16px 12px 16px 22px; }
+  .sheet::before { left: 9px; }
+  .cell { width: 58px; }
+  .sentence { font-size: 1.04rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p>正在载入……</p></main>
+<noscript><p style="padding:16px">这个试玩原型需要开启 JavaScript 才能玩。</p></noscript>
+<script>
+(() => {
+'use strict';
+const VERDICTS = {"levels":{"L1":{"mode":"build","worlds":8,"combos":{"0-0":{"eq":true,"thm":"theorem L1_c0_equiv : ∀ w, w < 8 → (L1.c0 w ↔ L1.intent w) := by decide"},"0-1":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L1_c1_counter : L1.c1 0 ∧ ¬ L1.intent 0 := by decide"},"1-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L1_c2_counter : L1.c2 1 ∧ ¬ L1.intent 1 := by decide"},"1-1":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L1_c3_counter : L1.c3 0 ∧ ¬ L1.intent 0 := by decide"}}},"L2":{"mode":"build","worlds":512,"combos":{"0-0-0":{"eq":false,"w":273,"kind":"loose","s":true,"i":false,"thm":"theorem L2_c0_counter : L2.c0 273 ∧ ¬ L2.intent 273 := by decide"},"0-0-1":{"eq":true,"thm":"theorem L2_c1_equiv : ∀ w, w < 512 → (L2.c1 w ↔ L2.intent w) := by decide"},"0-1-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L2_c2_counter : L2.c2 1 ∧ ¬ L2.intent 1 := by decide"},"0-1-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L2_c3_counter : L2.c3 1 ∧ ¬ L2.intent 1 := by decide"},"1-0-0":{"eq":false,"w":7,"kind":"strict","s":false,"i":true,"thm":"theorem L2_c4_counter : ¬ L2.c4 7 ∧ L2.intent 7 := by decide"},"1-0-1":{"eq":false,"w":7,"kind":"strict","s":false,"i":true,"thm":"theorem L2_c5_counter : ¬ L2.c5 7 ∧ L2.intent 7 := by decide"},"1-1-0":{"eq":false,"w":73,"kind":"loose","s":true,"i":false,"thm":"theorem L2_c6_counter : L2.c6 73 ∧ ¬ L2.intent 73 := by decide"},"1-1-1":{"eq":false,"w":73,"kind":"loose","s":true,"i":false,"thm":"theorem L2_c7_counter : L2.c7 73 ∧ ¬ L2.intent 73 := by decide"}}},"L3":{"mode":"build","worlds":512,"combos":{"0-0-0-0":{"eq":true,"thm":"theorem L3_c0_equiv : ∀ w, w < 512 → (L3.c0 w ↔ L3.intent w) := by decide"},"0-0-0-1":{"eq":false,"w":14,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c1_counter : L3.c1 14 ∧ ¬ L3.intent 14 := by decide"},"0-0-1-0":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c2_counter : L3.c2 0 ∧ ¬ L3.intent 0 := by decide"},"0-0-1-1":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c3_counter : L3.c3 0 ∧ ¬ L3.intent 0 := by decide"},"0-0-2-0":{"eq":false,"w":73,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c4_counter : L3.c4 73 ∧ ¬ L3.intent 73 := by decide"},"0-0-2-1":{"eq":false,"w":7,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c5_counter : L3.c5 7 ∧ ¬ L3.intent 7 := by decide"},"0-1-0-0":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c6_counter : ¬ L3.c6 74 ∧ L3.intent 74 := by decide"},"0-1-0-1":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c7_counter : ¬ L3.c7 74 ∧ L3.intent 74 := by decide"},"0-1-1-0":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c8_counter : ¬ L3.c8 74 ∧ L3.intent 74 := by decide"},"0-1-1-1":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c9_counter : ¬ L3.c9 74 ∧ L3.intent 74 := by decide"},"0-1-2-0":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c10_counter : ¬ L3.c10 74 ∧ L3.intent 74 := by decide"},"0-1-2-1":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c11_counter : ¬ L3.c11 74 ∧ L3.intent 74 := by decide"},"1-0-0-0":{"eq":false,"w":2,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c12_counter : L3.c12 2 ∧ ¬ L3.intent 2 := by decide"},"1-0-0-1":{"eq":false,"w":2,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c13_counter : L3.c13 2 ∧ ¬ L3.intent 2 := by decide"},"1-0-1-0":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c14_counter : L3.c14 0 ∧ ¬ L3.intent 0 := by decide"},"1-0-1-1":{"eq":false,"w":0,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c15_counter : L3.c15 0 ∧ ¬ L3.intent 0 := by decide"},"1-0-2-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c16_counter : L3.c16 1 ∧ ¬ L3.intent 1 := by decide"},"1-0-2-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c17_counter : L3.c17 1 ∧ ¬ L3.intent 1 := by decide"},"1-1-0-0":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c18_counter : ¬ L3.c18 74 ∧ L3.intent 74 := by decide"},"1-1-0-1":{"eq":false,"w":74,"kind":"strict","s":false,"i":true,"thm":"theorem L3_c19_counter : ¬ L3.c19 74 ∧ L3.intent 74 := by decide"},"1-1-1-0":{"eq":false,"w":6,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c20_counter : L3.c20 6 ∧ ¬ L3.intent 6 := by decide"},"1-1-1-1":{"eq":false,"w":36,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c21_counter : L3.c21 36 ∧ ¬ L3.intent 36 := by decide"},"1-1-2-0":{"eq":false,"w":7,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c22_counter : L3.c22 7 ∧ ¬ L3.intent 7 := by decide"},"1-1-2-1":{"eq":false,"w":73,"kind":"loose","s":true,"i":false,"thm":"theorem L3_c23_counter : L3.c23 73 ∧ ¬ L3.intent 73 := by decide"}}},"L4":{"mode":"build","worlds":64,"combos":{"0-0-0-0":{"eq":true,"thm":"theorem L4_c0_equiv : ∀ w, w < 64 → (L4.c0 w ↔ L4.intent w) := by decide"},"0-0-0-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c1_counter : L4.c1 1 ∧ ¬ L4.intent 1 := by decide"},"0-0-1-0":{"eq":false,"w":9,"kind":"strict","s":false,"i":true,"thm":"theorem L4_c2_counter : ¬ L4.c2 9 ∧ L4.intent 9 := by decide"},"0-0-1-1":{"eq":false,"w":9,"kind":"strict","s":false,"i":true,"thm":"theorem L4_c3_counter : ¬ L4.c3 9 ∧ L4.intent 9 := by decide"},"0-1-0-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c4_counter : L4.c4 1 ∧ ¬ L4.intent 1 := by decide"},"0-1-0-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c5_counter : L4.c5 1 ∧ ¬ L4.intent 1 := by decide"},"0-1-1-0":{"eq":false,"w":9,"kind":"strict","s":false,"i":true,"thm":"theorem L4_c6_counter : ¬ L4.c6 9 ∧ L4.intent 9 := by decide"},"0-1-1-1":{"eq":false,"w":9,"kind":"strict","s":false,"i":true,"thm":"theorem L4_c7_counter : ¬ L4.c7 9 ∧ L4.intent 9 := by decide"},"1-0-0-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c8_counter : L4.c8 1 ∧ ¬ L4.intent 1 := by decide"},"1-0-0-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c9_counter : L4.c9 1 ∧ ¬ L4.intent 1 := by decide"},"1-0-1-0":{"eq":false,"w":11,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c10_counter : L4.c10 11 ∧ ¬ L4.intent 11 := by decide"},"1-0-1-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c11_counter : L4.c11 1 ∧ ¬ L4.intent 1 := by decide"},"1-1-0-0":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c12_counter : L4.c12 1 ∧ ¬ L4.intent 1 := by decide"},"1-1-0-1":{"eq":false,"w":1,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c13_counter : L4.c13 1 ∧ ¬ L4.intent 1 := by decide"},"1-1-1-0":{"eq":false,"w":10,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c14_counter : L4.c14 10 ∧ ¬ L4.intent 10 := by decide"},"1-1-1-1":{"eq":false,"w":11,"kind":"loose","s":true,"i":false,"thm":"theorem L4_c15_counter : L4.c15 11 ∧ ¬ L4.intent 11 := by decide"}}},"L5":{"mode":"hunt","worlds":512,"intentTbl":"00000001000000110000010100001111000100010011001101010101111111110000001100000011000011110000111100110011001100111111111111111111000001010000111100000101000011110101010111111111010101011111111100001111000011110000111100001111111111111111111111111111111111110001000100110011010101011111111100010001001100110101010111111111001100110011001111111111111111110011001100110011111111111111111101010101111111110101010111111111010101011111111101010101111111111111111111111111111111111111111111111111111111111111111111111111","aiTbl":"00000001000000010000000100000001000000010000000100000001111111110000000100000001000000010000000100000001000000010000000111111111000000010000000100000001000000010000000100000001000000011111111100000001000000010000000100000001000000010000000100000001111111110000000100000001000000010000000100000001000000010000000111111111000000010000000100000001000000010000000100000001000000011111111100000001000000010000000100000001000000010000000100000001111111111111111111111111111111111111111111111111111111111111111111111111","thms":["theorem L5_intent_table : ∀ w, w < 512 → decide (L5.intent w) = L5.intentTable.testBit w := by decide","theorem L5_ai_table : ∀ w, w < 512 → decide (L5.ai w) = L5.aiTable.testBit w := by decide"],"winning":174},"L6":{"mode":"hunt","worlds":64,"intentTbl":"1000000011000000101000001111000010001000110011001010101011111111","aiTbl":"1111111101010101001100110001000100001111000001010000001100000001","thms":["theorem L6_intent_table : ∀ w, w < 64 → decide (L6.intent w) = L6.intentTable.testBit w := by decide","theorem L6_ai_table : ∀ w, w < 64 → decide (L6.ai w) = L6.aiTable.testBit w := by decide"],"winning":38}},"lean":"Lean (version 4.35.0, Release)","generatedAt":"2026-12-12T03:09:51.465Z","theorems":56,"axioms":["propext","Quot.sound"],"comparisons":19688,"checkMs":4930};
+// 《较真》试玩原型：关卡定义和逻辑。
+// 网页和生成 Lean 文件的脚本共用这一份。改关卡只改这里，然后重新运行 build/gen.mjs 和 build/build.mjs。
+
+const NAMES = {
+  person: ['小明', '小红', '小刚'],
+  key: ['钥匙 A', '钥匙 B', '钥匙 C'],
+  door: ['门 1', '门 2', '门 3'],
+  day: ['周一', '周二', '周三'],
+};
+const WHO = { person: '谁', key: '哪把钥匙', door: '哪扇门', day: '哪一天' };
+const R3 = [0, 1, 2];
+const list = (a) => a.join('、');
+
+// ---------- 命题的语法树 ----------
+const all = (v, dom, b) => ({ t: 'all', v, dom, b });
+const ex = (v, dom, b) => ({ t: 'ex', v, dom, b });
+const and = (a, b) => ({ t: 'and', a, b });
+const imp = (a, b) => ({ t: 'imp', a, b });
+const not = (a) => ({ t: 'not', a });
+const neq = (a, b) => ({ t: 'neq', a, b });
+const atom = (p, ...args) => ({ t: 'atom', p, args });
+const Q = (opt, v, dom, b) => (opt.q === 'all' ? all(v, dom, b) : ex(v, dom, b));
+
+// 世界用一个整数编码：每个事实占一位。一元谓词占 base+i 位，二元谓词占 base+3i+j 位。
+function bitOf(atoms, p, args) {
+  const a = atoms[p];
+  return a.base + (a.arity === 1 ? args[0] : args[0] * 3 + args[1]);
+}
+function has(w, atoms, p, ...args) {
+  return ((w >> bitOf(atoms, p, args)) & 1) === 1;
+}
+
+// JS 求值器：只用来生成解释文字。判定本身来自 Lean，构建时会核对两者在所有世界上完全一致。
+function evalF(f, w, atoms, env = {}) {
+  switch (f.t) {
+    case 'all': return R3.every((i) => evalF(f.b, w, atoms, { ...env, [f.v]: i }));
+    case 'ex': return R3.some((i) => evalF(f.b, w, atoms, { ...env, [f.v]: i }));
+    case 'and': return evalF(f.a, w, atoms, env) && evalF(f.b, w, atoms, env);
+    case 'imp': return !evalF(f.a, w, atoms, env) || evalF(f.b, w, atoms, env);
+    case 'not': return !evalF(f.a, w, atoms, env);
+    case 'neq': return env[f.a] !== env[f.b];
+    case 'atom': return has(w, atoms, f.p, ...f.args.map((v) => env[v]));
+    default: throw new Error('未知节点 ' + f.t);
+  }
+}
+
+// 给 Lean 编译用的写法（显式写出世界 w 和 Fin 3）。
+function leanCompiled(f) {
+  switch (f.t) {
+    case 'all': return `∀ ${f.v} : Fin 3, ${leanCompiled(f.b)}`;
+    case 'ex': return `∃ ${f.v} : Fin 3, ${leanCompiled(f.b)}`;
+    case 'and': return `(${leanCompiled(f.a)}) ∧ (${leanCompiled(f.b)})`;
+    case 'imp': return `(${leanCompiled(f.a)}) → (${leanCompiled(f.b)})`;
+    case 'not': return `¬ (${leanCompiled(f.a)})`;
+    case 'neq': return `${f.a} ≠ ${f.b}`;
+    case 'atom': return `${f.p} w ${f.args.join(' ')} = true`;
+    default: throw new Error('未知节点 ' + f.t);
+  }
+}
+
+// 给玩家看的 Lean 写法（省掉世界参数和类型）。
+const PREC = { all: 0, ex: 0, imp: 1, and: 2, not: 3, neq: 4, atom: 4 };
+function leanPretty(f, ctx = 0) {
+  let s;
+  switch (f.t) {
+    case 'all': s = `∀ ${f.v}, ${leanPretty(f.b, 0)}`; break;
+    case 'ex': s = `∃ ${f.v}, ${leanPretty(f.b, 0)}`; break;
+    case 'imp': s = `${leanPretty(f.a, 2)} → ${leanPretty(f.b, 1)}`; break;
+    case 'and': s = `${leanPretty(f.a, 3)} ∧ ${leanPretty(f.b, 2)}`; break;
+    case 'not': s = `¬${leanPretty(f.a, 4)}`; break;
+    case 'neq': s = `${f.a} ≠ ${f.b}`; break;
+    case 'atom': s = `${f.p} ${f.args.join(' ')}`; break;
+    default: throw new Error('未知节点 ' + f.t);
+  }
+  return PREC[f.t] < ctx ? `(${s})` : s;
+}
+
+// ---------- 文字工具 ----------
+// 中文之间不留空格，字母数字旁边保留空格，全角标点两边不留空格。
+function tidy(s) {
+  return s
+    .replace(/\s+/g, ' ')
+    .replace(/ ?([，。、：；！？「」（）]) ?/g, '$1')
+    .replace(/([^\x00-\x7F]) (?=[^\x00-\x7F])/g, '$1')
+    .replace(/([A-Za-z0-9])(?=[\u4e00-\u9fff])/g, '$1 ')
+    .replace(/([\u4e00-\u9fff])(?=[A-Za-z0-9])/g, '$1 ')
+    .trim();
+}
+function fill(tpl, env = {}) {
+  return tidy(tpl.replace(/\{(\w)\}/g, (_, v) => (env[v] !== undefined ? env[v] : v)));
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+}
+// 模板里的 {x} 显示成斜体变量
+function fmtHtml(tpl) {
+  return esc(tpl).replace(/\{(\w)\}/g, '<i class="v">$1</i>');
+}
+// 已经填好的句子里，单独出现的小写字母当作变量显示
+function varHtml(plain) {
+  return esc(plain).replace(/(^|[^A-Za-z])([xykdt])(?=[^A-Za-z]|$)/g, '$1<i class="v">$2</i>');
+}
+
+// ---------- 选择与句子 ----------
+function choiceObj(L, idx) {
+  const c = {};
+  L.slots.forEach((s, j) => { c[s.id] = idx[j] == null ? null : s.options[idx[j]]; });
+  return c;
+}
+function allChoices(L) {
+  let res = [[]];
+  for (const s of L.slots) {
+    const next = [];
+    for (const r of res) for (let i = 0; i < s.options.length; i++) next.push([...r, i]);
+    res = next;
+  }
+  return res;
+}
+const keyOf = (idx) => idx.join('-');
+function partTpl(c, part) {
+  if (typeof part === 'string') return part;
+  const o = c[part.slot];
+  return o && !o.empty ? o.text : '';
+}
+function sentenceTpl(L, c, parts = L.parts(c)) {
+  return parts.map((p) => partTpl(c, p)).join(' ');
+}
+function sentencePlain(L, c) {
+  return fill(sentenceTpl(L, c), {});
+}
+
+// 解释一句话为什么在这个世界里成立或不成立：把变量换成具体的人或物。
+// tpls 是句子的各段模板：[第一个量词, '，', ...剩下的部分]；如果里面还有量词，同样是 [量词, '，', ...]。
+const PHRASE = {
+  Trash: '{0} 倒过垃圾', Opens: '{0} 能打开 {1}', Gift: '{0} 给 {1} 送过礼物',
+  Late: '{0} 迟到了', Paid: '{0} 交了罚款', Rain: '{0} 那天下了雨', Wet: '{0} 那天地是湿的',
+};
+function phrase(f, envN) {
+  if (f.t === 'neq') return tidy(`${envN[f.a]} 不是 ${envN[f.b]}`);
+  if (f.t === 'atom') return tidy(PHRASE[f.p].replace(/\{(\d)\}/g, (_, k) => envN[f.args[+k]]));
+  return '';
+}
+function explainTop(f, w, atoms, tpls) {
+  if (f.t !== 'all' && f.t !== 'ex') return '';
+  const names = NAMES[f.dom];
+  const bv = (i) => evalF(f.b, w, atoms, { [f.v]: i });
+  const val = f.t === 'all' ? R3.every(bv) : R3.some(bv);
+  const rest = tpls.slice(2);
+  const inst = (i) => instance(f.b, w, atoms, { [f.v]: i }, { [f.v]: names[i] }, rest, val);
+  let s;
+  if ((f.t === 'all') === val) {
+    // “都成立”或“都不成立”：再举第一个当例子
+    s = `把 ${f.v} 依次换成${list(names)}，${val ? '都成立' : '都不成立'}。比如 ${f.v} 取${names[0]}：${inst(0)}。`;
+  } else {
+    const i = R3.find((k) => bv(k) === val);
+    s = `把 ${f.v} 换成${names[i]}：${inst(i)}。`;
+  }
+  return tidy(s);
+}
+function instance(g, w, atoms, envI, envN, tpls, val) {
+  let s = `「${fill(tpls.join(' '), envN)}」${val ? '成立' : '不成立'}`;
+  if (g.t === 'all' || g.t === 'ex') {
+    const names = NAMES[g.dom];
+    const gv = (j) => evalF(g.b, w, atoms, { ...envI, [g.v]: j });
+    if ((g.t === 'ex') === val) {
+      const j = R3.find((k) => gv(k) === val);
+      const eI = { ...envI, [g.v]: j };
+      const eN = { ...envN, [g.v]: names[j] };
+      s += `（${g.v} 取${names[j]}：「${fill(tpls.slice(2).join(' '), eN)}」${val ? '成立' : '不成立'}${impNote(g.b, w, atoms, eI, eN, val)}）`;
+    } else {
+      s += `（${g.v} 换成${WHO[g.dom]}都${val ? '行' : '不行'}）`;
+    }
+  } else {
+    s += impNote(g, w, atoms, envI, envN, val);
+  }
+  return s;
+}
+// “如果 A，那么 B”在 A 不成立时算成立：这是最容易让人意外的地方，单独点明。
+function impNote(b, w, atoms, envI, envN, val) {
+  if (b.t === 'imp' && val && !evalF(b.a, w, atoms, envI)) {
+    return `，因为「${phrase(b.a, envN)}」不成立，这句「如果……那么……」就算成立`;
+  }
+  return '';
+}
+function choiceTpls(L, c) {
+  return L.parts(c).map((p) => partTpl(c, p));
+}
+function explainChoice(L, c, w) {
+  return explainTop(L.build(c), w, L.atoms, choiceTpls(L, c));
+}
+function explainAi(L, w) {
+  return explainTop(L.ai, w, L.atoms, L.aiParts);
+}
+
+// ---------- 关卡 ----------
+const P = NAMES.person;
+const KEY = NAMES.key;
+const DOOR = NAMES.door;
+const DAY = NAMES.day;
+const TA = { Trash: { arity: 1, base: 0 } };
+const KA = { Opens: { arity: 2, base: 0 } };
+const GA = { Gift: { arity: 2, base: 0 } };
+const LA = { Late: { arity: 1, base: 0 }, Paid: { arity: 1, base: 3 } };
+const RA = { Rain: { arity: 1, base: 0 }, Wet: { arity: 1, base: 3 } };
+const PERSON_Q = [
+  { text: '对每个人 {x}', q: 'all' },
+  { text: '存在一个人 {x}', q: 'ex' },
+];
+
+const LEVELS = [
+  {
+    id: 'L1', mode: 'build', name: '倒垃圾', worlds: 8, atoms: TA,
+    worldNote: '三个人各自倒没倒过垃圾，一共 2×2×2 = 8 种情况',
+    setting: '这间宿舍住着小明、小红和小刚。',
+    original: '每个人都倒过垃圾。',
+    slots: [
+      { id: 'q', options: PERSON_Q },
+      { id: 'p', options: [{ text: '{x} 倒过垃圾', neg: false }, { text: '{x} 没倒过垃圾', neg: true }] },
+    ],
+    parts: () => [{ slot: 'q' }, '，', { slot: 'p' }],
+    build: (c) => Q(c.q, 'x', 'person', c.p.neg ? not(atom('Trash', 'x')) : atom('Trash', 'x')),
+    intent: all('x', 'person', atom('Trash', 'x')),
+    intentReason: (w) => {
+      const no = R3.filter((i) => !has(w, TA, 'Trash', i));
+      if (no.length === 3) return '三个人都没倒过垃圾。';
+      return no.length ? `${list(no.map((i) => P[i]))}没倒过垃圾。` : '三个人都倒过垃圾。';
+    },
+    view: { type: 'flags', dom: 'person', flags: [{ p: 'Trash', on: '倒过垃圾', off: '没倒过' }] },
+  },
+  {
+    id: 'L2', mode: 'build', name: '万能钥匙', worlds: 512, atoms: KA,
+    worldNote: '每把钥匙能不能开每扇门，一共 2⁹ = 512 种情况',
+    setting: '物业有三把钥匙 A、B、C，楼里有三扇门 1、2、3。',
+    original: '有一把钥匙能打开所有的门。',
+    slots: [
+      { id: 'kq', options: [{ text: '存在一把钥匙 {k}', q: 'ex' }, { text: '对每把钥匙 {k}', q: 'all' }] },
+      { id: 'dq', options: [{ text: '对每扇门 {d}', q: 'all' }, { text: '存在一扇门 {d}', q: 'ex' }] },
+      {
+        id: 'order', swap: true, initial: 0,
+        options: [{ text: '门在前', first: 'dq' }, { text: '钥匙在前', first: 'kq' }],
+        hint1: '试试点「⇄ 调换前两块积木」，换个前后顺序。',
+        hint2: '说钥匙的那块积木应该放在前面。',
+      },
+    ],
+    swapLabel: '⇄ 调换前两块积木',
+    parts: (c) => (c.order.first === 'kq'
+      ? [{ slot: 'kq' }, '，', { slot: 'dq' }, '，', '{k} 能打开 {d}']
+      : [{ slot: 'dq' }, '，', { slot: 'kq' }, '，', '{k} 能打开 {d}']),
+    build: (c) => {
+      const b = atom('Opens', 'k', 'd');
+      return c.order.first === 'kq'
+        ? Q(c.kq, 'k', 'key', Q(c.dq, 'd', 'door', b))
+        : Q(c.dq, 'd', 'door', Q(c.kq, 'k', 'key', b));
+    },
+    intent: ex('k', 'key', all('d', 'door', atom('Opens', 'k', 'd'))),
+    intentReason: (w) => {
+      const k = R3.find((kk) => R3.every((d) => has(w, KA, 'Opens', kk, d)));
+      return k !== undefined ? tidy(`${KEY[k]} 能打开全部三扇门。`) : '没有哪一把钥匙能打开全部三扇门。';
+    },
+    view: { type: 'grid', p: 'Opens' },
+    // 最常见的错误（门的量词在前）用对角线世界展示：三把钥匙各开一扇门。
+    prefer: { '0-0-0': 273 },
+  },
+  {
+    id: 'L3', mode: 'build', name: '送礼物', worlds: 512, atoms: GA,
+    worldNote: '谁给谁送没送过礼物（也算上给自己买的），一共 2⁹ = 512 种情况',
+    setting: '过年了，小明、小红、小刚互相送礼物，也有人顺手给自己买了一份。',
+    original: '每个人都给别人送过礼物。',
+    slots: [
+      { id: 'q1', options: PERSON_Q },
+      { id: 'q2', options: [{ text: '存在一个人 {y}', q: 'ex' }, { text: '对每个人 {y}', q: 'all' }] },
+      {
+        id: 'cond',
+        options: [
+          { text: '{y} 不是 {x}，并且', c: 'and' },
+          { text: '如果 {y} 不是 {x}，那么', c: 'imp' },
+          { text: '', label: '不加条件', c: 'none', empty: true },
+        ],
+      },
+      { id: 'p', options: [{ text: '{x} 给 {y} 送过礼物', dir: 'xy' }, { text: '{y} 给 {x} 送过礼物', dir: 'yx' }] },
+    ],
+    parts: () => [{ slot: 'q1' }, '，', { slot: 'q2' }, '，', { slot: 'cond' }, { slot: 'p' }],
+    build: (c) => {
+      const g = c.p.dir === 'xy' ? atom('Gift', 'x', 'y') : atom('Gift', 'y', 'x');
+      const body = c.cond.c === 'and' ? and(neq('y', 'x'), g) : c.cond.c === 'imp' ? imp(neq('y', 'x'), g) : g;
+      return Q(c.q1, 'x', 'person', Q(c.q2, 'y', 'person', body));
+    },
+    intent: all('x', 'person', ex('y', 'person', and(neq('y', 'x'), atom('Gift', 'x', 'y')))),
+    intentReason: (w) => {
+      const no = R3.filter((x) => !R3.some((y) => y !== x && has(w, GA, 'Gift', x, y)));
+      if (no.length === 3) return '三个人都没给别人送过礼物。';
+      return no.length ? `${list(no.map((i) => P[i]))}没给别人送过礼物。` : '每个人都给别人送过礼物。';
+    },
+    view: { type: 'arrows', p: 'Gift' },
+  },
+  {
+    id: 'L4', mode: 'build', name: '迟到罚款', worlds: 64, atoms: LA,
+    worldNote: '每个人迟没迟到、交没交罚款，一共 2⁶ = 64 种情况',
+    setting: '班里新定了规矩：迟到就要交罚款。',
+    original: '迟到的人都交了罚款。',
+    slots: [
+      { id: 'q', options: PERSON_Q },
+      { id: 'a', options: [{ text: '{x} 迟到了', p: 'Late' }, { text: '{x} 交了罚款', p: 'Paid' }] },
+      { id: 'conn', options: [{ text: '那么', label: '如果……那么……', c: 'imp' }, { text: '并且', label: '……并且……', c: 'and' }] },
+      { id: 'b', options: [{ text: '{x} 交了罚款', p: 'Paid' }, { text: '{x} 迟到了', p: 'Late' }] },
+    ],
+    parts: (c) => [{ slot: 'q' }, '，', ...(c.conn && c.conn.c === 'imp' ? ['如果'] : []), { slot: 'a' }, '，', { slot: 'conn' }, { slot: 'b' }],
+    build: (c) => {
+      const A = atom(c.a.p, 'x');
+      const B = atom(c.b.p, 'x');
+      return Q(c.q, 'x', 'person', c.conn.c === 'imp' ? imp(A, B) : and(A, B));
+    },
+    intent: all('x', 'person', imp(atom('Late', 'x'), atom('Paid', 'x'))),
+    intentReason: (w) => {
+      const late = R3.filter((x) => has(w, LA, 'Late', x));
+      const bad = late.filter((x) => !has(w, LA, 'Paid', x));
+      if (bad.length) return `${list(bad.map((i) => P[i]))}迟到了，却没交罚款。`;
+      if (!late.length) return '这个世界里没人迟到，这条规矩没人违反。';
+      return late.length === 1 ? `迟到的${P[late[0]]}交了罚款。` : `迟到的${list(late.map((i) => P[i]))}都交了罚款。`;
+    },
+    view: {
+      type: 'flags', dom: 'person',
+      flags: [{ p: 'Late', on: '迟到了', off: '准时' }, { p: 'Paid', on: '交了罚款', off: '没交罚款' }],
+    },
+    // 尽量不拿“没人迟到”的世界当反例，免得争论“没人迟到时这句话算不算成立”。
+    penalty: (w) => (R3.some((x) => has(w, LA, 'Late', x)) ? 0 : 100),
+  },
+  {
+    id: 'L5', mode: 'hunt', name: '找茬：钥匙', worlds: 512, atoms: KA,
+    worldNote: '每把钥匙能不能开每扇门，一共 2⁹ = 512 种情况',
+    setting: '还是那三把钥匙和三扇门。',
+    original: '每扇门都有钥匙能打开。',
+    aiTalk: '这回换我来写，你来挑错。这句话我是这么写的：',
+    aiParts: ['存在一把钥匙 {k}', '，', '对每扇门 {d}', '，', '{k} 能打开 {d}'],
+    ai: ex('k', 'key', all('d', 'door', atom('Opens', 'k', 'd'))),
+    intent: all('d', 'door', ex('k', 'key', atom('Opens', 'k', 'd'))),
+    intentReason: (w) => {
+      const no = R3.filter((d) => !R3.some((k) => has(w, KA, 'Opens', k, d)));
+      return no.length ? tidy(`${list(no.map((d) => DOOR[d]))} 没有钥匙能打开。`) : '每扇门都至少有一把钥匙能打开。';
+    },
+    task: '点表格里的格子，标出哪把钥匙能开哪扇门。搭出一个世界，让原话和较真的写法一个成立、一个不成立，就抓到它的错了。',
+    fixTpl: '对每扇门 {d}，存在一把钥匙 {k}，{k} 能打开 {d}',
+    fix: all('d', 'door', ex('k', 'key', atom('Opens', 'k', 'd'))),
+    winText: () => '原话只要求每扇门各有钥匙能开，不一定是同一把。较真写成了「有一把钥匙能开所有门」，要求太严了。',
+    hints: ['先让每扇门都有钥匙能开。', '再想想：能不能做到每扇门都能开，但没有哪一把钥匙能把三扇门全打开？'],
+    view: { type: 'grid', p: 'Opens' },
+  },
+  {
+    id: 'L6', mode: 'hunt', name: '找茬：下雨', worlds: 64, atoms: RA,
+    worldNote: '每天下没下雨、地湿不湿，一共 2⁶ = 64 种情况',
+    setting: '我们记下了周一到周三每天下没下雨、地湿不湿。',
+    original: '下雨的日子，地都是湿的。',
+    aiTalk: '这句也交给我。我是这么写的：',
+    aiParts: ['对每一天 {t}', '，', '如果 {t} 那天地是湿的，那么 {t} 那天下了雨'],
+    ai: all('t', 'day', imp(atom('Wet', 't'), atom('Rain', 't'))),
+    intent: all('t', 'day', imp(atom('Rain', 't'), atom('Wet', 't'))),
+    intentReason: (w) => {
+      const rain = R3.filter((t) => has(w, RA, 'Rain', t));
+      const bad = rain.filter((t) => !has(w, RA, 'Wet', t));
+      if (bad.length) return `${list(bad.map((t) => DAY[t]))}下了雨，地却是干的。`;
+      if (!rain.length) return '这三天都没下雨，原话说的情况没出现，不算违反。';
+      return rain.length === 1 ? `下雨的${DAY[rain[0]]}，地是湿的。` : `下雨的${list(rain.map((t) => DAY[t]))}，地都是湿的。`;
+    },
+    task: '点按钮设置每天的天气和地面，搭出一个让原话和较真的写法结论不同的世界。',
+    fixTpl: '对每一天 {t}，如果 {t} 那天下了雨，那么 {t} 那天地是湿的',
+    fix: all('t', 'day', imp(atom('Rain', 't'), atom('Wet', 't'))),
+    winText: (w, intentTrue) => {
+      if (intentTrue) {
+        const t = R3.find((d) => has(w, RA, 'Wet', d) && !has(w, RA, 'Rain', d));
+        return `${DAY[t]}地湿了却没下雨（比如洒水车刚开过），原话成立，较真的写法却不成立。它把「如果……那么……」的前后弄反了。`;
+      }
+      const t = R3.find((d) => has(w, RA, 'Rain', d) && !has(w, RA, 'Wet', d));
+      return `${DAY[t]}下了雨地却是干的，原话不成立，较真的写法却成立。它把「如果……那么……」的前后弄反了。`;
+    },
+    hints: ['地湿了，一定是因为下雨吗？'],
+    view: {
+      type: 'flags', dom: 'day',
+      flags: [{ p: 'Rain', on: '下雨', off: '没下雨' }, { p: 'Wet', on: '地湿', off: '地干' }],
+    },
+  },
+];
+
+// 《较真》试玩原型：页面逻辑。关卡数据和解释文字来自 levels.mjs，判定来自 Lean（VERDICTS）。
+const STORE = 'jiaozhen-proto-v1';
+const app = document.getElementById('app');
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let state = null;
+let pendingScroll = null;
+let restoreFocus = null;
+let restartArmed = false;
+let restartTimer = null;
+let uid = 0;
+
+// ---------- 状态 ----------
+function freshState() {
+  return {
+    v: 1, screen: 'start', tester: '', startedAt: null, cur: 0,
+    lv: LEVELS.map((L) => ({
+      choice: L.mode === 'build' ? L.slots.map((s) => (s.swap ? s.initial : null)) : null,
+      world: 0, active: null, attempts: 0, wrong: 0, hints: 0,
+      leanOpen: false, leanSeen: false, t0: null, tEnd: null,
+      passed: false, skipped: false, log: [], result: null,
+    })),
+    survey: { prefer: '', more: '', note: '' },
+  };
+}
+const validState = (d) => d && d.v === 1 && Array.isArray(d.lv) && d.lv.length === LEVELS.length;
+function loadLocal() {
+  try {
+    const raw = window.localStorage.getItem(STORE);
+    if (raw) { const d = JSON.parse(raw); if (validState(d)) return d; }
+  } catch (e) { /* 没有本地存储也能玩 */ }
+  return null;
+}
+function save() {
+  try { window.localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* 忽略 */ }
+}
+
+// ---------- 小工具 ----------
+const pad = (n) => String(n).padStart(2, '0');
+function fmtDur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+}
+function fmtTime(S) {
+  if (!S.t0 || !S.tEnd) return '—';
+  return fmtDur(S.tEnd - S.t0);
+}
+function chip(val) {
+  return val ? '<span class="chip yes">成立</span>' : '<span class="chip no">不成立</span>';
+}
+const levelVerdicts = (L) => VERDICTS.levels[L.id];
+function tileOrder(L, c) {
+  return L.parts(c).filter((p) => typeof p !== 'string').map((p) => L.slots.findIndex((s) => s.id === p.slot));
+}
+function optLabel(o) {
+  return o.label ? esc(o.label) : fmtHtml(o.text);
+}
+function optPlain(o) {
+  return o.empty ? o.label : fill(o.text);
+}
+
+// ---------- 顶栏 ----------
+function viewTop() {
+  const dots = LEVELS.map((L, i) => {
+    const S = state.lv[i];
+    const cls = ['dot', S.passed ? 'done' : '', S.skipped ? 'skip' : '', state.screen === 'level' && state.cur === i ? 'cur' : ''].join(' ');
+    const st = S.passed ? '已通过' : S.skipped ? '已跳过' : '';
+    return `<span class="${cls}" title="第 ${i + 1} 关：${esc(L.name)}${st ? '，' + st : ''}">${i + 1}</span>`;
+  }).join('');
+  return `<header class="top"><div class="brand">较真<small>Lean 解谜 · 试玩原型</small></div><div class="dots" aria-label="六关进度">${dots}</div></header>`;
+}
+
+// ---------- 开始页 ----------
+function viewStart() {
+  const started = state.lv.some((S) => S.t0);
+  const next = state.lv.findIndex((S) => !S.passed && !S.skipped);
+  const label = !started ? '开始第 1 关' : next < 0 ? '看看成绩' : `继续第 ${next + 1} 关`;
+  return `${viewTop()}
+  <section class="hero">
+    <h1 class="title"><span>较真</span><span class="seal seal-mini" aria-hidden="true"><span>Lean</span><span>核验</span></span></h1>
+    <p class="lede">AI 已经能替人写证明了。可它证明的，真是你想说的那句话吗？</p>
+    <dl class="cast">
+      <div><dt>你</dt><dd>用积木把一句日常的话拼成一字不差的说法，或者搭一个小世界，抓出 AI 写错的地方。</dd></div>
+      <div><dt class="c-critic">较真</dt><dd>一个爱挑刺的 AI。你的说法只要有空子可钻，它就能找出一个小世界来反驳你。</dd></div>
+      <div><dt class="c-seal">Lean</dt><dd>数学证明助手，负责最后裁决。这里的每一个判定都事先由它算好、核对过。</dd></div>
+    </dl>
+    <div class="start-row">
+      <label for="tester">试玩者代号（可不填）</label>
+      <input id="tester" type="text" maxlength="20" autocomplete="off" value="${esc(state.tester)}" placeholder="比如 A1">
+      <button type="button" class="btn primary" data-act="start">${label}</button>
+      ${started ? `<button type="button" class="btn link" data-act="restart">${restartArmed ? '确定清空？再点一次' : '清空记录，从头开始'}</button>` : ''}
+    </div>
+    <p class="meta">共 6 关：4 关“立约”（把话写准），2 关“找茬”（抓 AI 的错）。大约 15 分钟。</p>
+  </section>
+  <details class="host">
+    <summary>主持人须知</summary>
+    <ol>
+      <li>开始前只说一句：“这是一个解谜小游戏，请边玩边说出你在想什么。”之后不要讲解玩法，也不要提示答案。</li>
+      <li>记下对方在哪里停住、说了什么、有没有看懂较真给的反例。游戏里的“提示”按钮可以用，不算讲解。</li>
+      <li>如果对方在一关卡住超过 5 分钟，可以请对方点“跳过这一关”。</li>
+      <li>玩完点“复制结果”，粘贴到记录表里；再点“换下一位试玩者”清空记录。</li>
+      <li>第 1 周的门槛：5 个人里至少 4 个人不靠讲解通过前 3 关。</li>
+    </ol>
+    <p class="fine">判定数据：${esc(VERDICTS.lean)}，${VERDICTS.theorems} 条定理已通过 Lean 内核检查；网页里生成解释文字的程序与 Lean 的结果核对了 ${VERDICTS.comparisons.toLocaleString('zh-CN')} 次，全部一致。</p>
+  </details>`;
+}
+
+// ---------- 关卡页 ----------
+function viewLevel(i) {
+  const L = LEVELS[i];
+  const S = state.lv[i];
+  const tag = L.mode === 'build' ? '<span class="tag build">立约 · 把话写准</span>' : '<span class="tag hunt">找茬 · 抓 AI 的错</span>';
+  return `${viewTop()}
+  <section class="level">
+    <div class="eyebrow">${tag}<span>第 ${i + 1} 关，共 6 关</span></div>
+    <h2>${esc(L.name)}</h2>
+    <p class="setting">${esc(L.setting)}</p>
+    <blockquote class="original"><span class="label">原话</span><p>${esc(L.original)}</p></blockquote>
+  </section>
+  ${L.mode === 'build' ? viewBuild(L, S) : viewHunt(L, S)}
+  ${S.result ? (L.mode === 'build' ? viewBuildResult(i, L, S) : viewHuntResult(i, L, S)) : ''}
+  ${S.passed ? '' : '<footer class="lvl-foot"><button type="button" class="btn link" data-act="skip">跳过这一关</button></footer>'}`;
+}
+
+// 立约：用积木拼句子
+function viewBuild(L, S) {
+  const c = choiceObj(L, S.choice);
+  const locked = S.passed;
+  const parts = L.parts(c);
+  let n = 0;
+  const sentence = parts.map((p) => {
+    if (typeof p === 'string') return `<span class="fixed">${fmtHtml(p)}</span>`;
+    const j = L.slots.findIndex((s) => s.id === p.slot);
+    const o = c[p.slot];
+    n += 1;
+    const cls = ['tile', o ? 'filled' : 'empty', o && o.empty ? 'none' : '', S.active === j ? 'active' : ''].join(' ');
+    const aria = `第 ${n} 块积木：${o ? optPlain(o) : '还没选'}`;
+    return `<button type="button" class="${cls}" data-act="tile" data-slot="${j}" aria-label="${esc(aria)}" aria-expanded="${S.active === j}" ${locked ? 'disabled' : ''}>${o ? optLabel(o) : '<span class="q">？</span>'}</button>`;
+  }).join('');
+  const swapJ = L.slots.findIndex((s) => s.swap);
+  const filled = S.choice.every((x) => x != null);
+  const lean = filled ? leanPretty(L.build(c)) : '';
+  const hint = !S.passed && S.wrong >= 2;
+  return `<section class="sheet" aria-label="你的写法">
+    <div class="sheet-head"><h3>你的写法</h3><span class="aside">${locked ? '已通过' : '点虚线框选积木，拼出和原话意思完全一样的说法'}</span></div>
+    <p class="sentence">${sentence}</p>
+    ${S.active != null && !locked ? viewTray(L, S, c) : ''}
+    ${swapJ >= 0 && !locked ? `<p class="swap-row"><button type="button" class="btn small" data-act="swap">${esc(L.swapLabel)}</button></p>` : ''}
+    <div class="lean-row">
+      <button type="button" class="btn link" data-act="lean" aria-expanded="${S.leanOpen}">${S.leanOpen ? '收起 Lean 写法' : '看看 Lean 怎么写'}</button>
+      ${S.leanOpen ? (filled ? `<code class="lean">${esc(lean)}</code>` : '<span class="aside">把积木都选好以后显示</span>') : ''}
+    </div>
+    ${locked ? '' : `<div class="actions">
+      <button type="button" class="btn primary" data-act="submit" ${filled ? '' : 'disabled'}>交给较真检查</button>
+      ${hint ? `<button type="button" class="btn link" data-act="hint">${S.hints ? '再给一点提示' : '要提示吗？'}</button>` : ''}
+    </div>
+    ${hint && S.hints ? `<p class="hint">${esc(buildHint(L, S))}</p>` : ''}`}
+  </section>`;
+}
+function viewTray(L, S, c) {
+  const j = S.active;
+  const n = tileOrder(L, c).indexOf(j) + 1;
+  const slot = L.slots[j];
+  return `<div class="tray" role="group" aria-label="第 ${n} 块积木的选项">
+    <span class="tray-label">第 ${n} 块积木：</span>
+    ${slot.options.map((o, k) => `<button type="button" class="opt ${S.choice[j] === k ? 'on' : ''}" data-act="opt" data-slot="${j}" data-i="${k}" aria-pressed="${S.choice[j] === k}">${optLabel(o)}</button>`).join('')}
+  </div>`;
+}
+function buildHint(L, S) {
+  const combos = levelVerdicts(L).combos;
+  const goods = Object.keys(combos).filter((k) => combos[k].eq).map((k) => k.split('-').map(Number));
+  let best = null;
+  let bestD = Infinity;
+  for (const g of goods) {
+    const d = g.reduce((acc, v, j) => acc + (S.choice[j] === v ? 0 : 1), 0);
+    if (d < bestD) { bestD = d; best = g; }
+  }
+  if (!best || bestD === 0) return '现在这样就对了，交给较真检查吧。';
+  const swapJ = L.slots.findIndex((s) => s.swap);
+  if (swapJ >= 0 && S.choice[swapJ] !== best[swapJ]) return S.hints >= 2 ? L.slots[swapJ].hint2 : L.slots[swapJ].hint1;
+  const order = tileOrder(L, choiceObj(L, S.choice));
+  for (let n = 0; n < order.length; n++) {
+    const j = order[n];
+    if (S.choice[j] === best[j]) continue;
+    if (S.choice[j] == null) return `第 ${n + 1} 块积木还空着。`;
+    return S.hints >= 2 ? `第 ${n + 1} 块积木应该选「${optPlain(L.slots[j].options[best[j]])}」。` : `第 ${n + 1} 块积木要换一换。`;
+  }
+  return '';
+}
+function viewBuildResult(i, L, S) {
+  const v = levelVerdicts(L).combos[S.result.key];
+  const idx = S.result.key.split('-').map(Number);
+  const c = choiceObj(L, idx);
+  const mine = sentencePlain(L, c);
+  const lean = leanPretty(L.build(c));
+  if (v.eq) {
+    return `<section class="result ok" id="result" tabindex="-1">
+      <div class="seal" aria-hidden="true"><span>Lean</span><span>核验</span><span>通过</span></div>
+      <h3>写对了！</h3>
+      <p>Lean 核对了全部 ${L.worlds} 个可能的世界（${esc(L.worldNote)}）：你的写法和原话在每一个世界里都同真同假。</p>
+      <p class="mine"><span class="who">你的写法</span>${varHtml(mine)}<br><code class="lean">${esc(lean)}</code></p>
+      <details><summary>看 Lean 核验记录</summary><pre class="lean">${esc(v.thm)}</pre><p class="fine">这条定理由 Lean 内核逐个世界检查过，没有用 sorry，也没有用 native_decide。</p></details>
+      <div class="actions"><button type="button" class="btn primary" data-act="next">${i < LEVELS.length - 1 ? '下一关' : '看看成绩'}</button></div>
+    </section>`;
+  }
+  const ast = L.build(c);
+  const ok = evalF(ast, v.w, L.atoms) === v.s && evalF(L.intent, v.w, L.atoms) === v.i;
+  const loose = v.kind === 'loose';
+  return `<section class="result bad ${S.result.stale ? 'stale' : ''}" id="result" tabindex="-1">
+    ${S.result.stale ? '<p class="stale-note">这是上一次提交的检查结果。改好了就再交一次。</p>' : ''}
+    <div class="critic"><span class="badge" aria-hidden="true">较</span>
+      <p class="say"><b>${loose ? '抓到漏洞了！' : '你写得太严了！'}</b>${loose
+        ? '在下面这个世界里，原话不成立，你写的却成立。你的写法放过了原话不允许的情况。'
+        : '在下面这个世界里，原话成立，你写的却不成立。你的写法把原话允许的情况也拦下了。'}</p></div>
+    <figure class="world"><figcaption>较真找到的世界</figcaption>${viewWorld(L, v.w, false)}</figure>
+    <ul class="verdicts">
+      <li><div class="v-head"><span class="who">原话</span>${chip(v.i)}</div><div>${esc(L.original)}</div><div class="why">${esc(L.intentReason(v.w))}</div></li>
+      <li><div class="v-head"><span class="who">你写的</span>${chip(v.s)}</div><div>${varHtml(mine)}</div><div class="why">${varHtml(explainChoice(L, c, v.w))}</div></li>
+    </ul>
+    ${ok ? '' : '<p class="fine">（解释文字和 Lean 的判定对不上，请把这一关的截图发给开发者。）</p>'}
+    <details><summary>看 Lean 核验记录</summary><pre class="lean">${esc(v.thm)}</pre><p class="fine">这条定理说明：在这个世界里，你的写法和原话一个成立、一个不成立。它已由 Lean 内核检查过。</p></details>
+  </section>`;
+}
+
+// 找茬：搭一个世界
+function viewHunt(L, S) {
+  const locked = S.passed;
+  const hint = !S.passed && S.wrong >= 2;
+  const aiTpl = tidy(L.aiParts.join(' '));
+  return `<section class="claim" aria-label="较真的写法">
+      <div class="critic"><span class="badge" aria-hidden="true">较</span><p class="say"><b>较真</b>${esc(L.aiTalk)}</p></div>
+      <p class="ai-sentence">${fmtHtml(aiTpl)}</p>
+      <p><code class="lean">${esc(leanPretty(L.ai))}</code></p>
+    </section>
+    <p class="task">${esc(L.task)}</p>
+    <section class="sheet" aria-label="你的世界">
+      <div class="sheet-head"><h3>你的世界</h3><span class="aside">${locked ? '已通过' : L.view.type === 'grid' ? '点格子：能开 / 不能开' : '点按钮切换'}</span></div>
+      <div class="world plain">${viewWorld(L, S.world, !locked)}</div>
+      ${locked ? '' : `<div class="actions">
+        <button type="button" class="btn primary" data-act="judge">交给 Lean 裁决</button>
+        <button type="button" class="btn" data-act="clear">清空</button>
+        ${hint ? `<button type="button" class="btn link" data-act="hint">${S.hints ? '再给一点提示' : '要提示吗？'}</button>` : ''}
+      </div>
+      ${hint && S.hints ? `<p class="hint">${esc(L.hints.slice(0, S.hints).join(' '))}</p>` : ''}`}
+    </section>`;
+}
+function viewHuntResult(i, L, S) {
+  const V = levelVerdicts(L);
+  const w = S.result.w;
+  const it = V.intentTbl[w] === '1';
+  const at = V.aiTbl[w] === '1';
+  const win = it !== at;
+  const ok = evalF(L.intent, w, L.atoms) === it && evalF(L.ai, w, L.atoms) === at;
+  const lines = `<ul class="verdicts">
+      <li><div class="v-head"><span class="who">原话</span>${chip(it)}</div><div>${esc(L.original)}</div><div class="why">${esc(L.intentReason(w))}</div></li>
+      <li><div class="v-head"><span class="who">较真写的</span>${chip(at)}</div><div>${varHtml(fill(L.aiParts.join(' ')))}</div><div class="why">${varHtml(explainAi(L, w))}</div></li>
+    </ul>${ok ? '' : '<p class="fine">（解释文字和 Lean 的判定对不上，请把这一关的截图发给开发者。）</p>'}`;
+  if (win) {
+    return `<section class="result ok" id="result" tabindex="-1">
+      <div class="seal" aria-hidden="true"><span>Lean</span><span>核验</span><span>通过</span></div>
+      <h3>抓到了！</h3>
+      <p>${esc(L.winText(w, it))}</p>
+      ${lines}
+      <p class="mine"><span class="who">正确的写法</span>${varHtml(fill(L.fixTpl))}<br><code class="lean">${esc(leanPretty(L.fix))}</code></p>
+      <p class="fine">这一关一共有 ${L.worlds} 种可能的世界，其中 ${V.winning} 种能抓到较真的错。</p>
+      <details><summary>看 Lean 核验记录</summary><pre class="lean">${esc(V.thms.join('\n'))}</pre><p class="fine">网页里用的两张真值表（每张 ${L.worlds} 格）已由 Lean 证明与两句话的定义完全一致，所以“哪句成立”都是 Lean 说了算。</p></details>
+      <div class="actions"><button type="button" class="btn primary" data-act="next">${i < LEVELS.length - 1 ? '下一关' : '看看成绩'}</button></div>
+    </section>`;
+  }
+  return `<section class="result bad" id="result" tabindex="-1">
+    <div class="critic"><span class="badge" aria-hidden="true">较</span>
+      <p class="say"><b>还没抓到我的错。</b>在你搭的这个世界里，两句话${it ? '都成立' : '都不成立'}，结论一样。改一改这个世界再交。</p></div>
+    ${lines}
+  </section>`;
+}
+
+// ---------- 画世界 ----------
+function viewWorld(L, w, editable) {
+  if (L.view.type === 'flags') return viewFlags(L, w, editable);
+  if (L.view.type === 'grid') return viewGrid(L, w, editable);
+  return viewArrows(L, w);
+}
+function viewFlags(L, w, editable) {
+  const v = L.view;
+  return `<div class="ents">${R3.map((e) => `<div class="ent"><div class="ent-name">${NAMES[v.dom][e]}</div>${v.flags.map((fl) => {
+    const bit = bitOf(L.atoms, fl.p, [e]);
+    const on = ((w >> bit) & 1) === 1;
+    const txt = on ? fl.on : fl.off;
+    return editable
+      ? `<button type="button" class="flag ${on ? 'on' : ''}" data-act="bit" data-bit="${bit}" aria-pressed="${on}" aria-label="${NAMES[v.dom][e]}：${txt}。点一下切换">${txt}</button>`
+      : `<span class="flag ${on ? 'on' : ''}">${txt}</span>`;
+  }).join('')}</div>`).join('')}</div>`;
+}
+function viewGrid(L, w, editable) {
+  const row = (k) => R3.map((d) => {
+    const bit = bitOf(L.atoms, L.view.p, [k, d]);
+    const on = ((w >> bit) & 1) === 1;
+    const lab = tidy(`${NAMES.key[k]} ${on ? '能' : '不能'}打开 ${NAMES.door[d]}`);
+    return `<td>${editable
+      ? `<button type="button" class="cell ${on ? 'on' : ''}" data-act="bit" data-bit="${bit}" aria-pressed="${on}" aria-label="${lab}">${on ? '能开' : ''}</button>`
+      : `<span class="cell ${on ? 'on' : ''}" role="img" aria-label="${lab}">${on ? '能开' : '·'}</span>`}</td>`;
+  }).join('');
+  return `<div class="grid-wrap"><table class="grid"><thead><tr><th></th>${R3.map((d) => `<th scope="col">${NAMES.door[d]}</th>`).join('')}</tr></thead>
+    <tbody>${R3.map((k) => `<tr><th scope="row">${NAMES.key[k]}</th>${row(k)}</tr>`).join('')}</tbody></table></div>`;
+}
+function viewArrows(L, w) {
+  const pos = [[160, 88], [70, 222], [250, 222]];
+  const r = 30;
+  const cx = 160;
+  const cy = (88 + 222 + 222) / 3;
+  const id = `ah${++uid}`;
+  const f = (n) => n.toFixed(1);
+  const pt = (p) => `${f(p[0])},${f(p[1])}`;
+  const toward = (x, y, tx, ty, d) => { const l = Math.hypot(tx - x, ty - y); return [x + ((tx - x) / l) * d, y + ((ty - y) / l) * d]; };
+  let edges = '';
+  const listText = [];
+  for (const x of R3) {
+    for (const y of R3) {
+      if (!has(w, L.atoms, L.view.p, x, y)) continue;
+      if (x === y) {
+        const [nx, ny] = pos[x];
+        const a = Math.atan2(ny - cy, nx - cx);
+        const at = (ang, d) => [nx + d * Math.cos(ang), ny + d * Math.sin(ang)];
+        edges += `<path class="edge self" d="M${pt(at(a - 0.5, r))} C${pt(at(a - 0.75, r + 48))} ${pt(at(a + 0.75, r + 48))} ${pt(at(a + 0.5, r + 3))}" marker-end="url(#${id}s)"/>`;
+        listText.push(`${NAMES.person[x]}给自己`);
+      } else {
+        const [x1, y1] = pos[x];
+        const [x2, y2] = pos[y];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const mx = (x1 + x2) / 2 + (-dy / len) * 22;
+        const my = (y1 + y2) / 2 + (dx / len) * 22;
+        edges += `<path class="edge" d="M${pt(toward(x1, y1, mx, my, r + 2))} Q${f(mx)},${f(my)} ${pt(toward(x2, y2, mx, my, r + 4))}" marker-end="url(#${id})"/>`;
+        listText.push(`${NAMES.person[x]} → ${NAMES.person[y]}`);
+      }
+    }
+  }
+  const nodes = R3.map((k) => `<circle class="node" cx="${pos[k][0]}" cy="${pos[k][1]}" r="${r}"/><text x="${pos[k][0]}" y="${pos[k][1] + 5}" text-anchor="middle">${NAMES.person[k]}</text>`).join('');
+  const desc = listText.length ? `送礼记录：${listText.join('，')}` : '这个世界里谁也没送过礼物。';
+  return `<svg class="arrows" viewBox="0 0 320 300" role="img" aria-label="${esc(desc)}">
+    <defs>
+      <marker id="${id}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="${id}s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah self" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>${edges}${nodes}</svg>
+    <p class="legend">箭头表示“谁给谁送过礼物”，绕回自己的橙色箭头表示给自己买了礼物。</p>
+    <p class="edge-list">${esc(desc)}</p>`;
+}
+
+// ---------- 结束页 ----------
+function viewEnd() {
+  const rows = LEVELS.map((L, i) => {
+    const S = state.lv[i];
+    const st = S.passed ? '通过' : S.skipped ? '跳过' : '未完成';
+    return `<tr><td>${i + 1}. ${esc(L.name)}</td><td>${L.mode === 'build' ? '立约' : '找茬'}</td><td>${st}</td><td>${S.attempts}</td><td>${fmtTime(S)}</td><td>${S.hints}</td></tr>`;
+  }).join('');
+  const passed = state.lv.filter((S) => S.passed).length;
+  const q = (key, text, opts) => `<div class="q"><p>${text}</p><div class="choices">${opts.map((o) => `<button type="button" class="choice ${state.survey[key] === o ? 'on' : ''}" data-act="survey" data-q="${key}" data-v="${esc(o)}" aria-pressed="${state.survey[key] === o}">${esc(o)}</button>`).join('')}</div></div>`;
+  return `${viewTop()}
+  <section class="end">
+    <div>
+      <h2>六关都走完了</h2>
+      <p class="setting">通过 ${passed} 关。下面三个问题请试玩者自己回答。</p>
+    </div>
+    <div class="summary-wrap"><table class="summary">
+      <thead><tr><th>关卡</th><th>类型</th><th>结果</th><th>提交次数</th><th>用时</th><th>提示</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    ${q('prefer', '1. 哪种关卡更好玩？', ['立约：把话写准', '找茬：搭世界抓错', '差不多'])}
+    ${q('more', '2. 如果再出 10 关，你愿意接着玩吗？', ['愿意', '看情况', '不想玩了'])}
+    <div class="q"><label for="note"><p>3. 哪里让你卡住了，或者哪里觉得有意思？（可不填）</p></label><textarea id="note" maxlength="500">${esc(state.survey.note)}</textarea></div>
+    <div class="actions">
+      <button type="button" class="btn primary" data-act="copy">复制结果</button>
+      <button type="button" class="btn" data-act="restart">${restartArmed ? '确定清空？再点一次' : '换下一位试玩者'}</button>
+      <span class="aside" id="copy-status" role="status"></span>
+    </div>
+    <textarea id="copybox" class="copybox" readonly hidden aria-label="试玩结果文字"></textarea>
+  </section>`;
+}
+function resultText() {
+  const d = new Date();
+  const lines = [
+    '《较真》试玩原型 v1 结果',
+    `试玩者：${state.tester.trim() || '未填'}　时间：${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+  ];
+  LEVELS.forEach((L, i) => {
+    const S = state.lv[i];
+    const st = S.passed ? '通过' : S.skipped ? '跳过' : '未完成';
+    let line = `第${i + 1}关 ${L.name}（${L.mode === 'build' ? '立约' : '找茬'}）：${st}｜提交 ${S.attempts} 次｜用时 ${fmtTime(S)}｜提示 ${S.hints} 次`;
+    if (L.mode === 'build') line += `｜看过 Lean 写法：${S.leanSeen ? '是' : '否'}`;
+    lines.push(line);
+    if (S.log.length) lines.push(`　提交记录：${S.log.join('；')}`);
+  });
+  const first3 = state.lv.slice(0, 3).every((S) => S.passed);
+  lines.push(`前 3 关：${first3 ? '全部通过' : '没有全部通过'}（有没有靠讲解，由主持人另记）`);
+  lines.push(`更喜欢哪种关：${state.survey.prefer || '未答'}`);
+  lines.push(`愿意再玩 10 关：${state.survey.more || '未答'}`);
+  lines.push(`卡住或有意思的地方：${state.survey.note.trim() || '未填'}`);
+  return lines.join('\n');
+}
+function copyResults() {
+  const text = resultText();
+  const status = document.getElementById('copy-status');
+  const box = document.getElementById('copybox');
+  const fallback = () => {
+    if (box) { box.value = text; box.hidden = false; box.focus(); box.select(); }
+    if (status) status.textContent = '浏览器没有允许自动复制，请手动复制下面的文字。';
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (status) status.textContent = '已复制，可以粘贴到记录表了。';
+        if (box) { box.value = text; box.hidden = false; }
+      }, fallback);
+    } else fallback();
+  } catch (e) { fallback(); }
+}
+
+// ---------- 流程 ----------
+function enterLevel(i) {
+  state.screen = 'level';
+  state.cur = i;
+  if (!state.lv[i].t0) state.lv[i].t0 = Date.now();
+  window.scrollTo(0, 0);
+}
+function goNext() {
+  const i = state.cur;
+  if (i < LEVELS.length - 1) enterLevel(i + 1);
+  else { state.screen = 'end'; window.scrollTo(0, 0); }
+  render();
+}
+function submitBuild(i) {
+  const L = LEVELS[i];
+  const S = state.lv[i];
+  if (!S.choice.every((x) => x != null) || S.passed) return;
+  const key = keyOf(S.choice);
+  const v = levelVerdicts(L).combos[key];
+  S.attempts += 1;
+  S.active = null;
+  S.log.push(`${leanPretty(L.build(choiceObj(L, S.choice)))} ${v.eq ? '✓' : '✗'}`);
+  if (v.eq) { S.passed = true; S.tEnd = Date.now(); } else S.wrong += 1;
+  S.result = { key, stale: false };
+  pendingScroll = 'result';
+  render();
+}
+function judge(i) {
+  const L = LEVELS[i];
+  const S = state.lv[i];
+  if (S.passed) return;
+  const V = levelVerdicts(L);
+  const w = S.world;
+  const win = V.intentTbl[w] !== V.aiTbl[w];
+  S.attempts += 1;
+  S.log.push(`世界 ${w} ${win ? '✓' : '✗'}`);
+  if (win) { S.passed = true; S.tEnd = Date.now(); } else S.wrong += 1;
+  S.result = { w };
+  pendingScroll = 'result';
+  render();
+}
+function nextEmpty(L, S, from) {
+  const order = tileOrder(L, choiceObj(L, S.choice));
+  const after = order.slice(order.indexOf(from) + 1).concat(order.slice(0, order.indexOf(from)));
+  const j = after.find((k) => S.choice[k] == null);
+  return j === undefined ? null : j;
+}
+function armRestart() {
+  restartArmed = true;
+  clearTimeout(restartTimer);
+  restartTimer = setTimeout(() => { restartArmed = false; render(); }, 4000);
+}
+
+// ---------- 渲染与事件 ----------
+const fkOf = (el) => ['act', 'slot', 'i', 'bit', 'q', 'v'].map((k) => el.dataset[k] || '').join('|');
+function render() {
+  if (state.screen === 'level') app.innerHTML = viewLevel(state.cur);
+  else if (state.screen === 'end') app.innerHTML = viewEnd();
+  else app.innerHTML = viewStart();
+  save();
+  if (pendingScroll) {
+    const el = document.getElementById(pendingScroll);
+    pendingScroll = null;
+    if (el) {
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      el.focus({ preventScroll: true });
+    }
+  } else if (restoreFocus) {
+    const target = [...app.querySelectorAll('[data-act]')].find((el) => fkOf(el) === restoreFocus);
+    if (target) target.focus({ preventScroll: true });
+  }
+  restoreFocus = null;
+}
+
+app.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  const keyboard = e.detail === 0;
+  if (keyboard) restoreFocus = fkOf(el);
+  const i = state.cur;
+  const L = LEVELS[i];
+  const S = state.lv[i];
+  switch (act) {
+    case 'start': {
+      const next = state.lv.findIndex((x) => !x.passed && !x.skipped);
+      if (!state.startedAt) state.startedAt = Date.now();
+      if (next < 0) { state.screen = 'end'; window.scrollTo(0, 0); } else enterLevel(next);
+      break;
+    }
+    case 'tile': {
+      const j = Number(el.dataset.slot);
+      S.active = S.active === j ? null : j;
+      if (keyboard && S.active != null) restoreFocus = `opt|${j}|${S.choice[j] ?? 0}|||`;
+      break;
+    }
+    case 'opt': {
+      const j = Number(el.dataset.slot);
+      S.choice[j] = Number(el.dataset.i);
+      if (S.result && !S.passed) S.result.stale = true;
+      S.active = nextEmpty(L, S, j);
+      if (keyboard) restoreFocus = S.active != null ? `opt|${S.active}|0|||` : `tile|${j}||||`;
+      break;
+    }
+    case 'swap': {
+      const j = L.slots.findIndex((s) => s.swap);
+      S.choice[j] = 1 - S.choice[j];
+      S.active = null;
+      if (S.result && !S.passed) S.result.stale = true;
+      break;
+    }
+    case 'lean': S.leanOpen = !S.leanOpen; if (S.leanOpen) S.leanSeen = true; break;
+    case 'submit': submitBuild(i); return;
+    case 'hint': S.hints += 1; break;
+    case 'bit': if (!S.passed) { S.world ^= 1 << Number(el.dataset.bit); S.result = null; } break;
+    case 'clear': if (!S.passed) { S.world = 0; S.result = null; } break;
+    case 'judge': judge(i); return;
+    case 'next': goNext(); return;
+    case 'skip': S.skipped = true; S.tEnd = Date.now(); S.active = null; goNext(); return;
+    case 'survey': state.survey[el.dataset.q] = el.dataset.v; break;
+    case 'copy': copyResults(); return;
+    case 'restart':
+      if (!restartArmed) { armRestart(); break; }
+      clearTimeout(restartTimer);
+      restartArmed = false;
+      state = freshState();
+      window.scrollTo(0, 0);
+      break;
+    default: return;
+  }
+  render();
+});
+app.addEventListener('input', (e) => {
+  if (e.target.id === 'tester') { state.tester = e.target.value; save(); }
+  if (e.target.id === 'note') { state.survey.note = e.target.value; save(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !state || state.screen !== 'level') return;
+  const S = state.lv[state.cur];
+  if (S.active != null) { const j = S.active; S.active = null; restoreFocus = `tile|${j}||||`; render(); }
+});
+
+// 标题用的衬线字体：能加载就用，加载不了（比如离线）就用系统字体，不影响游戏。
+try {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap';
+  document.head.appendChild(link);
+} catch (e) { /* 忽略 */ }
+
+function boot(data) {
+  state = validState(data) ? data : (loadLocal() || freshState());
+  render();
+}
+if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === 'function') {
+  window.claude.hot.snapshot(() => state);
+}
+if (window.claude && window.claude.hot && typeof window.claude.hot.ready === 'function') window.claude.hot.ready(boot);
+else boot(window.claude && window.claude.hot ? window.claude.hot.data : null);
+
+})();
+</script>
+</body>
+</html>

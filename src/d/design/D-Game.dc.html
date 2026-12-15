@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>较真 · D 六关完整版</title>
+<script src="./support.js"></script>
+<script src="./jiaozhen-engine.js"></script>
+<script src="./jz-game.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.jd *{box-sizing:border-box} .jd button{font-family:inherit;-webkit-tap-highlight-color:transparent} .jd button:focus-visible,.jd textarea:focus-visible,.jd input:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
+.jd .jz-blk{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 12px;border-radius:12px;border:2px solid #1E1E1E;font-size:17px;font-weight:800;box-shadow:0 4px 0 #1E1E1E;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;white-space:nowrap;transition:transform .1s,box-shadow .1s}
+.jd .jz-blk.g0{background:#1E1E1E;color:#fff} .jd .jz-blk.g1{background:#fff;color:#1E1E1E} .jd .jz-blk:active{transform:translateY(3px);box-shadow:0 1px 0 #1E1E1E}
+.jd .jz-blk.is-used{background:transparent;color:transparent;border:2px dashed #C9C5BC;box-shadow:none;cursor:default} .jd .jz-ghost.is-lift{box-shadow:0 4px 0 #1E1E1E,0 14px 24px rgba(30,30,30,.25)}
+.jd .jz-slot{display:inline-flex;align-items:center;justify-content:center;min-width:96px;height:52px;border-radius:12px;transition:background .15s,box-shadow .15s,opacity .15s,transform .15s}
+.jd .jz-slot.is-empty{border:2px dashed #A8A49B;background:#F6F4EF;font-size:16px;font-weight:400;color:#6B6860} .jd .jz-slot.is-live{background:#FBE9E4;border-color:#D23F24;color:#B23219}
+.jd .jz-slot.is-over{transform:scale(1.06);border-style:solid;box-shadow:0 0 0 4px rgba(210,63,36,.25)} .jd .jz-slot.is-dim{opacity:.3} .jd .jz-slot.is-filled.is-live .jz-blk{outline:3px solid #D23F24;outline-offset:2px}
+.jd .jz-pa{animation:jzPopA .18s ease-out} .jd .jz-pb{animation:jzPopB .18s ease-out} @keyframes jzPopA{from{transform:scale(.8)}to{transform:scale(1)}} @keyframes jzPopB{from{transform:scale(.8)}to{transform:scale(1)}}
+.jd .jz-glue{color:#6B6860} .jd .jz-glue.is-done{color:#1E1E1E}
+.jd .jz-dot{width:12px;height:12px;border-radius:50%;border:2px solid #A8A49B;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff}
+.jd .jz-dot.is-done{background:#1E1E1E;border-color:#1E1E1E} .jd .jz-dot.is-skip{background:#C9C5BC;border-color:#C9C5BC;color:#1E1E1E} .jd .jz-dot.is-cur{width:26px;height:26px;background:#D23F24;border-color:#D23F24;font-size:13px}
+.jd .jz-gk,.jd .jz-gd{display:flex;align-items:center;justify-content:center;height:30px;border-radius:8px;font-size:14px;font-weight:700} .jd .jz-gk.is-hl,.jd .jz-gd.is-hl{background:#D23F24;color:#fff}
+.jd .jz-cell{height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;border:2px solid #1E1E1E} .jd .jz-cell.is-open{background:#1E1E1E;color:#fff} .jd .jz-cell.is-shut{background:#fff;color:#6B6860;border-color:#D9D6CF} .jd .jz-cell.is-hl{box-shadow:0 0 0 3px #fff,0 0 0 6px #D23F24}
+.jd .jz-hcell{width:100%;height:48px;border-radius:10px;border:2px solid #1E1E1E;background:#fff;color:#6B6860;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 #1E1E1E} .jd .jz-hcell.is-on{background:#1E1E1E;color:#fff}
+.jd .jz-tog{width:100%;min-height:44px;border-radius:10px;border:2px solid #1E1E1E;background:#fff;color:#1E1E1E;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:0 3px 0 #1E1E1E} .jd .jz-tog.is-on{background:#1E1E1E;color:#fff}
+.jd .jz-hcell:active,.jd .jz-tog:active{transform:translateY(2px);box-shadow:0 1px 0 #1E1E1E}
+.jd .jz-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;border:1.5px solid #C9C5BC;background:#fff;color:#55534E;font-size:14px;font-weight:700;white-space:nowrap} .jd .jz-tag.is-on{background:#1E1E1E;border-color:#1E1E1E;color:#fff}
+.jd .jz-pers,.jd .jz-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px} .jd .jz-pers.is-hl,.jd .jz-day.is-hl{background:#FBE9E4;box-shadow:0 0 0 3px #D23F24}
+.jd .jz-row{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;border:2px solid #D9D6CF;background:#fff;font-size:16px;line-height:1.5} .jd .jz-mark{display:inline-block;padding:0 10px;border-radius:999px;font-weight:800;margin-left:8px;border:2px solid #1E1E1E} .jd .is-ok .jz-mark{background:#fff;color:#1E1E1E} .jd .is-no .jz-mark{background:#1E1E1E;color:#fff}
+.jd .a-btn{height:52px;border-radius:14px;border:2px solid #1E1E1E;font-size:18px;font-weight:800;padding:0 12px;cursor:pointer;box-shadow:0 4px 0 #1E1E1E;color:#1E1E1E;background:#fff;white-space:nowrap} .jd .a-main{background:#D23F24;color:#fff}
+.jd .a-btn:disabled{background:#E4E1DA;color:#6B6860;border-color:#C9C5BC;box-shadow:none;cursor:not-allowed} .jd .a-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1E1E1E}
+.jd .a-link{background:none;border:0;color:#1E1E1E;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;cursor:pointer}
+.jd .jz-chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #1E1E1E;background:#fff;color:#1E1E1E;font-size:16px;font-weight:700;cursor:pointer} .jd .jz-chip.is-on{background:#1E1E1E;color:#fff}
+.jd .jz-in{width:100%;border:2px solid #1E1E1E;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1E1E1E} .jd .jz-st{font-weight:800;color:#6B6860} .jd .jz-st.is-ok{color:#1E1E1E}
+.jd .jz-scrim{animation:jzFade .2s ease-out} .jd .jz-sheet{animation:jzUp .26s cubic-bezier(.2,.8,.2,1)} @keyframes jzFade{from{opacity:0}} @keyframes jzUp{from{transform:translateY(100%)}}
+.jd .jz-stamp{animation:jzStamp .3s .12s cubic-bezier(.3,1.5,.5,1) both;transform:rotate(-8deg)} @keyframes jzStamp{from{transform:scale(2.2) rotate(-22deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+</style>
+</helmet>
+<div data-jz="{{ uid }}" class="jd" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F6F4EF; color: #1E1E1E; font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+
+<sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; padding: 8px 24px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: flex-end"><button type="button" class="a-link" onClick="{{ openHost }}">主持人须知</button></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg viewBox="0 0 128 112" width="124" height="108" aria-hidden="true"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceStart.bl }}"></path><path d="{{ faceStart.br }}"></path><path d="{{ faceStart.el }}" fill="#1E1E1E"></path><path d="{{ faceStart.er }}" fill="#1E1E1E"></path><path d="{{ faceStart.m }}"></path><path display="{{ faceStart.spark }}" d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path></g><path d="M108 64 L116 52" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="119" cy="43" r="8" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"></circle></svg>
+<h1 style="margin: 0; font-size: 64px; line-height: 1; letter-spacing: 6px; font-weight: 900">较真</h1>
+</div>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">话说得不够准，就会被人钻空子。看看你能不能把话说准。</p>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 18px; box-shadow: 3px 4px 0 rgba(30,30,30,.12)">
+<div style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; border: 2px solid #1E1E1E; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900">你</div>
+<div><div style="font-size: 18px; font-weight: 800">你</div><p style="margin: 2px 0 0; font-size: 16px; line-height: 1.5; color: #55534E">把一句平常的话，拼成一句没有空子可钻的话。</p></div>
+</div>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 18px; box-shadow: 3px 4px 0 rgba(30,30,30,.12)">
+<div style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: #1E1E1E; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true"><ellipse cx="50" cy="52" rx="40" ry="34" fill="#FFFFFF"></ellipse><g fill="none" stroke="#1E1E1E" stroke-width="4" stroke-linecap="round"><path d="{{ faceStart.bl }}"></path><path d="{{ faceStart.br }}"></path><path d="{{ faceStart.el }}" fill="#1E1E1E"></path><path d="{{ faceStart.er }}" fill="#1E1E1E"></path><path d="{{ faceStart.m }}"></path></g></svg></div>
+<div><div style="font-size: 18px; font-weight: 800">较真</div><p style="margin: 2px 0 0; font-size: 16px; line-height: 1.5; color: #55534E">一个爱抬杠的 AI。你的话只要有空子，它就能找出一种情况来反驳你。</p></div>
+</div>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 18px; box-shadow: 3px 4px 0 rgba(30,30,30,.12)">
+<div style="flex: none; width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; border: 2px solid #D23F24; display: flex; align-items: center; justify-content: center; transform: rotate(-8deg)"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M9 20 L17 28 L31 12" fill="none" stroke="#D23F24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+<div><div style="font-size: 18px; font-weight: 800">Lean</div><p style="margin: 2px 0 0; font-size: 16px; line-height: 1.5; color: #55534E">一个数学检查工具，负责判对错。游戏里的每个判定，都是它事先算好、检查过的。</p></div>
+</div>
+</div>
+<div style="flex: 1"></div>
+<button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLevel }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 18px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<button type="button" aria-label="回到开始页" onClick="{{ home }}" style="flex: none; width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1E1E1E; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 700; color: #55534E">{{ lv.tag }}</div><h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 900">{{ lv.name }}</h1></div>
+<ol aria-label="{{ progress }}" style="flex: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><li class="{{ d.cls }}" aria-hidden="true"><sc-if value="{{ d.done }}">✓</sc-if><sc-if value="{{ d.skip }}">–</sc-if><sc-if value="{{ d.cur }}">{{ d.n }}</sc-if></li></sc-for></ol>
+</div>
+<sc-if value="{{ isBuild }}">
+<div style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px">
+<div style="flex: none; width: 140px; display: flex; justify-content: center">
+<sc-if value="{{ scene.keys }}"><svg viewBox="0 0 160 92" width="132" height="76" aria-hidden="true"><g stroke="#1E1E1E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M22 18 H56 M46 18 V25 M52 18 V24 M22 46 H56 M46 46 V53 M52 46 V52 M22 74 H56 M46 74 V81 M52 74 V80" fill="none"></path><circle cx="14" cy="18" r="10" fill="#FFFFFF"></circle><circle cx="14" cy="46" r="10" fill="#FFFFFF"></circle><circle cx="14" cy="74" r="10" fill="#FFFFFF"></circle><path d="M70 86 V30 a13 13 0 0 1 26 0 V86 Z" fill="#FFFFFF"></path><path d="M100 86 V30 a13 13 0 0 1 26 0 V86 Z" fill="#FFFFFF"></path><path d="M130 86 V30 a13 13 0 0 1 26 0 V86 Z" fill="#FFFFFF"></path><path d="M64 86 H158" fill="none"></path></g><g font-size="12" font-weight="800" text-anchor="middle" fill="#1E1E1E"><text x="14" y="22">A</text><text x="14" y="50">B</text><text x="14" y="78">C</text><text x="83" y="54">1</text><text x="113" y="54">2</text><text x="143" y="54">3</text></g></svg></sc-if>
+<sc-if value="{{ scene.people }}"><div style="display: flex; align-items: flex-end; gap: 2px"><sc-for list="{{ scene.list }}" as="pp" hint-placeholder-count="3"><div style="width: 38px; display: flex; flex-direction: column; align-items: center"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path d="M8 47 Q8 32 24 32 Q40 32 40 47" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></path><circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"></circle><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"></circle><path d="{{ pp.hair }}" fill="{{ pp.hf }}" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path></svg><span style="font-size: 12px; font-weight: 700">{{ pp.name }}</span></div></sc-for>
+<sc-if value="{{ scene.trash }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="margin-bottom: 18px"><path d="M6 8 h12 l-1.5 13 h-9 Z M4 8 h16 M10 4 h4 M10 12 v6 M14 12 v6" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path></svg></sc-if>
+<sc-if value="{{ scene.gift }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="margin-bottom: 18px"><path d="M4 10 h16 v11 h-16 Z M3 7 h18 v3 h-18 Z M12 7 v14 M12 7 q-4 -5 -6 -2 q1 2 6 2 q4 -5 6 -2 q-1 2 -6 2" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{ scene.late }}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="margin-bottom: 18px"><circle cx="12" cy="12" r="9" fill="none" stroke="#1E1E1E" stroke-width="2"></circle><path d="M12 7 v5 l3.5 2" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"></path></svg></sc-if>
+</div></sc-if>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.5">{{ lv.scene }}</p>
+</div>
+</sc-if>
+<sc-if value="{{ isHunt }}"><p style="margin: 0; padding: 10px 14px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px; font-size: 16px; line-height: 1.5">{{ lv.scene }}</p></sc-if>
+<div style="position: relative; padding: 10px 16px 12px; background: #1E1E1E; color: #FFFFFF; border-radius: 18px">
+<div style="font-size: 14px; font-weight: 700; color: #BDB9B0; letter-spacing: 2px">原话</div>
+<p style="margin: 2px 0 0; font-size: 21px; line-height: 1.45; font-weight: 800">“{{ lv.original }}”</p>
+<div style="position: absolute; left: 28px; bottom: -8px; width: 16px; height: 16px; background: #1E1E1E; transform: rotate(45deg)"></div>
+</div>
+<sc-if value="{{ isHunt }}">
+<div style="display: flex; gap: 8px; align-items: flex-start; margin-top: 4px">
+<svg viewBox="0 0 128 112" width="58" height="51" aria-hidden="true" style="flex: none"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceStart.bl }}"></path><path d="{{ faceStart.br }}"></path><path d="{{ faceStart.el }}" fill="#1E1E1E"></path><path d="{{ faceStart.er }}" fill="#1E1E1E"></path><path d="{{ faceStart.m }}"></path><path display="{{ faceStart.spark }}" d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path></g></svg>
+<div style="flex: 1; padding: 10px 14px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 4px 16px 16px 16px; font-size: 16px; line-height: 1.55"><b>较真：</b>{{ lv.aiIntro }}<b>「{{ lv.aiSays }}」</b></div>
+</div>
+</sc-if>
+<p style="margin: 2px 0 0; font-size: 16px; line-height: 1.55; font-weight: 700">{{ lv.task }}</p>
+<sc-if value="{{ isBuild }}">
+<div style="background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 18px; padding: 12px 12px 10px; box-shadow: 3px 4px 0 rgba(30,30,30,.12)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 2px; font-size: 21px; font-weight: 800; line-height: 1.4">
+<sc-for list="{{ parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.isText }}"><span class="{{ p.cls }}">{{ p.text }}</span></sc-if><sc-if value="{{ p.isSlot }}"><span data-slot="{{ p.i }}" class="{{ p.cls }}"><sc-if value="{{ p.filled }}"><button type="button" class="{{ p.chip }}" aria-label="{{ p.label }}" onPointerDown="{{ p.down }}" onClick="{{ p.click }}">{{ p.text }}</button></sc-if><sc-if value="{{ p.empty }}">{{ p.hint }}</sc-if></span></sc-if></sc-for>
+</div>
+<sc-if value="{{ hasMsg }}"><p role="status" style="margin: 8px 0 0; font-size: 16px; font-weight: 700; color: #D23F24">{{ msg }}</p></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ isHunt }}">
+<sc-if value="{{ board.vKeys }}"><div style="align-self: center; display: grid; grid-template-columns: 62px repeat(3, 72px); gap: 6px; padding: 10px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px"><div></div><sc-for list="{{ board.gdoors }}" as="d" hint-placeholder-count="3"><div class="jz-gd">{{ d.d }}</div></sc-for><sc-for list="{{ hk }}" as="r" hint-placeholder-count="3"><div class="jz-gk">{{ r.k }}</div><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="3"><button type="button" class="{{ x.cls }}" aria-pressed="{{ x.pressed }}" aria-label="{{ x.aria }}" onClick="{{ x.tap }}"><sc-if value="{{ x.on }}">能开</sc-if><sc-if value="{{ x.off }}">打不开</sc-if></button></sc-for></sc-for></div></sc-if>
+<sc-if value="{{ board.vRain }}"><div style="display: flex; gap: 8px"><sc-for list="{{ hr }}" as="t" hint-placeholder-count="3"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 8px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 14px"><div style="font-size: 16px; font-weight: 800; text-align: center">{{ t.name }}</div><button type="button" class="{{ t.c1 }}" aria-pressed="{{ t.p1 }}" aria-label="{{ t.a1 }}" onClick="{{ t.tap1 }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4.5 9.5 a3 3 0 0 1 .4 -6 a4 4 0 0 1 7.4 1.4 a2.4 2.4 0 0 1 -.5 4.6 Z M6 11.5 l-1 2.5 M9.5 11.5 l-1 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ t.t1 }}</button><button type="button" class="{{ t.c2 }}" aria-pressed="{{ t.p2 }}" aria-label="{{ t.a2 }}" onClick="{{ t.tap2 }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 12 Q8 9 14.5 12 Q8 15 1.5 12 Z M8 2.5 Q11 6.5 8 7.5 Q5 6.5 8 2.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>{{ t.t2 }}</button></div></sc-for></div></sc-if>
+</sc-if>
+<sc-if value="{{ hasHints }}"><div aria-live="polite" style="padding: 10px 14px; background: #FFFFFF; border: 2px dashed #A8A49B; border-radius: 14px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ hintList }}" as="h" hint-placeholder-count="1"><p style="margin: 0; font-size: 16px; line-height: 1.55">{{ h.t }}</p></sc-for></div></sc-if>
+<sc-if value="{{ canSkip }}"><button type="button" class="a-link" style="align-self: flex-start" onClick="{{ skip }}">卡住了？跳过这一关</button></sc-if>
+</div>
+<sc-if value="{{ isBuild }}">
+<div data-bank="1" style="flex: none; padding: 10px 18px 14px; background: #ECE9E2; border-top: 2px solid #1E1E1E; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ groups }}" as="gr" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 15px; font-weight: 800; color: #55534E">{{ gr.title }}</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ gr.blocks }}" as="b" hint-placeholder-count="2"><button type="button" data-block="{{ b.id }}" class="{{ b.cls }}" disabled="{{ b.used }}" aria-label="{{ b.label }}" onPointerDown="{{ b.down }}" onClick="{{ b.click }}">{{ b.text }}</button></sc-for></div></div></sc-for>
+<div style="display: flex; gap: 8px">
+<button type="button" class="a-btn a-main" style="flex: 1" disabled="{{ cantCheck }}" onClick="{{ check }}">检查</button>
+<button type="button" class="a-btn" disabled="{{ hintsDone }}" onClick="{{ hint }}">{{ hintLabel }}</button>
+<button type="button" class="a-btn" disabled="{{ cantClear }}" onClick="{{ clear }}">清空</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isHunt }}">
+<div style="flex: none; padding: 12px 18px 16px; background: #ECE9E2; border-top: 2px solid #1E1E1E; display: flex; gap: 8px">
+<button type="button" class="a-btn a-main" style="flex: 1" onClick="{{ judge }}">就是这种情况！</button>
+<button type="button" class="a-btn" disabled="{{ hintsDone }}" onClick="{{ hint }}">{{ hintLabel }}</button>
+<button type="button" class="a-btn" disabled="{{ cantReset }}" onClick="{{ resetBoard }}">清空</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 20; background: rgba(30,30,30,.42)"></div>
+<div class="jz-sheet" role="dialog" aria-modal="true" aria-label="结果" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 95%; overflow-y: auto; background: #FFFFFF; border-top: 2px solid #1E1E1E; border-radius: 28px 28px 0 0; padding: 10px 20px 22px">
+<div style="width: 44px; height: 5px; border-radius: 3px; background: #CFCBC3; margin: 0 auto 10px"></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ shPass }}">
+<div class="jz-stamp" style="align-self: center; width: 120px; height: 120px"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"></circle><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"></circle><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></svg></div>
+<h2 style="margin: 0; text-align: center; font-size: 34px; font-weight: 900">{{ r.title }}</h2>
+<p style="margin: 0; text-align: center; font-size: 18px; font-weight: 800">{{ r.said }}</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.65">{{ r.explain }}</p>
+<div style="display: flex; align-items: center; gap: 10px">
+<svg viewBox="0 0 128 112" width="60" height="53" aria-hidden="true" style="flex: none"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceSheet.bl }}"></path><path d="{{ faceSheet.br }}"></path><path d="{{ faceSheet.el }}" fill="#1E1E1E"></path><path d="{{ faceSheet.er }}" fill="#1E1E1E"></path><path d="{{ faceSheet.m }}"></path><path display="{{ faceSheet.sweat }}" d="M86 28 Q93 38 86 42 Q79 38 86 28 Z" fill="#FFFFFF" stroke-width="2"></path></g></svg>
+<div style="flex: 1; background: #ECE9E2; padding: 10px 14px; border-radius: 16px; font-size: 17px; font-weight: 700; line-height: 1.5">{{ r.quip }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ shWin }}"><h2 style="margin: 0; text-align: center; font-size: 34px; font-weight: 900">{{ r.title }}</h2></sc-if>
+<sc-if value="{{ notPass }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg viewBox="0 0 128 112" width="64" height="56" aria-hidden="true" style="flex: none"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceSheet.bl }}"></path><path d="{{ faceSheet.br }}"></path><path d="{{ faceSheet.el }}" fill="#1E1E1E"></path><path d="{{ faceSheet.er }}" fill="#1E1E1E"></path><path d="{{ faceSheet.m }}"></path><path display="{{ faceSheet.spark }}" d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path><path display="{{ faceSheet.vein }}" d="M84 14 q5 0 5 -5 M93 9 q0 5 5 5 M98 18 q-5 0 -5 5 M89 23 q0 -5 -5 -5" stroke="#D23F24" stroke-width="3"></path><g display="{{ faceSheet.blush }}" fill="#F3B6A8" stroke="none"><ellipse cx="22" cy="58" rx="6" ry="4"></ellipse><ellipse cx="78" cy="58" rx="6" ry="4"></ellipse></g></g><path d="M108 64 L116 52" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="119" cy="43" r="8" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"></circle></svg>
+<div style="position: relative; background: #1E1E1E; color: #FFFFFF; padding: 9px 16px; border-radius: 16px; font-size: 20px; font-weight: 900">{{ jzSays }}<div style="position: absolute; left: -6px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: #1E1E1E; transform: rotate(45deg)"></div></div>
+</div>
+</sc-if>
+<sc-if value="{{ shCaught }}"><p style="margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5">{{ r.mine }}</p><div style="font-size: 16px; font-weight: 800">你看这种情况：</div></sc-if>
+<sc-if value="{{ shMiss }}"><div style="font-size: 16px; font-weight: 800">你摆的情况：</div></sc-if>
+<sc-if value="{{ notPass }}">
+<div role="img" aria-label="{{ r.sit }}" style="padding: 10px 8px; background: #F6F4EF; border: 2px solid #D9D6CF; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<sc-if value="{{ sit.people }}"><div style="display: flex; gap: 6px; width: 100%"><sc-for list="{{ sit.people }}" as="pp" hint-placeholder-count="3"><div class="{{ pp.cls }}"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M8 47 Q8 32 24 32 Q40 32 40 47" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></path><circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"></circle><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"></circle><path d="{{ pp.hair }}" fill="{{ pp.hf }}" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path></svg><span style="font-size: 15px; font-weight: 800">{{ pp.name }}</span><span class="{{ pp.c1 }}"><sc-if value="{{ pp.icTrash }}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 5 h8 l-1 9 h-6 Z M3 5 h10 M6.5 3 h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{ pp.icClock }}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M8 4.5 V8 L10.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></sc-if>{{ pp.t1 }}</span><sc-if value="{{ pp.t2 }}"><span class="{{ pp.c2 }}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M5.5 5 L8 8 L10.5 5 M8 8 V12 M5.8 9.5 h4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>{{ pp.t2 }}</span></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{ sit.vKeys }}"><div style="display: grid; grid-template-columns: 58px repeat(3, 64px); gap: 6px"><div></div><sc-for list="{{ sit.gdoors }}" as="d" hint-placeholder-count="3"><div class="{{ d.cls }}">{{ d.d }}</div></sc-for><sc-for list="{{ sit.grid }}" as="g" hint-placeholder-count="3"><div class="{{ g.cls }}">{{ g.k }}</div><sc-for list="{{ g.cells }}" as="x" hint-placeholder-count="3"><div class="{{ x.cls }}"><sc-if value="{{ x.open }}">能开</sc-if><sc-if value="{{ x.shut }}">×</sc-if></div></sc-for></sc-for></div></sc-if>
+<sc-if value="{{ sit.vRain }}"><div style="display: flex; gap: 6px; width: 100%"><sc-for list="{{ sit.days }}" as="t" hint-placeholder-count="3"><div class="{{ t.cls }}"><span style="font-size: 15px; font-weight: 800">{{ t.name }}</span><span class="{{ t.c1 }}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 9.5 a3 3 0 0 1 .4 -6 a4 4 0 0 1 7.4 1.4 a2.4 2.4 0 0 1 -.5 4.6 Z M6 11.5 l-1 2.5 M9.5 11.5 l-1 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ t.t1 }}</span><span class="{{ t.c2 }}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 12 Q8 9 14.5 12 Q8 15 1.5 12 Z M8 2.5 Q11 6.5 8 7.5 Q5 6.5 8 2.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg>{{ t.t2 }}</span></div></sc-for></div></sc-if>
+<sc-if value="{{ sit.vGifts }}">
+<svg viewBox="0 0 300 250" width="272" height="227" aria-hidden="true"><defs><marker id="ah{{ uid }}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#1E1E1E"></path></marker></defs>
+<g fill="none" stroke="#1E1E1E" stroke-width="2.4"><path d="{{ sit.e0.d }}" display="{{ sit.e0.show }}" marker-end="url(#ah{{ uid }})"></path><path d="{{ sit.e1.d }}" display="{{ sit.e1.show }}" marker-end="url(#ah{{ uid }})"></path><path d="{{ sit.e2.d }}" display="{{ sit.e2.show }}" marker-end="url(#ah{{ uid }})"></path><path d="{{ sit.e3.d }}" display="{{ sit.e3.show }}" marker-end="url(#ah{{ uid }})"></path><path d="{{ sit.e4.d }}" display="{{ sit.e4.show }}" marker-end="url(#ah{{ uid }})"></path><path d="{{ sit.e5.d }}" display="{{ sit.e5.show }}" marker-end="url(#ah{{ uid }})"></path></g>
+<g display="{{ sit.s0 }}" transform="translate(188 14)"><rect x="0" y="4" width="20" height="15" rx="2" fill="#FFFFFF" stroke="#A8A49B" stroke-width="1.5" stroke-dasharray="3 2"></rect><path d="M0 8 h20 M10 4 v15" fill="none" stroke="#A8A49B" stroke-width="1.5"></path><text x="26" y="16" font-size="12" fill="#6B6860">给自己买的</text></g>
+<g display="{{ sit.s1 }}" transform="translate(8 222)"><rect x="0" y="4" width="20" height="15" rx="2" fill="#FFFFFF" stroke="#A8A49B" stroke-width="1.5" stroke-dasharray="3 2"></rect><path d="M0 8 h20 M10 4 v15" fill="none" stroke="#A8A49B" stroke-width="1.5"></path><text x="26" y="16" font-size="12" fill="#6B6860">给自己买的</text></g>
+<g display="{{ sit.s2 }}" transform="translate(270 222)"><rect x="0" y="4" width="20" height="15" rx="2" fill="#FFFFFF" stroke="#A8A49B" stroke-width="1.5" stroke-dasharray="3 2"></rect><path d="M0 8 h20 M10 4 v15" fill="none" stroke="#A8A49B" stroke-width="1.5"></path><text x="-6" y="16" text-anchor="end" font-size="12" fill="#6B6860">给自己买的</text></g>
+<circle cx="{{ sit.n0.x }}" cy="{{ sit.n0.y }}" r="35" fill="none" stroke="#D23F24" stroke-width="4" display="{{ sit.n0.ring }}"></circle><circle cx="{{ sit.n0.x }}" cy="{{ sit.n0.y }}" r="28" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><text x="{{ sit.n0.x }}" y="{{ sit.n0.ty }}" text-anchor="middle" font-size="15" font-weight="800" fill="#1E1E1E">{{ sit.n0.name }}</text>
+<circle cx="{{ sit.n1.x }}" cy="{{ sit.n1.y }}" r="35" fill="none" stroke="#D23F24" stroke-width="4" display="{{ sit.n1.ring }}"></circle><circle cx="{{ sit.n1.x }}" cy="{{ sit.n1.y }}" r="28" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><text x="{{ sit.n1.x }}" y="{{ sit.n1.ty }}" text-anchor="middle" font-size="15" font-weight="800" fill="#1E1E1E">{{ sit.n1.name }}</text>
+<circle cx="{{ sit.n2.x }}" cy="{{ sit.n2.y }}" r="35" fill="none" stroke="#D23F24" stroke-width="4" display="{{ sit.n2.ring }}"></circle><circle cx="{{ sit.n2.x }}" cy="{{ sit.n2.y }}" r="28" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.4"></circle><text x="{{ sit.n2.x }}" y="{{ sit.n2.ty }}" text-anchor="middle" font-size="15" font-weight="800" fill="#1E1E1E">{{ sit.n2.name }}</text>
+</svg>
+<p style="margin: 0; font-size: 14px; color: #55534E">箭头从送礼的人指向收礼的人。</p>
+</sc-if>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #55534E">{{ r.sit }}</p>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ rows }}" as="row" hint-placeholder-count="2"><div class="{{ row.cls }}"><span style="font-weight: 900">{{ row.who }}<span class="jz-mark">{{ row.mark }}</span></span><span>{{ row.why }}</span></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ shCaught }}"><p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">{{ r.summary }}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再改改</button></sc-if>
+<sc-if value="{{ shMiss }}"><p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">{{ r.summary }}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再试试</button></sc-if>
+<sc-if value="{{ shWin }}"><p style="margin: 0; font-size: 16px; line-height: 1.65">{{ r.explain }}</p><p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 17px; font-weight: 800; line-height: 1.55">{{ r.fix }}</p></sc-if>
+<sc-if value="{{ sheetDone }}">
+<button type="button" class="a-link" style="align-self: center" aria-expanded="{{ codeExpanded }}" onClick="{{ toggleCode }}">想看看 Lean 里怎么写？</button>
+<sc-if value="{{ codeOpen }}"><div style="background: #1E1E1E; color: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ lean }}" as="l" hint-placeholder-count="1"><div><sc-if value="{{ l.label }}"><div style="font-size: 14px; color: #CFCBC3">{{ l.label }}</div></sc-if><code style="font-family: ui-monospace, Menlo, monospace; font-size: 17px">{{ l.code }}</code></div></sc-for><div style="font-size: 14px; line-height: 1.5; color: #CFCBC3">{{ leanNote }}</div><div style="font-size: 14px; line-height: 1.5; color: #CFCBC3">{{ leanLegend }}</div></div></sc-if>
+<button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ next }}">{{ nextLabel }}</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEnd }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; overflow-y: auto; padding: 8px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" aria-label="回到开始页" onClick="{{ home }}" style="width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1E1E1E; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<ol aria-label="关卡进度" style="display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><li class="{{ d.cls }}" aria-hidden="true"><sc-if value="{{ d.done }}">✓</sc-if><sc-if value="{{ d.skip }}">–</sc-if></li></sc-for></ol>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<sc-if value="{{ allPassed }}"><div class="jz-stamp" style="flex: none; width: 76px; height: 76px"><svg viewBox="0 0 120 120" width="76" height="76" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"></circle><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"></circle><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></svg></div></sc-if>
+<sc-if value="{{ notAll }}"><svg viewBox="0 0 128 112" width="76" height="66" aria-hidden="true" style="flex: none"><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceMeh.bl }}"></path><path d="{{ faceMeh.br }}"></path><path d="{{ faceMeh.el }}"></path><path d="{{ faceMeh.er }}"></path><path d="{{ faceMeh.m }}"></path></g></svg></sc-if>
+<div><h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 900">六关都玩完了！</h1><p style="margin: 4px 0 0; font-size: 16px; color: #55534E">{{ passedLine }}</p></div>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ endRows }}" as="e" hint-placeholder-count="6"><li style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #FFFFFF; border: 2px solid #D9D6CF; border-radius: 12px"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1E1E1E; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ e.n }}</span><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 800">{{ e.name }} <span style="font-size: 13px; font-weight: 600; color: #6B6860">{{ e.tag }}</span></span><span class="{{ e.cls }}" style="font-size: 15px">{{ e.st }}</span><span style="font-size: 14px; color: #55534E; white-space: nowrap">{{ e.meta }}</span></li></sc-for>
+</ol>
+<div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">哪种关更好玩？</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ q1 }}" as="q" hint-placeholder-count="3"><button type="button" class="{{ q.cls }}" aria-pressed="{{ q.pressed }}" onClick="{{ q.pick }}">{{ q.o }}</button></sc-for></div></div>
+<div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">再出 10 关，你还想玩吗？</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ q2 }}" as="q" hint-placeholder-count="3"><button type="button" class="{{ q.cls }}" aria-pressed="{{ q.pressed }}" onClick="{{ q.pick }}">{{ q.o }}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="note{{ uid }}" style="font-size: 16px; font-weight: 800">哪里卡住了，或者哪里觉得有意思？（可不填）</label><textarea id="note{{ uid }}" class="jz-in" rows="3" value="{{ note }}" onChange="{{ onNote }}"></textarea></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="tester{{ uid }}" style="font-size: 16px; font-weight: 800">你的名字或代号（可不填）</label><input id="tester{{ uid }}" class="jz-in" value="{{ tester }}" onChange="{{ onTester }}"></div>
+<div style="display: flex; gap: 10px">
+<button type="button" class="a-btn a-main" style="flex: 1" onClick="{{ copy }}">复制结果</button>
+<button type="button" class="a-btn" style="flex: 1" onClick="{{ restart }}">{{ restartLabel }}</button>
+</div>
+<sc-if value="{{ hasCopyMsg }}"><p role="status" style="margin: 0; font-size: 16px; font-weight: 700">{{ copyMsg }}</p></sc-if>
+<sc-if value="{{ copyBox }}"><textarea class="jz-in" rows="8" readOnly="{{ true }}" value="{{ copyText }}" aria-label="试玩结果文字"></textarea></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ host }}" hint-placeholder-val="{{ false }}">
+<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 30; background: rgba(30,30,30,.45); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-modal="true" aria-label="主持人须知" style="width: 100%; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 22px; padding: 22px; box-shadow: 4px 6px 0 rgba(30,30,30,.2)">
+<h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900">主持人须知</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px">
+<li>让试玩者自己读、自己玩，主持人不讲解。</li>
+<li>卡住超过 3 分钟，可以提醒一句“可以点提示”。</li>
+<li>记下前 3 关有没有靠讲解才过。</li>
+<li>玩完请试玩者点“复制结果”，把那段文字发给你。</li>
+</ul>
+<button type="button" class="a-btn" style="width: 100%; margin-top: 18px" onClick="{{ closeHost }}">知道了</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ ghost.show }}" hint-placeholder-val="{{ false }}">
+<div class="{{ ghost.cls }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none; width: {{ ghost.w }}px; height: {{ ghost.h }}px; transform: translate({{ ghost.x }}px, {{ ghost.y }}px) {{ ghost.rot }}; transition: {{ ghost.tr }}">{{ ghost.text }}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"initial":{"editor":"enum","options":["start","host","L1","L1-loose","L2-pass","L3","L3-loose","L4","L4-strict","L5","L5-miss","L5-win","L6","L6-win","end"],"default":"start","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  componentDidUpdate(p) { if (window.JG) window.JG.update(this, p); }
+  componentWillUnmount() { if (window.JG) window.JG.unmount(this); }
+  renderVals() {
+    if (!window.JG) { setTimeout(() => this.forceUpdate(), 60); return {}; }
+    return window.JG.vals(this);
+  }
+}
+</script>
+</body>
+</html>

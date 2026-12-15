@@ -1,0 +1,191 @@
+/* ===== 动画：落地时在设计稿之外加的 =====
+   设计稿自带的几个动画（积木放进句子时弹一下、点积木时飞过去、结果面板滑上来、过关盖章）原样保留，这里补上其余的。
+   规矩：
+   - 时间短，大多 0.2～0.4 秒，只动位置、大小和透明度；
+   - 进场动画只用 backwards 填充，播完就不再占着 transform，不影响按下、悬停和拖动；
+   - 系统设置了“减少动态效果”时全部关掉（最后一段）。
+   用到的 class 都以 mo- 开头，由 build/build-d.mjs 的动画补丁加到设计稿的模板上。 */
+
+@keyframes moRise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes moDrop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes moFade { from { opacity: 0; } }
+@keyframes moPop { 0% { opacity: 0; transform: scale(.85); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes moBubble { 0% { opacity: 0; transform: translateY(8px) scale(.94); } 70% { opacity: 1; transform: translateY(-1px) scale(1.01); } 100% { transform: none; } }
+@keyframes moTray { from { transform: translateY(100%); } }
+@keyframes moShake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes moHop { 0%, 100% { transform: none; } 35% { transform: translateY(-8px) rotate(-6deg); } 65% { transform: translateY(0) rotate(3deg); } }
+@keyframes moHuff { 0%, 100% { transform: none; } 15% { transform: translateX(-4px) rotate(-7deg); } 30% { transform: translateX(4px) rotate(6deg); } 45% { transform: translateX(-3px) rotate(-5deg); } 60% { transform: translateX(2px) rotate(3deg); } 80% { transform: translateX(-1px); } }
+@keyframes moSigh { 0%, 100% { transform: none; } 45% { transform: translateY(3px) rotate(5deg) scaleY(.95); } }
+@keyframes moSay { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes moPing { 0%, 100% { transform: none; } 50% { transform: scale(1.1); } }
+@keyframes moPingSoft { 0%, 100% { transform: none; } 50% { transform: scale(1.04); } }
+@keyframes moWave { 0% { opacity: .75; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes moBit { 0% { opacity: 1; transform: translate(calc(var(--x) * .6), calc(var(--y) * .6)) rotate(0deg) scale(.6); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); } }
+@keyframes moThump { 0%, 100% { transform: none; } 40% { transform: translateY(4px); } }
+@keyframes moDown { to { transform: translateY(100%); } }
+@keyframes moOut { to { opacity: 0; } }
+@keyframes moFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes moGlow { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes moTick { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* ---------- 开始页：标题、介绍卡片依次升上来，“开始”按钮最后；较真轻轻浮动，天线上的灯一闪一闪 ---------- */
+.jd .mo-start > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-start > :nth-child(2) { animation-delay: .05s; }
+.jd .mo-start > :nth-child(3) { animation-delay: .12s; }
+.jd .mo-start > :nth-child(4) { animation: none; }
+.jd .mo-start > :nth-child(4) > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-start > :nth-child(4) > :nth-child(1) { animation-delay: .2s; }
+.jd .mo-start > :nth-child(4) > :nth-child(2) { animation-delay: .28s; }
+.jd .mo-start > :nth-child(4) > :nth-child(3) { animation-delay: .36s; }
+.jd .mo-foot { animation: moRise .4s .44s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-float { animation: moFloat 3.2s 1s ease-in-out infinite; }
+.jd .mo-float circle[cy="6"] { animation: moGlow 2.6s 1.2s ease-in-out infinite; }
+
+/* ---------- 每一关进场：标题、场景、原话、任务、句子依次出现，原话气泡从尾巴那边弹出来，积木区从底下推上来 ---------- */
+.jd .mo-rise { animation: moRise .34s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-bubble { animation: moBubble .4s cubic-bezier(.2, .8, .2, 1) backwards; transform-origin: 36px 100%; }
+.jd .mo-d1 { animation-delay: .05s; }
+.jd .mo-d2 { animation-delay: .1s; }
+.jd .mo-d3 { animation-delay: .16s; }
+.jd .mo-d4 { animation-delay: .22s; }
+.jd .mo-level .jz-dot.is-cur { animation: moPop .42s .12s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+.jd .mo-level .mo-peek { transform-origin: 50% 90%; animation: moHop .5s .5s ease-in-out; }
+.jd .mo-tray { animation: moTray .32s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-tray .jz-blk { animation: moPop .3s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: .18s; }
+.jd .mo-tray .jz-blk:nth-child(2) { animation-delay: .22s; }
+.jd .mo-tray .jz-blk:nth-child(3) { animation-delay: .26s; }
+.jd .mo-tray .jz-blk:nth-child(4) { animation-delay: .3s; }
+.jd .mo-tray .jz-blk:nth-child(5) { animation-delay: .34s; }
+.jd .mo-tray .jz-blk:nth-child(n+6) { animation-delay: .38s; }
+
+/* 拼不成句子的提示抖一下；新提示、“跳过这一关”淡入 */
+.jd .mo-shake { animation: moShake .4s ease-out; }
+.jd .mo-hints { animation: moRise .28s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-hints > p { animation: moRise .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-fade { animation: moFade .3s ease-out backwards; }
+
+/* ---------- 结果面板 ---------- */
+/* 情况插图和两行对比依次出现 */
+.jd .jz-sheet [role="img"] { animation: moRise .3s .12s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .jz-sheet .jz-row { animation: moRise .3s .28s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .jz-sheet .jz-row + .jz-row { animation-delay: .36s; }
+/* 被标出来的格子、人、日子和送礼的圈，闪两下 */
+.jd .jz-sheet .jz-cell.is-hl, .jd .jz-sheet .jz-gk.is-hl, .jd .jz-sheet .jz-gd.is-hl { animation: moPing .5s .5s ease-in-out 2; }
+.jd .jz-sheet .jz-pers.is-hl, .jd .jz-sheet .jz-day.is-hl { animation: moPingSoft .5s .5s ease-in-out 2; }
+.jd .mo-ring { transform-box: fill-box; transform-origin: center; animation: moPing .5s .5s ease-in-out 2; }
+/* 较真的表情动作：抓到空子时得意地一跳，被抓到错时不服地直晃，过关时无奈地一沉；它的话从嘴边弹出来 */
+.jd .jz-sheet .mo-jz { transform-origin: 50% 90%; }
+.jd .jz-sheet.is-caught .mo-jz, .jd .jz-sheet.is-miss .mo-jz { animation: moHop .5s .22s ease-in-out; }
+.jd .jz-sheet.is-win .mo-jz { animation: moHuff .55s .22s ease-in-out; }
+.jd .jz-sheet.is-pass .mo-jz { animation: moSigh .7s .55s ease-in-out; }
+.jd .jz-sheet .mo-say { transform-origin: 0 50%; animation: moSay .34s .26s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.jd .jz-sheet h2 { animation: moPop .36s .2s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+/* 过关：章、标题和较真的气泡一起出来，气泡里的字等它们落定以后再出。
+   说准了：章是设计稿的 jzStamp（0.12 秒起），标题和气泡跟它同时起；挑错抓到了：标题和气泡同时起。 */
+.jd .jz-sheet.is-pass h2, .jd .jz-sheet.is-pass .mo-say { animation-delay: .12s; }
+.jd .jz-sheet.is-win .mo-say { animation-delay: .2s; }
+.jd .jz-sheet.is-pass .mo-say-t, .jd .jz-sheet.is-win .mo-say-t { display: inline-block; animation: moSayT .26s .55s ease-out backwards; }
+@keyframes moSayT { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* 过关：章落下的一刻，面板一震，章边一圈波纹，四周溅出几片碎纸 */
+.jd .jz-sheet.is-pass { animation: jzUp .26s cubic-bezier(.2, .8, .2, 1), moThump .2s .42s ease-out; }
+.jd .mo-stamp::after { content: ''; position: absolute; inset: 8%; border-radius: 50%; border: 3px solid #D23F24; opacity: 0; pointer-events: none; animation: moWave .55s .42s ease-out; }
+.jd .mo-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.jd .mo-burst i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: #D23F24; opacity: 0; animation: moBit .65s .42s cubic-bezier(.2, .7, .3, 1); }
+.jd .mo-burst i:nth-child(2n) { background: #1E1E1E; width: 6px; height: 11px; }
+.jd .mo-burst i:nth-child(3n) { background: #A8A49B; border-radius: 50%; }
+.jd .mo-burst i:nth-child(1) { --x: -82px; --y: -34px; --r: -170deg; }
+.jd .mo-burst i:nth-child(2) { --x: -58px; --y: -70px; --r: 140deg; }
+.jd .mo-burst i:nth-child(3) { --x: 6px; --y: -86px; --r: -90deg; }
+.jd .mo-burst i:nth-child(4) { --x: 62px; --y: -66px; --r: 200deg; }
+.jd .mo-burst i:nth-child(5) { --x: 86px; --y: -24px; --r: -130deg; }
+.jd .mo-burst i:nth-child(6) { --x: 74px; --y: 36px; --r: 160deg; }
+.jd .mo-burst i:nth-child(7) { --x: -70px; --y: 40px; --r: -200deg; }
+.jd .mo-burst i:nth-child(8) { --x: -90px; --y: 6px; --r: 110deg; }
+.jd .mo-end .mo-burst { transform: scale(.7); }
+/* 想看看 Lean 里怎么写：代码块往下展开 */
+.jd .mo-drop { animation: moDrop .26s cubic-bezier(.2, .8, .2, 1) backwards; }
+/* 点“再改改”“下一关”：面板先滑下去，再关掉 */
+.jd .jz-sheet.is-closing { animation: moDown .17s ease-in forwards; }
+.jd .jz-scrim.is-closing { animation: moOut .17s ease-in forwards; }
+
+/* ---------- 结束页：一行行升上来 ---------- */
+.jd .mo-end > * { animation: moRise .36s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-end > :nth-child(2) { animation-delay: .06s; }
+.jd .mo-end > :nth-child(3) { animation-delay: .12s; }
+.jd .mo-end > :nth-child(4) { animation-delay: .42s; }
+.jd .mo-end > :nth-child(5) { animation-delay: .48s; }
+.jd .mo-end > :nth-child(6) { animation-delay: .54s; }
+.jd .mo-end > :nth-child(7) { animation-delay: .58s; }
+.jd .mo-end > :nth-child(8) { animation-delay: .62s; }
+.jd .mo-end > ol > li { animation: moRise .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-end > ol > li:nth-child(1) { animation-delay: .14s; }
+.jd .mo-end > ol > li:nth-child(2) { animation-delay: .19s; }
+.jd .mo-end > ol > li:nth-child(3) { animation-delay: .24s; }
+.jd .mo-end > ol > li:nth-child(4) { animation-delay: .29s; }
+.jd .mo-end > ol > li:nth-child(5) { animation-delay: .34s; }
+.jd .mo-end > ol > li:nth-child(6) { animation-delay: .39s; }
+
+/* 弹出来的小东西：主持人须知、“已复制”；它们后出现，不跟着排队 */
+.jd .mo-pop, .jd .mo-end > .mo-pop { animation: moPop .3s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: 0s; }
+.jd .mo-end > .mo-drop { animation: moDrop .26s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: 0s; }
+
+/* ---------- 按钮和开关：颜色渐变、点亮时弹一下；用鼠标时悬停微微抬起 ---------- */
+.jd .a-btn { transition: background-color .18s, color .18s, border-color .18s, box-shadow .1s, transform .1s; }
+.jd .jz-hcell, .jd .jz-tog, .jd .jz-chip { transition: background-color .15s, color .15s, border-color .15s, box-shadow .1s, transform .1s; }
+.jd .jz-hcell.is-on, .jd .jz-tog.is-on, .jd .jz-chip.is-on { animation: moTick .22s ease-out; }
+.jd .jz-tag { transition: background-color .15s, color .15s, border-color .15s; }
+.jd .jz-dot { transition: background-color .2s, border-color .2s, width .2s, height .2s; }
+@media (hover: hover) and (pointer: fine) {
+  .jd .a-btn:not(:disabled):hover:not(:active) { transform: translateY(-1px); box-shadow: 0 5px 0 #1E1E1E; }
+  .jd .jz-blk:not(.is-used):not(.jz-ghost):hover:not(:active) { transform: translateY(-2px); box-shadow: 0 6px 0 #1E1E1E; }
+  .jd .jz-hcell:hover:not(:active), .jd .jz-tog:hover:not(:active) { transform: translateY(-1px); box-shadow: 0 4px 0 #1E1E1E; }
+  .jd .jz-chip:hover:not(:active) { transform: translateY(-1px); }
+}
+
+/* ---------- 拖动积木（红框太出戏、红色突兀；拖着的时候不要吸进空格） ----------
+   拖的时候积木一直跟着手指走，松手后才滑进空格（见 build-d.mjs 的补丁）。不用红色，空格也不放大、不画光圈：
+   能放的空格是灰色虚线，比平时深一点；积木正对着、松手就会落进去的那个空格，虚线和底色再深一点。
+   已经放了积木的空格，在积木外面画一圈同样的灰色虚线；正对着它时，原来的积木变淡，表示会被换掉。 */
+.jd .jz-slot { transition: background .15s, border-color .15s, box-shadow .15s, opacity .15s, transform .15s; }
+.jd .jz-slot .jz-blk { transition: transform .1s, box-shadow .1s, opacity .15s; }
+.jd .jz-slot.is-live { background: #F6F4EF; border-color: #8A867E; color: #6B6860; }
+.jd .jz-slot.is-over { transform: none; box-shadow: none; border-style: dashed; }
+.jd .jz-slot.is-empty.is-over { background: #E6E2D9; border-color: #3A3833; color: #3A3833; }
+/* 设计稿给 is-over 加了实线边框，有积木的空格会因此变宽，这里压掉 */
+.jd .jz-slot.is-filled.is-live, .jd .jz-slot.is-filled.is-over { background: transparent; border-style: none; }
+.jd .jz-slot.is-filled.is-live .jz-blk { outline: 2px dashed #8A867E; outline-offset: 2px; }
+.jd .jz-slot.is-filled.is-over .jz-blk { outline: 2px dashed #3A3833; outline-offset: 2px; opacity: .35; }
+
+/* ---------- 被换下来的积木 ----------
+   新积木落进有积木的空格时，原来那块直接滑回积木区里它的位置，和点积木飞进句子一样快；两块互换时滑到另一个空格；
+   点句子里的积木取下来时也一样。“弹起来、歪一下、再落回去”太复杂，从四个简单版本里选了这一种。
+   位置和落点由 build-d.mjs 的 knock 量好：元素放在落点，--fx/--fy 是起点相对落点的位移，--o0 是起始的透明度。 */
+.jd .mo-knock { animation: moKnock .22s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes moKnock {
+  0% { transform: translate(var(--fx), var(--fy)); opacity: var(--o0); }
+  30% { opacity: 1; }
+  100% { transform: translate(0px, 0px); opacity: 1; }
+}
+.jd .jz-slot.is-coming .jz-blk { visibility: hidden; }
+
+/* ---------- 系统设置了“减少动态效果”：动画全部关掉（面板也不等滑下去，见 jz-game.js 的 closeSheet） ---------- */
+/* ---- 关卡多于六关时（2026-12-13 起十关）：关卡页右上角的进度圆点小一号，标题不挤成两行 ---- */
+.jd .jz-dots.is-many { gap: 4px !important; }
+.jd .jz-dots.is-many .jz-dot:not(.is-cur) { width: 9px; height: 9px; border-width: 2px; font-size: 0; }
+/* ---- 第二章（2026-12-14）补的挑错面板：送礼物格子里“自己”那一格不用点，左上角写“谁送” ---- */
+.jd .jz-hself { display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 10px; border: 2px dashed #C9C5BC; color: #A8A49B; font-size: 14px; font-weight: 700; }
+.jd .jz-gd.jz-gcorner { font-size: 12px; color: #6B6860; }
+/* 句子最后的句号：不占宽度，排不下时也跟着前一块，不单独起一行（字形照样画在后面） */
+.jd .jz-glue.is-end { margin-right: -1em; }
+/* 人物卡片里的开关：“没交罚款”四个字加图标也排成一行 */
+.jd .jz-hpeople .jz-tog { padding: 0 3px; gap: 3px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jd *, .jd *::before, .jd *::after {
+    animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important; transition-delay: 0s !important;
+  }
+}
+
+/* 自动收集开着时，开始按钮下面那句话（build-d.mjs 的 JZSTORE、logOn） */
+.jd .jz-lognote { flex: none; margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #8A867E; text-align: center; }

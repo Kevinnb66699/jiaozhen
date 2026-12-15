@@ -1,0 +1,408 @@
+{
+ "lean": "Lean (version 4.35.0, Release)",
+ "theorems": 109,
+ "axioms": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "generatedAt": "2026-12-14T13:17:16.229Z",
+ "levels": {
+  "L21": {
+   "cards": {
+    "c1": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L21.c1_known"
+    },
+    "c2": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L21.c2_known"
+    },
+    "c3": {
+     "status": "false",
+     "thm": "Jiaozhen.Ch3.L21.c3_false"
+    },
+    "c4": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L21.c4_known"
+    },
+    "c5": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L21.c5_known"
+    },
+    "c6": {
+     "status": "false",
+     "thm": "Jiaozhen.Ch3.L21.c6_false"
+    }
+   },
+   "sets": {
+    "c1": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c1"
+    },
+    "c1,c2": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c2"
+    },
+    "c1,c2,c4": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c2_c4"
+    },
+    "c1,c2,c5": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c2_c5"
+    },
+    "c1,c4": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c4"
+    },
+    "c1,c4,c5": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c4_c5"
+    },
+    "c1,c5": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c1_c5"
+    },
+    "c2": {
+     "proved": false,
+     "world": "w366",
+     "thm": "Jiaozhen.Ch3.L21.s_c2"
+    },
+    "c2,c4": {
+     "proved": false,
+     "world": "w366",
+     "thm": "Jiaozhen.Ch3.L21.s_c2_c4"
+    },
+    "c2,c4,c5": {
+     "proved": false,
+     "world": "w366",
+     "thm": "Jiaozhen.Ch3.L21.s_c2_c4_c5"
+    },
+    "c2,c5": {
+     "proved": false,
+     "world": "w366",
+     "thm": "Jiaozhen.Ch3.L21.s_c2_c5"
+    },
+    "c4": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c4"
+    },
+    "c4,c5": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c4_c5"
+    },
+    "c5": {
+     "proved": false,
+     "world": "w372",
+     "thm": "Jiaozhen.Ch3.L21.s_c5"
+    }
+   }
+  },
+  "L22": {
+   "cards": {
+    "h1": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L22.h1_known"
+    },
+    "h2": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L22.h2_known"
+    },
+    "h3": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L22.h3_known"
+    },
+    "h4": {
+     "status": "unsure",
+     "world": "kRed",
+     "thm": "Jiaozhen.Ch3.L22.h4_unsure"
+    },
+    "h5": {
+     "status": "unsure",
+     "world": "kGang",
+     "thm": "Jiaozhen.Ch3.L22.h5_unsure"
+    },
+    "h6": {
+     "status": "unsure",
+     "world": "kHong",
+     "thm": "Jiaozhen.Ch3.L22.h6_unsure"
+    }
+   },
+   "sets": {
+    "h1": {
+     "proved": false,
+     "world": "noC",
+     "thm": "Jiaozhen.Ch3.L22.s_h1"
+    },
+    "h1,h2": {
+     "proved": false,
+     "world": "noC",
+     "thm": "Jiaozhen.Ch3.L22.s_h1_h2"
+    },
+    "h1,h2,h3": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L22.s_h1_h2_h3"
+    },
+    "h1,h3": {
+     "proved": false,
+     "world": "noB",
+     "thm": "Jiaozhen.Ch3.L22.s_h1_h3"
+    },
+    "h2": {
+     "proved": false,
+     "world": "noC",
+     "thm": "Jiaozhen.Ch3.L22.s_h2"
+    },
+    "h2,h3": {
+     "proved": false,
+     "world": "noA",
+     "thm": "Jiaozhen.Ch3.L22.s_h2_h3"
+    },
+    "h3": {
+     "proved": false,
+     "world": "noB",
+     "thm": "Jiaozhen.Ch3.L22.s_h3"
+    }
+   }
+  },
+  "L23": {
+   "cards": {
+    "t1": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L23.t1_known"
+    },
+    "t2": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L23.t2_known"
+    },
+    "t3": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L23.t3_known"
+    },
+    "t4": {
+     "status": "false",
+     "thm": "Jiaozhen.Ch3.L23.t4_false",
+     "world": "kA"
+    },
+    "t5": {
+     "status": "unsure",
+     "world": "kB",
+     "thm": "Jiaozhen.Ch3.L23.t5_unsure"
+    },
+    "t6": {
+     "status": "unsure",
+     "world": "kC",
+     "thm": "Jiaozhen.Ch3.L23.t6_unsure"
+    }
+   },
+   "sets": {
+    "t1": {
+     "proved": false,
+     "world": "w4",
+     "thm": "Jiaozhen.Ch3.L23.s_t1"
+    },
+    "t1,t2": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L23.s_t1_t2"
+    },
+    "t1,t2,t3": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L23.s_t1_t2_t3"
+    },
+    "t1,t3": {
+     "proved": false,
+     "world": "w4",
+     "thm": "Jiaozhen.Ch3.L23.s_t1_t3"
+    },
+    "t2": {
+     "proved": false,
+     "world": "w30",
+     "thm": "Jiaozhen.Ch3.L23.s_t2"
+    },
+    "t2,t3": {
+     "proved": false,
+     "world": "w30",
+     "thm": "Jiaozhen.Ch3.L23.s_t2_t3"
+    },
+    "t3": {
+     "proved": false,
+     "world": "w4",
+     "thm": "Jiaozhen.Ch3.L23.s_t3"
+    }
+   }
+  },
+  "L24": {
+   "cards": {
+    "k1": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L24.k1_known"
+    },
+    "k2": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L24.k2_known"
+    },
+    "k3": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L24.k3_known"
+    },
+    "k4": {
+     "status": "false",
+     "thm": "Jiaozhen.Ch3.L24.k4_false",
+     "world": "kDiag"
+    },
+    "k5": {
+     "status": "unsure",
+     "world": "kShift",
+     "thm": "Jiaozhen.Ch3.L24.k5_unsure"
+    },
+    "k6": {
+     "status": "unsure",
+     "world": "kNoC",
+     "thm": "Jiaozhen.Ch3.L24.k6_unsure"
+    }
+   },
+   "sets": {
+    "k1": {
+     "proved": false,
+     "world": "kd4",
+     "thm": "Jiaozhen.Ch3.L24.s_k1"
+    },
+    "k1,k2": {
+     "proved": false,
+     "world": "kd4",
+     "thm": "Jiaozhen.Ch3.L24.s_k1_k2"
+    },
+    "k1,k2,k3": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L24.s_k1_k2_k3"
+    },
+    "k1,k3": {
+     "proved": false,
+     "world": "kd3",
+     "thm": "Jiaozhen.Ch3.L24.s_k1_k3"
+    },
+    "k2": {
+     "proved": false,
+     "world": "kd4",
+     "thm": "Jiaozhen.Ch3.L24.s_k2"
+    },
+    "k2,k3": {
+     "proved": false,
+     "world": "kdA",
+     "thm": "Jiaozhen.Ch3.L24.s_k2_k3"
+    },
+    "k3": {
+     "proved": false,
+     "world": "kd3",
+     "thm": "Jiaozhen.Ch3.L24.s_k3"
+    }
+   }
+  },
+  "L25": {
+   "cards": {
+    "s1": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L25.s1_known"
+    },
+    "s2": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L25.s2_known"
+    },
+    "s3": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L25.s3_known"
+    },
+    "s4": {
+     "status": "true",
+     "thm": "Jiaozhen.Ch3.L25.s4_known"
+    },
+    "s5": {
+     "status": "unsure",
+     "world": "kPair",
+     "thm": "Jiaozhen.Ch3.L25.s5_unsure"
+    },
+    "s6": {
+     "status": "unsure",
+     "world": "kPath",
+     "thm": "Jiaozhen.Ch3.L25.s6_unsure"
+    }
+   },
+   "sets": {
+    "s1": {
+     "proved": false,
+     "world": "miss",
+     "thm": "Jiaozhen.Ch3.L25.s_s1"
+    },
+    "s1,s2": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s2"
+    },
+    "s1,s2,s3": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s2_s3"
+    },
+    "s1,s2,s4": {
+     "proved": true,
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s2_s4"
+    },
+    "s1,s3": {
+     "proved": false,
+     "world": "miss",
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s3"
+    },
+    "s1,s3,s4": {
+     "proved": false,
+     "world": "miss",
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s3_s4"
+    },
+    "s1,s4": {
+     "proved": false,
+     "world": "miss",
+     "thm": "Jiaozhen.Ch3.L25.s_s1_s4"
+    },
+    "s2": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s2"
+    },
+    "s2,s3": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s2_s3"
+    },
+    "s2,s3,s4": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s2_s3_s4"
+    },
+    "s2,s4": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s2_s4"
+    },
+    "s3": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s3"
+    },
+    "s3,s4": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s3_s4"
+    },
+    "s4": {
+     "proved": false,
+     "world": "tri",
+     "thm": "Jiaozhen.Ch3.L25.s_s4"
+    }
+   }
+  }
+ }
+}

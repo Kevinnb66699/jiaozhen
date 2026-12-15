@@ -1,0 +1,25 @@
+/* 第三章“说服它”（指挥关）的样式。设计稿还没画这种关，照现有的颜色和形状补：
+   理由格每格占一整行；面板里的日历每月一格，标出来的格子和前两章的标法一样（浅红底、红边），也闪两下；
+   过关后的 Lean 证明有好几行，按原样换行显示。 */
+.jd .jz-slot.is-why { flex: 0 0 calc(100% - 48px); height: 48px; justify-content: flex-start; padding: 0 4px; }
+.jd .jz-slot.is-why.is-empty { padding-left: 14px; }
+/* “因为”和第一格在同一行，后两格和第一格对齐，“所以……”另起一行；格子之间挨得近一点 */
+.jd .jz-slot.is-why ~ .jz-slot.is-why { margin-left: 44px; }
+.jd div:has(> .jz-slot.is-why) { row-gap: 6px !important; }
+.jd .jz-cal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.jd .jz-mon { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 4px 0 5px; border-radius: 10px; border: 2px solid #1E1E1E; background: #FFFFFF; }
+.jd .jz-mon span { font-size: 13px; font-weight: 700; color: #55534E; }
+.jd .jz-mon b { font-size: 16px; font-weight: 900; }
+.jd .jz-mon.is-hl { background: #FBE9E4; border-color: #D23F24; box-shadow: 0 0 0 2px #D23F24; }
+.jd .jz-mon.is-hl span { color: #B23219; }
+.jd .jz-sheet .jz-mon.is-hl { animation: moPingSoft .5s .5s ease-in-out 2; }
+.jd .jz-cal-sum { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 2px; }
+.jd .jz-tag.is-hl { background: #FBE9E4; border-color: #D23F24; color: #B23219; }
+.jd .jz-sheet.is-cmd code { display: block; white-space: pre; overflow-x: auto; font-size: 13px !important; line-height: 1.55; }
+@media (prefers-reduced-motion: reduce) { .jd .jz-sheet .jz-mon.is-hl { animation: none; } }
+/* 理由卡在积木区两张一行，字多就折成两行（第 22、25 关的理由长，一张一行会把场景挤出屏幕）；放进框里还是一行。
+   拖着、飞着、滑回去的理由卡字也可以折行，大小在积木区的样子和框里的样子之间跟着变（落点和大小由 build-d.mjs 的 pillIn 量）。 */
+.jd .is-cmd-bank .jz-blk { flex: 0 0 calc(50% - 4px); height: auto; min-height: 46px; padding: 4px 10px; white-space: normal; line-height: 1.25; text-align: center; }
+.jd .jz-ghost.is-wrap { white-space: normal; line-height: 1.25; text-align: center; padding: 0 10px; }
+.jd .is-cmd-bank .jz-blk, .jd .jz-ghost.is-wrap { word-break: keep-all; overflow-wrap: anywhere; }
+.jd .jz-bump.is-wrap { transition: width .22s cubic-bezier(.2, .8, .3, 1), height .22s cubic-bezier(.2, .8, .3, 1); }

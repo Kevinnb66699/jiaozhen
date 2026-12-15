@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>较真 · 试玩原型第 2 版（D 版）</title>
+<meta name="claude:search" content="中文逻辑解谜小游戏《较真》的试玩原型第 2 版，D 版界面，共二十关。玩家把下方的词语积木拖进句子，把一句日常的话说准；或者在格子和开关上摆出一种情况，抓出爱抬杠的 AI 角色“较真”理解错的地方。画面只用黑、白、灰和一个朱红，过关时盖一枚 Lean 印章。所有对错事先由 Lean 定理证明器算好并检查。">
+<style>
+html, body { margin: 0; height: 100%; background: #E9E6DF; }
+body { overflow: hidden; overscroll-behavior: none; }
+#stage { position: fixed; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
+.is-wide #stage { border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30, 30, 30, .16); }
+#stage .jd button { touch-action: manipulation; }
+#stage .jd .jz-blk { touch-action: none; }
+/* 电脑上窗口矮时内容会滚动：滚动条用浅色细条，免得在深色模式下出现一条粗黑边 */
+#stage { color-scheme: light; }
+#stage .jd * { scrollbar-width: thin; scrollbar-color: #C9C5BC transparent; }
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="stage"><p style="padding: 24px; font-family: sans-serif">正在载入……</p></div>
+<noscript><p style="padding: 16px">这个试玩原型需要开启 JavaScript 才能玩。</p></noscript>
+<!--__JS__-->
+</body>
+</html>
