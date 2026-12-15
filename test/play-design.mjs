@@ -522,9 +522,11 @@ if (await R2.has('继续第 2 关')) {
   ok(await R3.has('开始', true), '清空后再刷新，还是从第 1 关开始');
 } else note('刷新后从头开始，试玩记录没有保存（离线版没存 localStorage）');
 
-// 加关之前存下的记录（只有第一章十关，都过了）：刷新后从第 11 关接着玩，前十关不用重玩
+// 加关之前存下的记录（只有第一章十关，都过了；键名还是改成 jiaozhen_ 开头以前的 jiaozhen-d-v2）：
+// 刷新后记录搬到新键名，从第 11 关接着玩，前十关不用重玩
 const MG = await open(390, 844);
 await MG.F.evaluate((ids) => {
+  localStorage.clear();
   const levels = {};
   for (const id of ids) levels[id] = { t0: 1, tEnd: 60001, attempts: 1, hints: 0, leanSeen: false, passed: true, skipped: false, log: [] };
   localStorage.setItem('jiaozhen-d-v2', JSON.stringify({ v: 2, tester: '', startedAt: Date.now(), levels, survey: { prefer: '', more: '', note: '' } }));
@@ -533,6 +535,8 @@ await MG.P.reload({ waitUntil: 'load' });
 const MG2 = api(MG.P, await findFrame(MG.P), 390, 844);
 await MG2.settle();
 ok(await MG2.has('继续第 11 关'), '只有十关的旧记录：刷新后显示“继续第 11 关”，前十关不用重玩');
+const moved = await MG2.F.evaluate(() => ({ old: localStorage.getItem('jiaozhen-d-v2'), now: JSON.parse(localStorage.getItem('jiaozhen_d_v2') || 'null') }));
+ok(moved.old === null && moved.now && moved.now.levels.L10.passed === true, '旧键名 jiaozhen-d-v2 的记录搬到了 jiaozhen_d_v2，旧键删掉了');
 await MG2.tap('继续第 11 关');
 ok((await MG2.title()).includes('不是每个人'), '接着玩进入第 11 关');
 await MG2.P.close();

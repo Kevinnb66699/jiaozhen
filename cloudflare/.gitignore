@@ -1,0 +1,5 @@
+# 不进 git：依赖、wrangler 的本地数据和缓存、本地测试用的密码文件
+node_modules/
+.wrangler/
+.dev.vars*
+.env*

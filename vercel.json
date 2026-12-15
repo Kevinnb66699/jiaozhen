@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix server --omit=dev --no-audit --no-fund",
+  "buildCommand": "node vercel/build.mjs",
+  "outputDirectory": "vercel/public",
+  "regions": ["sin1"],
+  "functions": {
+    "api/ai.mjs": {
+      "maxDuration": 120,
+      "includeFiles": "vercel/lean/**"
+    }
+  },
+  "rewrites": [{ "source": "/api/ai/:route", "destination": "/api/ai?route=:route" }]
+}

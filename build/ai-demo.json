@@ -1,0 +1,715 @@
+{
+ "level": "A1",
+ "made": "2026-12-15T11:59:46.830Z",
+ "demo": [
+  {
+   "id": "naughty",
+   "label": "小刚最调皮",
+   "text": "小刚最调皮，肯定是他打碎的。",
+   "kind": "outside",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小刚最调皮",
+       "role": "premise",
+       "reading": "小刚最调皮",
+       "outside": true,
+       "lean": "",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "outside",
+     "at": 0,
+     "title": "场景里没这回事！",
+     "statements": [
+      {
+       "status": "outside",
+       "fact": null,
+       "holds": null
+      }
+     ],
+     "board": null,
+     "conclHolds": null,
+     "missing": null,
+     "theorems": 0,
+     "leanMs": 859
+    },
+    {
+     "stage": "words",
+     "sit": "谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "cut",
+   "label": "小刚手上有口子",
+   "text": "小刚手上有口子，所以是他打碎的。",
+   "kind": "derived",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小刚手上有口子",
+       "role": "premise",
+       "reading": "小刚手上有口子",
+       "outside": false,
+       "lean": "Cut w .xiaogang",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "derived",
+     "at": 0,
+     "title": "这条场景里没说！",
+     "statements": [
+      {
+       "status": "derived",
+       "fact": null,
+       "holds": null
+      }
+     ],
+     "board": null,
+     "conclHolds": null,
+     "missing": null,
+     "theorems": 5,
+     "leanMs": 650
+    },
+    {
+     "stage": "words",
+     "sit": "场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "gap",
+   "label": "只说了没口子",
+   "text": "小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。",
+   "kind": "gap",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小明手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaoming",
+       "confused": false
+      },
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小红手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "所以花瓶不是他们打碎的",
+       "role": "step",
+       "reading": "小明没有打碎花瓶，小红也没有",
+       "outside": false,
+       "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "那就是小刚",
+       "role": "step",
+       "reading": "花瓶是小刚打碎的",
+       "outside": false,
+       "lean": "Broke w .xiaogang",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "gap",
+     "at": 2,
+     "title": "这一步推不出来！",
+     "statements": [
+      {
+       "status": "ok",
+       "fact": "小明手上没有口子",
+       "holds": true
+      },
+      {
+       "status": "ok",
+       "fact": "小红手上没有口子",
+       "holds": true
+      },
+      {
+       "status": "gap",
+       "fact": null,
+       "holds": false
+      },
+      {
+       "status": null,
+       "fact": null,
+       "holds": false
+      }
+     ],
+     "board": {
+      "people": [
+       {
+        "id": "xiaoming",
+        "name": "小明",
+        "hl": true,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": true,
+          "text": "打碎了花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaohong",
+        "name": "小红",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaogang",
+        "name": "小刚",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       }
+      ]
+     },
+     "conclHolds": false,
+     "missing": "你没说打碎花瓶会划破手",
+     "theorems": 3,
+     "leanMs": 681
+    },
+    {
+     "stage": "words",
+     "sit": "说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "short",
+   "label": "补上打碎会划破手",
+   "text": "小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。",
+   "kind": "short",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小明手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaoming",
+       "confused": false
+      },
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小红手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "谁打碎了花瓶谁手上就会被划出口子",
+       "role": "premise",
+       "reading": "打碎了花瓶的人，手上都有口子",
+       "outside": false,
+       "lean": "∀ p : Person, Broke w p → Cut w p",
+       "confused": false
+      },
+      {
+       "said": "所以不是小明",
+       "role": "step",
+       "reading": "小明没有打碎花瓶",
+       "outside": false,
+       "lean": "¬ Broke w .xiaoming",
+       "confused": false
+      },
+      {
+       "said": "也不是小红",
+       "role": "step",
+       "reading": "小红没有打碎花瓶",
+       "outside": false,
+       "lean": "¬ Broke w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "那就是小刚",
+       "role": "step",
+       "reading": "花瓶是小刚打碎的",
+       "outside": false,
+       "lean": "Broke w .xiaogang",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "short",
+     "at": 5,
+     "title": "理由还不够！",
+     "statements": [
+      {
+       "status": "ok",
+       "fact": "小明手上没有口子",
+       "holds": true
+      },
+      {
+       "status": "ok",
+       "fact": "小红手上没有口子",
+       "holds": true
+      },
+      {
+       "status": "ok",
+       "fact": "谁打碎了花瓶，谁手上就有口子",
+       "holds": true
+      },
+      {
+       "status": "ok",
+       "fact": null,
+       "holds": true
+      },
+      {
+       "status": "ok",
+       "fact": null,
+       "holds": true
+      },
+      {
+       "status": "short",
+       "fact": null,
+       "holds": false
+      }
+     ],
+     "board": {
+      "people": [
+       {
+        "id": "xiaoming",
+        "name": "小明",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaohong",
+        "name": "小红",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaogang",
+        "name": "小刚",
+        "hl": true,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       }
+      ]
+     },
+     "conclHolds": false,
+     "missing": "你没说花瓶是他们中的人打碎的",
+     "theorems": 6,
+     "leanMs": 696
+    },
+    {
+     "stage": "words",
+     "sit": "说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "pass",
+   "label": "完整的推理",
+   "text": "小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。",
+   "kind": "pass",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小明手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaoming",
+       "confused": false
+      },
+      {
+       "said": "小明和小红手上都没有口子",
+       "role": "premise",
+       "reading": "小红手上没有口子",
+       "outside": false,
+       "lean": "¬ Cut w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "谁打碎了花瓶谁手上就有口子",
+       "role": "premise",
+       "reading": "打碎了花瓶的人，手上都有口子",
+       "outside": false,
+       "lean": "∀ p : Person, Broke w p → Cut w p",
+       "confused": false
+      },
+      {
+       "said": "所以不是小明也不是小红",
+       "role": "step",
+       "reading": "小明没有打碎花瓶，小红也没有",
+       "outside": false,
+       "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
+       "confused": false
+      },
+      {
+       "said": "花瓶是他们中的一个人打碎的",
+       "role": "premise",
+       "reading": "花瓶是他们三个人里的人打碎的",
+       "outside": false,
+       "lean": "∃ p : Person, Broke w p",
+       "confused": false
+      },
+      {
+       "said": "那就只能是小刚",
+       "role": "step",
+       "reading": "花瓶是小刚打碎的",
+       "outside": false,
+       "lean": "Broke w .xiaogang",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "pass",
+     "at": null,
+     "title": "说服了！",
+     "statements": [
+      {
+       "status": "ok",
+       "fact": "小明手上没有口子",
+       "holds": null
+      },
+      {
+       "status": "ok",
+       "fact": "小红手上没有口子",
+       "holds": null
+      },
+      {
+       "status": "ok",
+       "fact": "谁打碎了花瓶，谁手上就有口子",
+       "holds": null
+      },
+      {
+       "status": "ok",
+       "fact": null,
+       "holds": null
+      },
+      {
+       "status": "ok",
+       "fact": "花瓶是他们中的一个人打碎的",
+       "holds": null
+      },
+      {
+       "status": "ok",
+       "fact": null,
+       "holds": null
+      }
+     ],
+     "board": null,
+     "conclHolds": null,
+     "missing": null,
+     "theorems": 7,
+     "leanMs": 714
+    },
+    {
+     "stage": "proof",
+     "by": "ai",
+     "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2",
+     "rounds": 1,
+     "proofText": "较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。",
+     "quip": "好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "false",
+   "label": "是小明打碎的",
+   "text": "小明打碎了花瓶。",
+   "kind": "false",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "小明打碎了花瓶",
+       "role": "premise",
+       "reading": "花瓶是小明打碎的",
+       "outside": false,
+       "lean": "Broke w .xiaoming",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "false",
+     "at": 0,
+     "title": "这条不对！",
+     "statements": [
+      {
+       "status": "false",
+       "fact": null,
+       "holds": false
+      }
+     ],
+     "board": {
+      "people": [
+       {
+        "id": "xiaoming",
+        "name": "小明",
+        "hl": true,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaohong",
+        "name": "小红",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": false,
+          "text": "没打碎花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": false,
+          "text": "手上没口子",
+          "icon": "hand"
+         }
+        ]
+       },
+       {
+        "id": "xiaogang",
+        "name": "小刚",
+        "hl": false,
+        "tags": [
+         {
+          "attr": "broke",
+          "on": true,
+          "text": "打碎了花瓶",
+          "icon": "vase"
+         },
+         {
+          "attr": "cut",
+          "on": true,
+          "text": "手上有口子",
+          "icon": "hand"
+         }
+        ]
+       }
+      ]
+     },
+     "conclHolds": true,
+     "missing": null,
+     "theorems": 2,
+     "leanMs": 772
+    },
+    {
+     "stage": "words",
+     "sit": "小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "id": "circular",
+   "label": "直接说是小刚",
+   "text": "花瓶就是小刚打碎的。",
+   "kind": "circular",
+   "events": [
+    {
+     "stage": "read"
+    },
+    {
+     "stage": "formal",
+     "statements": [
+      {
+       "said": "花瓶就是小刚打碎的",
+       "role": "premise",
+       "reading": "花瓶是小刚打碎的",
+       "outside": false,
+       "lean": "Broke w .xiaogang",
+       "confused": false
+      }
+     ],
+     "reply": ""
+    },
+    {
+     "stage": "verdict",
+     "kind": "circular",
+     "at": 0,
+     "title": "这就是你要我信的话呀！",
+     "statements": [
+      {
+       "status": "circular",
+       "fact": null,
+       "holds": null
+      }
+     ],
+     "board": null,
+     "conclHolds": null,
+     "missing": null,
+     "theorems": 6,
+     "leanMs": 655
+    },
+    {
+     "stage": "words",
+     "sit": "“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。",
+     "by": "ai"
+    },
+    {
+     "stage": "done"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "jiaozhen-server",
+  "private": true,
+  "description": "较真试玩服务器。只有 AI 关要用 Claude 的 SDK；不装也能放游戏、收记录。",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "selftest": "node ai/selftest.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  }
+}

@@ -12,20 +12,24 @@
 - **挑错**：较真给了一句说错的话，你来搭一个场景抓住它。
 - **说服较真**（第三章）：挑出够用的理由，让较真认下一个结论。
 
+另有一关 AI 关（第 26 关“花瓶”，样品）：玩家用自己的话写理由，Claude 把每句话翻成 Lean 命题，对错仍由 Lean 算。它要连服务器才能真作答；直接打开 `dist/jiaozhen-ai.html` 是只能试几句话的演示。
+
 ## 判定从哪来
 
-每关的场景都很小（比如 3 个人、3 把钥匙），可能的情况能全部列出来。`build/gen.mjs` 和 `build/gen-ch3.mjs` 会把关卡写成 Lean 文件（`lean/Jiaozhen.lean`、`lean/Ch3.lean`），让 Lean 算出每句话在每种情况下成不成立，为每种错误说法证明一个反例，为每种正确说法证明它和原话等价，再把网页里的求值器和 Lean 的结果逐个核对。证明里不用 `sorry`，也不用 `native_decide`。只依赖 Lean 4.35 核心库，不需要 Mathlib。
+每关的场景都很小（比如 3 个人、3 把钥匙），可能的情况能全部列出来。`build/gen.mjs` 和 `build/gen-ch3.mjs` 会把关卡写成 Lean 文件（`lean/Jiaozhen.lean`、`lean/Ch3.lean`），让 Lean 算出每句话在每种情况下成不成立，为每种错误说法证明一个反例，为每种正确说法证明它和原话等价，再把网页里的求值器和 Lean 的结果逐个核对。证明里不用 `sorry`，也不用 `native_decide`。只依赖 Lean 4.35 核心库，不需要 Mathlib。AI 关里 Claude 只管翻译和解释，判定由 Lean 在场景的全部 64 种情况上算出来，再写成定理用 `decide` 复查。
 
 ## 目录
 
 | 目录 | 内容 |
 | --- | --- |
 | `dist/` | 打包好的单文件游戏，`jiaozhen-full.html` 是完整版 |
-| `src/` | 关卡定义（`levels.mjs`、`levels-ch3.mjs`）、判定接口（`engine.mjs`）和界面 |
+| `src/` | 关卡定义（`levels.mjs`、`levels-ch3.mjs`、AI 关的 `levels-ai.mjs`）、判定接口（`engine.mjs`）和界面 |
 | `lean/` | Lean 生成的关卡、定理和判定结果 |
 | `build/` | 生成 Lean 文件、调用 Lean 检查、打包 |
 | `test/` | 判定接口检查和无头 Chrome 的通关测试 |
-| `server/` | 收集试玩记录的小服务器和汇总脚本，见 `server/README.md` |
+| `server/` | 收集试玩记录的小服务器、汇总脚本和 AI 关的后端（调 Claude、跑 Lean），见 `server/README.md` |
+| `cloudflare/` | 部署到 Cloudflare：Worker 放网页、把试玩记录存进 D1、带密码的后台，AI 关的请求转给 Vercel，见 `cloudflare/README.md` |
+| `vercel/`、`api/` | AI 关放在 Vercel 上的函数和部署脚本，见 `vercel/README.md` |
 | `design/` | 界面设计提示词和全部关卡文字 |
 | `archive/` | 早期版本 |
 
@@ -38,9 +42,14 @@ LEAN=/path/to/lean node build/gen.mjs       # 第 1–20 关：生成 Lean 文�
 LEAN=/path/to/lean node build/gen-ch3.mjs   # 第 21–25 关
 node build/build-d.mjs                      # 二十关版 dist/jiaozhen-v2-d.html
 node build/build-full.mjs                   # 完整版 dist/jiaozhen-full.html
+node build/build-ai.mjs                     # AI 关演示版 dist/jiaozhen-ai.html
 node test/engine-check.mjs                  # 判定接口全量检查
 CHROME=/path/to/chrome node test/play-full.mjs dist/jiaozhen-full.html   # 需要 puppeteer-core
 ```
+
+## 部署
+
+试玩网站用 Cloudflare Workers 加 D1（`cloudflare/`），AI 关的后端放在 Vercel（`vercel/`、`api/`），步骤见两处的 README。Claude 的 key、后台密码和两边约好的暗号都填在平台的环境变量里，不进仓库。
 
 ## 许可
 

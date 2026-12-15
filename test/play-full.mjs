@@ -13,7 +13,7 @@ if (!process.argv[2]) { console.error('用法：node test/play-full.mjs <完整�
 const FILE = pathToFileURL(resolve(process.argv[2])).href;
 const SHOTS = resolve(process.argv[3] || fileURLToPath(new URL('./shots-full/', import.meta.url))) + '/';
 mkdirSync(SHOTS, { recursive: true });
-const KEY = 'jiaozhen-d-v2'; // 和二十关的试玩版同一个键
+const KEY = 'jiaozhen_d_v2'; // 和二十关的试玩版同一个键
 const NEEDS = Object.fromEntries(CH3_LEVELS.map((L) => [L.id, L.needs]));
 
 const checks = [];

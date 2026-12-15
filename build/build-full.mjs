@@ -1,6 +1,6 @@
 // 打包完整版：dist/jiaozhen-full.html（D 版界面，三章 25 关一个文件，双击就能玩，不用联网）。
 //   第一章 第 1–10 关、第二章 第 11–20 关：说准它、挑错；第三章 第 21–25 关：说服较真。
-// 试玩记录存在浏览器里，键和二十关的试玩版一样（jiaozhen-d-v2）：同一个浏览器里玩完前二十关的人，
+// 试玩记录存在浏览器里，键和二十关的试玩版一样（jiaozhen_d_v2，以前的 jiaozhen-d-v2 会自动搬过来）：同一个浏览器里玩完前二十关的人，
 // 打开完整版直接“继续第 21 关”（engine.mjs 的 upgrade 会给存着的记录补上新关）。
 // 给人试玩的二十关（dist/jiaozhen-v2-d.html）照旧由 build/build-d.mjs 单独打包，不受影响。
 // 用法：先跑 build/gen.mjs 和 build/gen-ch3.mjs（改了关卡以后），再跑 node build/build-full.mjs

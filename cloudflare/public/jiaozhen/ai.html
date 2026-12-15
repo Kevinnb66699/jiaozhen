@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF">
+<title>较真 · 第 26 关：花瓶（AI 关）</title>
+<meta name="claude:search" content="《较真》AI 关样品：手机竖屏的中文逻辑解谜小游戏。玩家读“花瓶碎了”的场景，用自己的话写理由，说服一个爱较真的小机器人，对错由 Lean 检查。这一页是不联网的演示，点几段写好的理由就能看到较真的各种反应。黑白灰加朱红的简洁界面。">
+<style>
+/* 《较真》AI 关样品页。样子照 D 版设计稿（黑白灰加朱红），手机竖屏优先，宽屏时居中一栏。 */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#E4E1DA;color:#1E1E1E;font-family:'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;-webkit-text-size-adjust:100%}
+button,textarea{font-family:inherit}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
+.jz-app{position:relative;max-width:440px;height:100vh;height:100dvh;margin:0 auto;background:#F6F4EF;display:flex;flex-direction:column;overflow:hidden}
+.jz-app{padding-top:env(safe-area-inset-top)}
+@media (min-width:600px){.jz-app{box-shadow:0 0 0 2px #1E1E1E,0 20px 60px rgba(30,30,30,.18)}}
+.jz-main{flex:1;min-height:0;overflow-y:auto;padding:10px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.jz-top{display:flex;align-items:center;gap:10px}
+.jz-top .jz-ttl{flex:1;min-width:0}
+.jz-tag-s{font-size:14px;font-weight:700;color:#55534E}
+.jz-top h1{margin:0;font-size:24px;line-height:1.2;font-weight:900}
+.jz-no{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:#D23F24;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.jz-no.is-done{background:#1E1E1E}
+.jz-card{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fff;border:2px solid #1E1E1E;border-radius:16px}
+.jz-card p{margin:0;font-size:16px;line-height:1.5}
+.jz-folk{flex:none;display:flex;align-items:flex-end;gap:2px}
+.jz-folk .jz-p{width:38px;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700}
+.jz-said{position:relative;padding:10px 16px 12px;background:#1E1E1E;color:#fff;border-radius:18px}
+.jz-said .k{font-size:14px;font-weight:700;color:#BDB9B0;letter-spacing:2px}
+.jz-said p{margin:2px 0 0;font-size:21px;line-height:1.45;font-weight:800}
+.jz-said:after{content:'';position:absolute;left:28px;bottom:-8px;width:16px;height:16px;background:#1E1E1E;transform:rotate(45deg)}
+.jz-ai{display:flex;gap:8px;align-items:flex-start;margin-top:4px}
+.jz-ai .b{flex:1;padding:10px 14px;background:#fff;border:2px solid #1E1E1E;border-radius:4px 16px 16px 16px;font-size:16px;line-height:1.55}
+.jz-task{margin:2px 0 0;font-size:16px;line-height:1.55;font-weight:700}
+.jz-write{background:#fff;border:2px solid #1E1E1E;border-radius:18px;padding:12px 12px 10px;box-shadow:3px 4px 0 rgba(30,30,30,.12);display:flex;flex-direction:column;gap:8px}
+.jz-write .lbl{font-size:21px;font-weight:800;color:#6B6860}
+.jz-write textarea{display:block;width:100%;min-height:118px;resize:none;border:2px dashed #A8A49B;border-radius:12px;background:#F6F4EF;padding:10px 12px;font-size:18px;line-height:1.55;color:#1E1E1E;font-weight:600}
+.jz-write textarea.has{border-style:solid;border-color:#1E1E1E;background:#fff}
+.jz-write textarea::placeholder{color:#8A867E;font-weight:400}
+.jz-write .tail{display:flex;align-items:baseline;gap:8px;font-size:21px;font-weight:800;line-height:1.4}
+.jz-write .tail .t{flex:1;min-width:0}
+.jz-write .cnt{flex:none;font-size:14px;font-weight:700;color:#8A867E}
+.jz-write .cnt.is-full{color:#D23F24}
+.jz-msg{margin:0;font-size:16px;font-weight:700;color:#D23F24}
+.jz-note{margin:0;font-size:14px;line-height:1.5;color:#6B6860}
+.jz-hints{padding:10px 14px;background:#fff;border:2px dashed #A8A49B;border-radius:14px;display:flex;flex-direction:column;gap:6px}
+.jz-hints p{margin:0;font-size:16px;line-height:1.55}
+.jz-try{display:flex;flex-direction:column;gap:8px}
+.jz-try .h{font-size:15px;font-weight:800;color:#55534E}
+.jz-chips{display:flex;flex-wrap:wrap;gap:8px}
+.jz-chip{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #1E1E1E;background:#fff;color:#1E1E1E;font-size:15px;font-weight:700;cursor:pointer}
+.jz-chip.is-on{background:#1E1E1E;color:#fff}
+.jz-bar{flex:none;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#ECE9E2;border-top:2px solid #1E1E1E;display:flex;gap:8px}
+.a-btn{height:52px;border-radius:14px;border:2px solid #1E1E1E;font-size:18px;font-weight:800;padding:0 12px;cursor:pointer;box-shadow:0 4px 0 #1E1E1E;color:#1E1E1E;background:#fff;white-space:nowrap}
+.a-main{background:#D23F24;color:#fff}
+.a-btn:disabled{background:#E4E1DA;color:#6B6860;border-color:#C9C5BC;box-shadow:none;cursor:not-allowed}
+.a-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1E1E1E}
+.a-link{background:none;border:0;color:#1E1E1E;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;cursor:pointer}
+/* 结果面板 */
+.jz-scrim{position:absolute;inset:0;z-index:20;background:rgba(30,30,30,.42);animation:jzFade .2s ease-out}
+.jz-sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:95%;overflow-y:auto;background:#fff;border-top:2px solid #1E1E1E;border-radius:28px 28px 0 0;padding:10px 20px 22px;animation:jzUp .26s cubic-bezier(.2,.8,.2,1)}
+.jz-sheet.is-out{animation:jzDown .17s ease-in forwards}
+.jz-scrim.is-out{animation:jzFadeOut .17s ease-in forwards}
+@keyframes jzFade{from{opacity:0}} @keyframes jzFadeOut{to{opacity:0}}
+@keyframes jzUp{from{transform:translateY(100%)}} @keyframes jzDown{to{transform:translateY(100%)}}
+.jz-grip{width:44px;height:5px;border-radius:3px;background:#CFCBC3;margin:0 auto 10px}
+.jz-col{display:flex;flex-direction:column;gap:10px}
+.jz-head{display:flex;align-items:center;gap:10px}
+.jz-pill{position:relative;background:#1E1E1E;color:#fff;padding:9px 16px;border-radius:16px;font-size:20px;font-weight:900}
+.jz-pill:before{content:'';position:absolute;left:-6px;top:50%;margin-top:-6px;width:12px;height:12px;background:#1E1E1E;transform:rotate(45deg)}
+.jz-you{margin:0;font-size:16px;font-weight:700;line-height:1.5}
+.jz-sec{font-size:16px;font-weight:800}
+.jz-wait{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#55534E}
+.jz-dots{display:inline-flex;gap:4px}
+.jz-dots i{width:7px;height:7px;border-radius:50%;background:#55534E;animation:jzDot 1s infinite ease-in-out}
+.jz-dots i:nth-child(2){animation-delay:.15s} .jz-dots i:nth-child(3){animation-delay:.3s}
+@keyframes jzDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.jz-rows{display:flex;flex-direction:column;gap:8px}
+.jz-row{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;border:2px solid #D9D6CF;background:#fff;font-size:16px;line-height:1.5}
+.jz-row .l1{display:flex;align-items:flex-start;gap:8px}
+.jz-row .rd{flex:1;min-width:0;font-weight:800}
+.jz-row .rl{flex:none;margin-top:1px;padding:0 7px;border-radius:6px;background:#ECE9E2;color:#55534E;font-size:13px;font-weight:800;line-height:22px}
+.jz-row .sd{font-size:14px;color:#6B6860}
+.jz-row code{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#55534E;white-space:pre-wrap;word-break:break-all}
+.jz-row.is-bad{border-color:#1E1E1E}
+.jz-row.is-dim{opacity:.5}
+.jz-mark{flex:none;display:inline-block;padding:0 9px;border-radius:999px;font-weight:800;font-size:14px;line-height:24px;border:2px solid #1E1E1E;white-space:nowrap;animation:jzPop .2s ease-out}
+.jz-mark.is-ok{background:#fff;color:#1E1E1E}
+.jz-mark.is-no{background:#1E1E1E;color:#fff}
+.jz-mark.is-q{background:#fff;color:#1E1E1E;border-style:dashed}
+@keyframes jzPop{from{transform:scale(.7);opacity:0}}
+.jz-lead{font-size:16px;font-weight:800;line-height:1.5}
+.jz-board{padding:10px 8px;background:#F6F4EF;border:2px solid #D9D6CF;border-radius:16px;display:flex;gap:6px}
+.jz-pers{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px}
+.jz-pers.is-hl{background:#FBE9E4;box-shadow:0 0 0 3px #D23F24}
+.jz-pers .nm{font-size:15px;font-weight:800}
+.jz-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1.5px solid #C9C5BC;background:#fff;color:#55534E;font-size:13px;font-weight:700;white-space:nowrap}
+.jz-tag.is-on{background:#1E1E1E;border-color:#1E1E1E;color:#fff}
+.jz-sit{margin:0;font-size:16px;line-height:1.55;color:#55534E}
+.jz-bub{flex:1;padding:10px 14px;background:#fff;border:2px solid #1E1E1E;border-radius:4px 16px 16px 16px;font-size:17px;line-height:1.55;font-weight:700}
+.jz-sum{margin:0;padding:10px 14px;background:#EFEDE8;border-radius:16px;font-size:16px;line-height:1.6}
+.jz-small{margin:0;font-size:13px;line-height:1.5;color:#8A867E}
+.jz-stamp{align-self:center;width:120px;height:120px;animation:jzStamp .3s .12s cubic-bezier(.3,1.5,.5,1) both;transform:rotate(-8deg)}
+@keyframes jzStamp{from{transform:scale(2.2) rotate(-22deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+.jz-big{margin:0;text-align:center;font-size:34px;font-weight:900}
+.jz-quote{margin:0;text-align:center;font-size:18px;font-weight:800;line-height:1.5}
+.jz-text{margin:0;font-size:16px;line-height:1.65}
+.jz-quip{flex:1;background:#ECE9E2;padding:10px 14px;border-radius:16px;font-size:17px;font-weight:700;line-height:1.5}
+.jz-code{background:#1E1E1E;color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.jz-code .lb{font-size:14px;color:#CFCBC3;line-height:1.5}
+.jz-code pre{margin:0;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;-webkit-overflow-scrolling:touch}
+.jz-fade{animation:jzIn .25s ease-out both}
+@keyframes jzIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.JZ_AI = {"level":{"id":"A1","no":26,"name":"花瓶","scene":"客厅的花瓶碎了。家里只有小明、小红、小刚三个人，花瓶是他们中的一个人打碎的。碎片很锋利，谁打碎了花瓶，谁手上就会被划出口子。妈妈看了看：小明和小红手上都没有口子。","original":"花瓶一定是小刚打碎的。","conclusion":"花瓶是小刚打碎的","aiSays":"我不信。小刚的手我又没看过。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["较真只认场景里说过的事。小刚手上有没有口子，场景里可没说。","换个思路：先说明为什么不是小明，也不是小红，再说剩下的是谁。","要说清三件事：花瓶是他们中的一个人打碎的；谁打碎了花瓶谁手上就有口子；小明和小红手上都没有口子。"],"quipDefault":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}]},"text":{"tag":"AI 关","origLabel":"你说","checkLabel":"说服较真","readingTitle":"较真是这么理解你的话的：","kinds":{"nothing":{"title":"较真没听懂","summary":"用你自己的话写理由：先说场景里说过的事，再用“所以”一步步推。"},"noreason":{"title":"理由呢？","summary":"你只说了结论，没说为什么。用“因为……所以……”把理由写出来。"},"outside":{"title":"场景里没这回事！","summary":"较真只认场景里说过的事。把这句换掉再试试。"},"false":{"title":"这条不对！","lead":"可是实际上：","summary":"理由得是真的，较真才认。把这句改掉再试试。"},"unsure":{"title":"这条不一定！","lead":"说不定是这样：","summary":"场景里没说过这件事，它可能成立，也可能不成立。理由得是确实知道的事。"},"derived":{"title":"这条场景里没说！","summary":"理由得是场景里直接说过的事。这句要是你推出来的，就把怎么推的也写出来，用“所以”连起来。"},"circular":{"title":"这就是你要我信的话呀！","summary":"拿结论当理由可不行。要从场景里说过的事一步步推到它。"},"stepfalse":{"title":"这一步不对！","lead":"可是实际上：","summary":"这一步推出来的话和场景对不上。看看是哪里想岔了。"},"gap":{"title":"这一步推不出来！","then":"那就可能是这样：","summary":"这种情况下，这一步前面的话全都成立，这一步却不成立。把没说的那件事补上再试试。"},"short":{"title":"理由还不够！","then":"那就可能是这样：","summary":"这种情况下，你说的话全都成立，结论却不成立。把没说的那件事补上再试试。"},"confused":{"title":"较真没看懂这句","summary":"换个说法再试试：一句只说一件事，说得越直白越好。"},"pass":{"title":"说服了！"}},"leanLegend":"∀ 读作“每一个”，∃ 读作“有一个”，¬ 读作“不”，∧ 读作“并且”，∨ 读作“或者”，→ 读作“如果……就……”。"},"demo":[{"id":"naughty","label":"小刚最调皮","text":"小刚最调皮，肯定是他打碎的。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚最调皮","role":"premise","reading":"小刚最调皮","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":859},{"stage":"words","sit":"谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。","by":"ai"},{"stage":"done"}]},{"id":"cut","label":"小刚手上有口子","text":"小刚手上有口子，所以是他打碎的。","kind":"derived","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚手上有口子","role":"premise","reading":"小刚手上有口子","outside":false,"lean":"Cut w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"derived","at":0,"title":"这条场景里没说！","statements":[{"status":"derived","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":5,"leanMs":650},{"stage":"words","sit":"场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？","by":"ai"},{"stage":"done"}]},{"id":"gap","label":"只说了没口子","text":"小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。","kind":"gap","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"所以花瓶不是他们打碎的","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"gap","at":2,"title":"这一步推不出来！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"gap","fact":null,"holds":false},{"status":null,"fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说打碎花瓶会划破手","theorems":3,"leanMs":681},{"stage":"words","sit":"说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。","by":"ai"},{"stage":"done"}]},{"id":"short","label":"补上打碎会划破手","text":"小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。","kind":"short","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就会被划出口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明","role":"step","reading":"小明没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaoming","confused":false},{"said":"也不是小红","role":"step","reading":"小红没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"short","at":5,"title":"理由还不够！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":true},{"status":"ok","fact":null,"holds":true},{"status":"ok","fact":null,"holds":true},{"status":"short","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说花瓶是他们中的人打碎的","theorems":6,"leanMs":696},{"stage":"words","sit":"说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"完整的推理","text":"小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就有口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明也不是小红","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"花瓶是他们中的一个人打碎的","role":"premise","reading":"花瓶是他们三个人里的人打碎的","outside":false,"lean":"∃ p : Person, Broke w p","confused":false},{"said":"那就只能是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":null},{"status":"ok","fact":"小红手上没有口子","holds":null},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"花瓶是他们中的一个人打碎的","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":7,"leanMs":714},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2","rounds":1,"proofText":"较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。","quip":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"},{"stage":"done"}]},{"id":"false","label":"是小明打碎的","text":"小明打碎了花瓶。","kind":"false","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明打碎了花瓶","role":"premise","reading":"花瓶是小明打碎的","outside":false,"lean":"Broke w .xiaoming","confused":false}],"reply":""},{"stage":"verdict","kind":"false","at":0,"title":"这条不对！","statements":[{"status":"false","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":true,"text":"手上有口子","icon":"hand"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":772},{"stage":"words","sit":"小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。","by":"ai"},{"stage":"done"}]},{"id":"circular","label":"直接说是小刚","text":"花瓶就是小刚打碎的。","kind":"circular","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"花瓶就是小刚打碎的","role":"premise","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"circular","at":0,"title":"这就是你要我信的话呀！","statements":[{"status":"circular","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":6,"leanMs":655},{"stage":"words","sit":"“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。","by":"ai"},{"stage":"done"}]}],"worlds":64};</script>
+<script>
+// 《较真》AI 关样品页的界面（不用框架）。数据在 window.JZ_AI，打包时由 build/build-ai.mjs 写进来。
+// 网页里有 <meta name="jz-ai" content="接口地址"> 时（服务器放这个页面时自动加上：本机的 server/server.mjs 加 /api/ai，
+// play.s2i2.si 上加 /jiaozhen/api/ai），玩家写的理由发给服务器：
+//   较真（Claude）翻成 Lean，Lean 判定、复查，结果一段段流回来（NDJSON，见 server/ai/persuade.mjs），这里边收边画。
+// 没有这个 meta 时（双击打开的文件、claude.ai 上的页面）是演示版：只能试几句事先跑好的话，较真的话也是事先写好的。
+// 玩家写的字一律用 textContent 放进页面，不当 HTML。
+(function () {
+  'use strict';
+  var D = window.JZ_AI, L = D.level, T = D.text, K = T.kinds;
+  var meta = document.querySelector('meta[name="jz-ai"]');
+  var API = meta && meta.getAttribute('content');
+  var DEMO = !API;
+
+  // ---------- 小工具 ----------
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    for (var k in attrs || {}) {
+      var v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    (kids || []).forEach(function (c) {
+      if (c == null || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return el;
+  }
+  // 只用来放页面自己的图（字符串里没有玩家写的东西）
+  function art(markup) { var t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; }
+  function empty(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* 不让存就算了 */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  // 存在浏览器里的键名都以 jiaozhen_ 开头（2026-12-15 起，play.s2i2.si 上以后有别的游戏，大家共用一个 localStorage）。
+  // 以前叫 jiaozhen-ai-sid、jiaozhen-ai-passed-<关>、jiaozhen-ai-draft-<关>：先搬到新键名（新键名已经有了就不覆盖），再删掉旧的
+  (function moveOld() {
+    try {
+      var old = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen-ai-(sid$|passed-|draft-)/.test(k)) old.push(k); }
+      old.forEach(function (k) {
+        var nk = k === 'jiaozhen-ai-sid' ? 'jiaozhen_ai_sid' : k.replace(/^jiaozhen-ai-(passed|draft)-/, 'jiaozhen_ai_$1_');
+        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
+    } catch (e) { /* 不让存就算了，旧的留着 */ }
+  })();
+  var norm = function (s) { return String(s || '').replace(/\s+/g, ''); };
+
+  // ---------- 图 ----------
+  var FACES = {
+    smug: { bl: 'M27 33 Q35 26 43 31', br: 'M57 37 Q65 35 73 37', el: 'M28 44 L42 44 Q42 51 35 51 Q28 51 28 44 Z', er: 'M58 44 L72 44 Q72 51 65 51 Q58 51 58 44 Z', m: 'M39 61 Q52 68 64 57', spark: 1 },
+    meh: { bl: 'M27 37 L42 32', br: 'M73 37 L58 32', el: 'M29 47 L41 47', er: 'M59 47 L71 47', m: 'M41 62 Q45.5 59 50 62 Q54.5 65 59 62', sweat: 1 },
+  };
+  function head(face, w) {
+    var f = FACES[face];
+    return art('<svg viewBox="0 0 128 112" width="' + w + '" height="' + Math.round(w * 112 / 128) + '" aria-hidden="true" style="flex:none">' +
+      '<path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"/><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"/>' +
+      '<path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"/>' +
+      '<ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"/>' +
+      '<g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="' + f.bl + '"/><path d="' + f.br + '"/><path d="' + f.el + '" fill="#1E1E1E"/><path d="' + f.er + '" fill="#1E1E1E"/><path d="' + f.m + '"/>' +
+      (f.spark ? '<path d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"/>' : '') +
+      (f.sweat ? '<path d="M86 28 Q93 38 86 42 Q79 38 86 28 Z" fill="#FFFFFF" stroke-width="2"/>' : '') +
+      '</g></svg>');
+  }
+  var HAIR = [
+    { d: 'M14 14 L17 7 L20 12 L24 5 L28 12 L31 7 L34 14', f: 'none' },
+    { d: 'M14 17 Q15 6 24 7 Q33 6 34 17 Q29 11 24 12 Q19 11 14 17 Z M20 4 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z', f: '#1E1E1E' },
+    { d: 'M13 15 Q14 4 24 4 Q34 4 35 15 Z M34 14 L42 15', f: '#1E1E1E' },
+  ];
+  function person(k, size) {
+    var hr = HAIR[k % HAIR.length];
+    return art('<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true"><path d="M8 47 Q8 32 24 32 Q40 32 40 47" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>' +
+      '<circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"/><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"/>' +
+      '<path d="' + hr.d + '" fill="' + hr.f + '" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>');
+  }
+  var ICON = {
+    vase: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 1.8 H10.5 M6.3 1.8 V4 C3.8 5 3.2 8.6 4.3 11.2 C5 13 6.2 14.2 8 14.2 C9.8 14.2 11 13 11.7 11.2 C12.8 8.6 12.2 5 9.7 4 V1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    hand: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 14 V6.2 a1.1 1.1 0 0 1 2.2 0 V8.6 V3.6 a1.1 1.1 0 0 1 2.2 0 V8.4 V4.6 a1.1 1.1 0 0 1 2.2 0 V10 Q11.2 14 8.2 14 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  };
+  var BROKEN_VASE = '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  var STAMP = '<div class="jz-stamp"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"/><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 60) scale(.86) translate(-60 -60)"><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></g></svg></div>';
+  function dots() { return h('span', { class: 'jz-dots', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]); }
+  function wait(text) { return h('div', { class: 'jz-wait jz-fade' }, [text, dots()]); }
+  function mark(text, cls) { return h('span', { class: 'jz-mark ' + cls, text: text }); }
+
+  // 每句话的检查结果
+  var MARK = {
+    okPremise: ['✓ 场景说过', 'is-ok'], okStep: ['✓ 推得出', 'is-ok'],
+    outside: ['✗ 场景里没有', 'is-no'], false: ['✗ 不对', 'is-no'], unsure: ['？不一定', 'is-q'],
+    derived: ['？场景没直接说', 'is-q'], circular: ['✗ 这就是结论', 'is-no'], stepfalse: ['✗ 不对', 'is-no'],
+    gap: ['✗ 推不出来', 'is-no'], short: ['✗ 推不出来', 'is-no'], confused: ['？没看懂', 'is-q'],
+  };
+
+  // ---------- 状态 ----------
+  var S = { hints: 0, busy: false, passed: load('jiaozhen_ai_passed_' + L.id) === '1', sheet: null, timers: [], showLean: false, status: null };
+  var sid = load('jiaozhen_ai_sid');
+  if (!sid) { sid = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('jiaozhen_ai_sid', sid); }
+
+  // ---------- 关卡页 ----------
+  var app = h('div', { class: 'jz-app' });
+  var main = h('div', { class: 'jz-main' });
+  var noEl = h('div', { class: 'jz-no', title: '第 ' + L.no + ' 关' });
+  function paintNo() { noEl.textContent = S.passed ? '✓' : String(L.no); noEl.className = 'jz-no' + (S.passed ? ' is-done' : ''); noEl.setAttribute('aria-label', S.passed ? '这一关过了' : '第 ' + L.no + ' 关'); }
+  paintNo();
+  main.appendChild(h('div', { class: 'jz-top' }, [
+    h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), noEl]));
+  var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
+  folk.appendChild(art(BROKEN_VASE));
+  main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
+  main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
+  main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
+  main.appendChild(h('p', { class: 'jz-task', text: L.task }));
+
+  var ta = h('textarea', { id: 'jz-text', rows: '4', maxlength: String(L.maxLen), placeholder: L.placeholder, 'aria-label': '你的理由', spellcheck: 'false' });
+  ta.value = load('jiaozhen_ai_draft_' + L.id) || '';
+  var cnt = h('span', { class: 'cnt' });
+  var msg = h('p', { class: 'jz-msg', role: 'status', hidden: true });
+  main.appendChild(h('div', { class: 'jz-write' }, [
+    h('label', { class: 'lbl', for: 'jz-text', text: '因为' }), ta,
+    h('div', { class: 'tail' }, [h('span', { class: 't', text: '所以，' + L.conclusion + '。' }), cnt]), msg]));
+
+  var hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
+  main.appendChild(hintBox);
+
+  var chips = [];
+  if (DEMO) {
+    chips = D.demo.map(function (d) {
+      return h('button', { type: 'button', class: 'jz-chip', text: d.label, onclick: function () { ta.value = d.text; onText(); ta.focus(); } });
+    });
+    main.appendChild(h('div', { class: 'jz-try' }, [h('div', { class: 'h', text: '试试这些写法：' }), h('div', { class: 'jz-chips' }, chips)]));
+    main.appendChild(h('p', { class: 'jz-note', text: '这是演示版：只能试上面几种写法，较真的话是事先写好的，判定是事先用 Lean 算好、查过的。放到服务器上，较真（Claude）会现场读你自己写的话，Lean 现场检查。' }));
+  } else {
+    main.appendChild(h('p', { class: 'jz-note', text: '你写的理由会发给 Claude（Anthropic 的 AI）来读，也会记下来用来改进游戏。对错由 Lean 检查。' }));
+  }
+  var modeNote = h('p', { class: 'jz-note', hidden: true });
+  main.appendChild(modeNote);
+
+  var goBtn = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1', text: T.checkLabel, onclick: submit });
+  var hintBtn = h('button', { type: 'button', class: 'a-btn', onclick: hint });
+  var clearBtn = h('button', { type: 'button', class: 'a-btn', text: '清空', onclick: function () { ta.value = ''; onText(); ta.focus(); } });
+  app.appendChild(main);
+  app.appendChild(h('div', { class: 'jz-bar' }, [goBtn, hintBtn, clearBtn]));
+  document.getElementById('app').appendChild(app);
+
+  function grow() { ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
+  function onText() {
+    var n = ta.value.length;
+    cnt.textContent = n + '/' + L.maxLen;
+    cnt.className = 'cnt' + (n >= L.maxLen ? ' is-full' : '');
+    ta.className = ta.value.trim() ? 'has' : '';
+    chips.forEach(function (c, i) { c.className = 'jz-chip' + (norm(D.demo[i].text) === norm(ta.value) ? ' is-on' : ''); });
+    say('');
+    store('jiaozhen_ai_draft_' + L.id, ta.value || null);
+    grow();
+    paintBar();
+  }
+  function paintBar() {
+    goBtn.disabled = S.busy || !ta.value.trim();
+    var left = L.hints.length - S.hints;
+    hintBtn.textContent = '提示（' + left + '）';
+    hintBtn.disabled = left <= 0;
+    clearBtn.disabled = S.busy || !ta.value;
+  }
+  function say(t) { msg.textContent = t; msg.hidden = !t; }
+  function hint() {
+    if (S.hints >= L.hints.length) return;
+    S.hints += 1;
+    empty(hintBox);
+    L.hints.slice(0, S.hints).forEach(function (t) { hintBox.appendChild(h('p', { text: t })); });
+    hintBox.hidden = false;
+    paintBar();
+    hintBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  ta.addEventListener('input', onText);
+  onText();
+
+  if (!DEMO) {
+    fetch(API + '/status').then(function (r) { return r.json(); }).then(function (j) {
+      S.status = j;
+      if (j.ai === 'mock') { modeNote.textContent = '现在是模拟模式：较真不调 Claude，只认几种固定说法（判定照样是 Lean 现场查的）。'; modeNote.hidden = false; }
+      else if (j.ai === 'off') { modeNote.textContent = '服务器上的较真还没接好：' + (j.reason || ''); modeNote.hidden = false; }
+    }).catch(function () {});
+  }
+
+  // ---------- 说服较真 ----------
+  function submit() {
+    var text = ta.value.trim();
+    if (!text || S.busy) return;
+    if (DEMO) {
+      var d = D.demo.filter(function (x) { return norm(x.text) === norm(text); })[0];
+      if (!d) { say('演示版只认上面那几种写法。放到服务器上就能写你自己的话了。'); return; }
+      begin(text);
+      var delay = { read: 0, formal: 1300, verdict: 900, words: 1000, proof: 1500, done: 100, error: 500 }, t = 0;
+      d.events.forEach(function (ev) { t += delay[ev.stage] || 300; S.timers.push(setTimeout(function () { onEvent(ev); }, t)); });
+      return;
+    }
+    begin(text);
+    var sh = S.sheet, ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    sh.abort = ctl;
+    var buf = '';
+    var line = function (s) { s = s.trim(); if (!s) return; var ev; try { ev = JSON.parse(s); } catch (e) { return; } if (S.sheet === sh) onEvent(ev); };
+    var end = function () { if (buf.trim()) line(buf); buf = ''; if (S.sheet === sh && !sh.ended) onEvent({ stage: 'error', code: 'NET', message: '和服务器的连接断了，再试一次吧。' }); };
+    fetch(API + '/persuade', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ level: L.id, text: text, sid: sid }), signal: ctl ? ctl.signal : undefined,
+    }).then(function (res) {
+      if (!res.body || !res.body.getReader) return res.text().then(function (t) { buf = t; end(); });
+      var rd = res.body.getReader(), dec = new TextDecoder();
+      var pump = function () {
+        return rd.read().then(function (r) {
+          if (r.done) { buf += dec.decode(); end(); return; }
+          buf += dec.decode(r.value, { stream: true });
+          var i;
+          while ((i = buf.indexOf('\n')) > -1) { line(buf.slice(0, i)); buf = buf.slice(i + 1); }
+          return pump();
+        });
+      };
+      return pump();
+    }).catch(function () {
+      if (S.sheet === sh && !sh.ended) onEvent({ stage: 'error', code: 'NET', message: '连不上服务器，检查一下网络再试试。' });
+    });
+  }
+
+  function begin(text) {
+    S.busy = true;
+    paintBar();
+    say('');
+    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && S.sheet.ended) close(); } });
+    var col = h('div', { class: 'jz-col' });
+    var sheet = h('div', { class: 'jz-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '较真的回答' }, [h('div', { class: 'jz-grip' }), col]);
+    var sh = S.sheet = { scrim: scrim, sheet: sheet, col: col, text: text, stmts: [], rows: [], ended: false };
+    sh.headRow = h('div', { class: 'jz-head' }, [head('smug', 64), sh.pill = h('div', { class: 'jz-pill' }, ['我看看', dots()])]);
+    col.appendChild(sh.headRow);
+    col.appendChild(h('p', { class: 'jz-you', text: '你说：「' + text + '」' }));
+    sh.readBox = h('div', { class: 'jz-col', 'aria-live': 'polite' }, [wait('较真在读你的话')]);
+    col.appendChild(sh.readBox);
+    sh.rest = h('div', { class: 'jz-col', 'aria-live': 'polite' });
+    col.appendChild(sh.rest);
+    app.appendChild(scrim);
+    app.appendChild(sheet);
+  }
+
+  function close(after) {
+    var sh = S.sheet;
+    if (!sh) return;
+    S.timers.forEach(clearTimeout);
+    S.timers = [];
+    if (sh.abort && !sh.ended) try { sh.abort.abort(); } catch (e) { /* 已经停了 */ }
+    S.sheet = null;
+    S.busy = false;
+    paintBar();
+    sh.sheet.classList.add('is-out');
+    sh.scrim.classList.add('is-out');
+    setTimeout(function () { sh.sheet.remove(); sh.scrim.remove(); if (after) after(); }, 170);
+  }
+
+  function setPill(text, face) {
+    var sh = S.sheet;
+    var row = h('div', { class: 'jz-head' }, [head(face || 'smug', 64), h('div', { class: 'jz-pill', text: text })]);
+    sh.headRow.replaceWith(row);
+    sh.headRow = row;
+  }
+
+  function onEvent(ev) {
+    var sh = S.sheet;
+    if (!sh || sh.ended) return;
+    if (ev.stage === 'formal') return onFormal(sh, ev);
+    if (ev.stage === 'verdict') return onVerdict(sh, ev);
+    if (ev.stage === 'words') {
+      if (sh.sitEl) { sh.sitEl.textContent = ev.sit; sh.sitEl.classList.add('jz-fade'); }
+      return;
+    }
+    if (ev.stage === 'proof') return onProof(sh, ev);
+    if (ev.stage === 'done') { finish(sh); return; }
+    if (ev.stage === 'error') return onError(sh, ev);
+  }
+
+  function finish(sh) {
+    sh.ended = true;
+    S.busy = false;
+    paintBar();
+  }
+
+  function onFormal(sh, ev) {
+    sh.stmts = ev.statements || [];
+    empty(sh.readBox);
+    if (sh.stmts.length) {
+      var codes = [];
+      sh.readBox.appendChild(h('div', { class: 'jz-sec', text: T.readingTitle }));
+      var box = h('div', { class: 'jz-rows' });
+      sh.rows = sh.stmts.map(function (s, k) {
+        var slot = h('span');
+        var code = s.lean ? h('code', { text: s.lean, hidden: !S.showLean }) : null;
+        if (code) codes.push(code);
+        var row = h('div', { class: 'jz-row jz-fade', style: 'animation-delay:' + (k * 70) + 'ms' }, [
+          h('div', { class: 'l1' }, [h('span', { class: 'rl', text: s.role === 'step' ? '所以' : '因为' }), h('span', { class: 'rd', text: s.reading }), slot]),
+          code]);
+        box.appendChild(row);
+        return { row: row, slot: slot };
+      });
+      sh.readBox.appendChild(box);
+      if (codes.length) {
+        var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:flex-start;font-size:15px', 'aria-expanded': String(S.showLean) });
+        var paint = function () { tog.textContent = S.showLean ? '收起 Lean 写法' : '看看较真翻成的 Lean'; tog.setAttribute('aria-expanded', String(S.showLean)); codes.forEach(function (c) { c.hidden = !S.showLean; }); };
+        tog.addEventListener('click', function () { S.showLean = !S.showLean; paint(); });
+        paint();
+        sh.readBox.appendChild(tog);
+      }
+    }
+    sh.leanWait = wait('Lean 在检查');
+    sh.readBox.appendChild(sh.leanWait);
+  }
+
+  function onVerdict(sh, ev) {
+    if (sh.leanWait) { sh.leanWait.remove(); sh.leanWait = null; }
+    if (!sh.readBox.firstChild) sh.readBox.hidden = true;
+    var pass = ev.kind === 'pass';
+    if (pass) {
+      var top = h('div', { class: 'jz-col' }, [art(STAMP), h('h2', { class: 'jz-big', text: ev.title })]);
+      sh.headRow.replaceWith(top);
+      sh.headRow = top;
+    } else {
+      setPill(ev.title, 'smug');
+    }
+    (ev.statements || []).forEach(function (st, k) {
+      var r = sh.rows[k];
+      if (!r) return;
+      var m = st.status === 'ok' ? MARK[sh.stmts[k].role === 'step' ? 'okStep' : 'okPremise'] : MARK[st.status];
+      if (m) {
+        r.slot.replaceWith(mark(m[0], m[1]));
+        if (m[1] !== 'is-ok') r.row.classList.add('is-bad');
+      } else if (!pass) r.row.classList.add('is-dim');
+    });
+    var rest = sh.rest;
+    if (ev.board) {
+      var lead = ev.kind === 'gap' || ev.kind === 'short' ? (ev.missing ? ev.missing + '，' : '') + K[ev.kind].then : K[ev.kind].lead;
+      var leadEl = h('div', { class: 'jz-lead jz-fade', text: lead });
+      rest.appendChild(leadEl);
+      rest.appendChild(board(ev.board));
+      sh.sitEl = h('p', { class: 'jz-sit' }, [wait('较真在想怎么说')]);
+      rest.appendChild(sh.sitEl);
+      var wrows = [];
+      (ev.statements || []).forEach(function (st, k) {
+        if (st.holds == null || (ev.at != null && k > ev.at)) return;
+        wrows.push(holdRow(sh.stmts[k].reading, st.holds));
+      });
+      if (ev.kind === 'short' && ev.at == null && ev.conclHolds != null) wrows.push(holdRow('结论：' + L.conclusion, ev.conclHolds));
+      if (wrows.length) {
+        rest.appendChild(h('div', { class: 'jz-sec', text: '这种情况下：' }));
+        rest.appendChild(h('div', { class: 'jz-rows' }, wrows));
+      }
+      setTimeout(function () {
+        var top = leadEl.offsetTop - 70;
+        if (top > sh.sheet.scrollTop + sh.sheet.clientHeight * 0.5) sh.sheet.scrollTo({ top: top, behavior: 'smooth' });
+      }, 60);
+    } else if (!pass) {
+      sh.sitEl = h('div', { class: 'jz-bub' }, [wait('较真在想怎么说')]);
+      rest.appendChild(h('div', { class: 'jz-ai jz-fade' }, [head('smug', 50), sh.sitEl]));
+    }
+    if (!pass) {
+      if (K[ev.kind].summary) rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: K[ev.kind].summary }));
+      if (ev.theorems) rest.appendChild(h('p', { class: 'jz-small', text: '这个判定用 Lean 复查过：' + ev.theorems + ' 条定理，全部通过。' }));
+      rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ta.focus(); }); } }));
+    } else {
+      sh.proofWait = wait('较真在照你的话写 Lean 证明');
+      rest.appendChild(sh.proofWait);
+    }
+  }
+
+  function board(b) {
+    return h('div', { class: 'jz-board jz-fade', role: 'img', 'aria-label': b.people.map(function (p) { return p.name + p.tags.map(function (t) { return t.text; }).join('，'); }).join('；') },
+      b.people.map(function (p, k) {
+        return h('div', { class: 'jz-pers' + (p.hl ? ' is-hl' : '') }, [person(k, 40), h('span', { class: 'nm', text: p.name })].concat(p.tags.map(function (t) {
+          var tag = h('span', { class: 'jz-tag' + (t.on ? ' is-on' : '') });
+          if (ICON[t.icon]) tag.appendChild(art(ICON[t.icon]));
+          tag.appendChild(document.createTextNode(t.text));
+          return tag;
+        })));
+      }));
+  }
+  function holdRow(text, holds) {
+    return h('div', { class: 'jz-row' + (holds ? '' : ' is-bad') }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: text }), mark(holds ? '✓ 成立' : '✗ 不成立', holds ? 'is-ok' : 'is-no')])]);
+  }
+
+  function onProof(sh, ev) {
+    if (sh.proofWait) { sh.proofWait.remove(); sh.proofWait = null; }
+    var rest = sh.rest;
+    rest.appendChild(h('p', { class: 'jz-text jz-fade', text: ev.proofText }));
+    rest.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: ev.quip })]));
+    var code = h('div', { class: 'jz-code', hidden: true }, [
+      h('div', { class: 'lb', text: ev.by === 'ai' ? '较真照你的话写的证明，Lean 检查通过：' : '较真没能照你的话一步步写出来，就把 ' + (D.worlds || 64) + ' 种情况一种种查了一遍，Lean 检查通过：' }),
+      h('pre', { text: ev.lean }),
+      h('div', { class: 'lb', text: '-- 后面是注释，写着这几行对应你说的哪句话。' }),
+      h('div', { class: 'lb', text: T.leanLegend }),
+    ]);
+    var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:center', 'aria-expanded': 'false', text: '想看看 Lean 里怎么写？', onclick: function () { code.hidden = !code.hidden; tog.setAttribute('aria-expanded', String(!code.hidden)); } });
+    rest.appendChild(tog);
+    rest.appendChild(code);
+    rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '好的', onclick: function () { S.passed = true; store('jiaozhen_ai_passed_' + L.id, '1'); paintNo(); close(); } }));
+  }
+
+  function onError(sh, ev) {
+    ['leanWait', 'proofWait'].forEach(function (k) { if (sh[k]) { sh[k].remove(); sh[k] = null; } });
+    if (sh.readBox.querySelector('.jz-wait')) empty(sh.readBox);
+    setPill('出岔子了', 'meh');
+    sh.rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: ev.message || '出了点问题，过一会儿再试试。' }));
+    sh.rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '知道了', onclick: function () { close(); } }));
+    finish(sh);
+  }
+
+  // 给自动测试用
+  window.JZAI = { state: S, submit: submit, setText: function (t) { ta.value = t; onText(); }, demo: DEMO };
+})();
+
+</script>
+</body>
+</html>

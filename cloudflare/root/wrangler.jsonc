@@ -1,0 +1,15 @@
+// play.s2i2.si 的根路径：Worker play-home，现在只把人带到 /jiaozhen/（见 src/index.mjs）。
+// 以后做好目录页，就用 play-home 这个名字部署目录页、换掉这里的代码；/jiaozhen* 照旧归 jiaozhen（../wrangler.jsonc）。
+// 部署：在上一层（cloudflare/）运行 npx wrangler deploy -c root/wrangler.jsonc，或者 npm run deploy:home。
+// 这个文件里没有任何密码或 token；这个 Worker 也不碰 D1。
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	"name": "play-home",
+	"main": "src/index.mjs",
+	"compatibility_date": "2026-12-01",
+
+	// 整个 play.s2i2.si 的自定义域名。原来挂在 jiaozhen 上，部署这个 Worker 时 wrangler 会把它移过来，DNS 和证书不用动。
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "play.s2i2.si", "custom_domain": true }]
+}

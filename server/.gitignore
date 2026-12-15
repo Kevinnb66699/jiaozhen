@@ -1,0 +1,5 @@
+# 放 key 的文件和本地数据不要提交
+claude-key.txt
+.env
+node_modules/
+data/

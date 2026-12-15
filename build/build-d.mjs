@@ -17,7 +17,7 @@ import { convertDc } from './dc2htm.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)); // 路径里有空格或中文时也能用
 // JZ_OUT 可以改输出文件（打几个试验版本对比时用）。第三章样品（build/build-ch3.mjs）还会给：
-//   JZ_ENGINE 用另一份判定接口（带第三章的关）；JZ_KEY 试玩记录存在浏览器里的键；
+//   JZ_ENGINE 用另一份判定接口（带第三章的关）；JZ_KEY 试玩记录存在浏览器里的键（默认 jiaozhen_d_v2，见下面的 JZSTORE）；
 //   JZ_START 没有 ?s= 时打开的画面；JZ_STATES 另外能用 ?s= 打开的画面（逗号隔开）；JZ_TITLE、JZ_DESC 网页标题和简介。
 const OUT = process.env.JZ_OUT || 'dist/jiaozhen-v2-d.html';
 const read = (p) => readFileSync(root + p, 'utf8');
@@ -569,14 +569,26 @@ if (!states.includes(START)) throw new Error(`JZ_START=${START} 不是能打开�
 //    每次作答（进关、提交、提示、看 Lean、跳过、填问卷）以后，把整份试玩记录发到那个地址；同一位玩家后发的覆盖先发的。
 //    记录里多一个随机编号 sid，用来分开不同的玩家；不发别的（不用 cookie，不记 IP）。发不出去（没联网、双击打开的文件）就算了，照常玩，
 //    结束页的“复制结果”也照旧能用。预览时不发。
+//    键名以 jiaozhen_ 开头（2026-12-15 起，play.s2i2.si 上以后有别的游戏，大家共用一个 localStorage）。以前的键名是把 _ 换成 -
+//    的那个（jiaozhen-d-v2）：读记录前先把它搬到新键名（新键名已经有记录就不覆盖），再删掉旧的；sid 在记录里，跟着搬过来。
+const STORE_KEY = process.env.JZ_KEY || 'jiaozhen_d_v2';
 const store = `window.JZSTORE = (function () {
-  var KEY = ${JSON.stringify(process.env.JZ_KEY || 'jiaozhen-d-v2')};
+  var KEY = ${JSON.stringify(STORE_KEY)}, OLD = ${JSON.stringify(STORE_KEY.replace(/_/g, '-'))};
   var J = window.Jiaozhen;
   var preview = false;
   var meta = document.querySelector('meta[name="jz-log"]');
   var LOG = ${JSON.stringify(process.env.JZ_LOG_URL || '')} || (meta && meta.getAttribute('content')) || '';
   var timer = 0, pending = null;
-  function load() { if (preview) return null; try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function moveOld() {
+    if (OLD === KEY) return;
+    try {
+      var v = localStorage.getItem(OLD);
+      if (v === null) return;
+      if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, v);
+      localStorage.removeItem(OLD);
+    } catch (e) { /* 存不了就算了，旧的留着 */ }
+  }
+  function load() { if (preview) return null; moveOld(); try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save(d) { if (preview) return; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* 存不了就算了 */ } }
   function newSid() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* 老浏览器 */ }

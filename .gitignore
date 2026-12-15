@@ -8,9 +8,10 @@ node_modules/
 *.log
 /tmp/
 
-# 服务器存下的试玩记录（含玩家作答，不进仓库）
+# 服务器存下的试玩记录和 D1 导出的备份（含玩家作答，不进仓库）
 /data/
 server/data/
+d1-backup*/
 
 # 密钥和本地配置，一律不进仓库
 .env
@@ -22,8 +23,9 @@ server/data/
 claude-key.txt
 *-key.txt
 
-# Cloudflare wrangler 本地状态
+# Cloudflare wrangler 和 Vercel 命令行的本地状态（.vercel/ 是 vercel link 记下的项目编号）
 .wrangler/
+.vercel/
 
 # Lean 构建产物
 .lake/

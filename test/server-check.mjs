@@ -18,7 +18,7 @@ const PORT = 18000 + Math.floor(Math.random() * 1000);
 const BASE = `http://127.0.0.1:${PORT}`;
 const TOKEN = 'test-token-' + Math.random().toString(36).slice(2);
 const NEEDS = Object.fromEntries(CH3_LEVELS.map((L) => [L.id, L.needs]));
-const KEY = 'jiaozhen-d-v2';
+const KEY = 'jiaozhen_d_v2';
 const NOTE = '你的作答会自动发给主持人';
 
 const checks = [];

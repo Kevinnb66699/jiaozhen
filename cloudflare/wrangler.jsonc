@@ -1,0 +1,53 @@
+// 《较真》在 Cloudflare 上：一个 Worker（jiaozhen）放游戏网页和接口，地址都在 play.s2i2.si/jiaozhen 下，试玩记录存进 D1。
+// 根路径 play.s2i2.si 归另一个 Worker（play-home，配置在 root/wrangler.jsonc）。怎么部署见 README.md。
+// 这个文件里没有任何密码或 token：admin 密码用 `npx wrangler secret put ADMIN_PASSWORD` 存在 Cloudflare；
+// AI 关（Vercel 上的函数）的地址和暗号也一样用 secret（AI_ORIGIN、AI_PROXY_SECRET，见 README.md 的“接上 AI 关”）。
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "jiaozhen",
+	"main": "src/worker.mjs",
+	"compatibility_date": "2026-12-01",
+	// 汇总报告直接用 ../server/summarize.mjs，它开头引入了 node:fs 等模块（Worker 里用不到，但要能加载）
+	"compatibility_flags": ["nodejs_compat"],
+
+	// 只接 play.s2i2.si/jiaozhen 开头的地址（2026-12-15 从根路径搬过来），不开 workers.dev 和预览地址。
+	// 路由比根路径的自定义域名（play-home 的）优先，所以 /jiaozhen* 都进这里。这里别再写自定义域名：
+	// 写了的话，部署 jiaozhen 时会把整个 play.s2i2.si 从 play-home 那里抢回来。
+	"workers_dev": false,
+	"preview_urls": false,
+	"routes": [{ "pattern": "play.s2i2.si/jiaozhen*", "zone_name": "s2i2.si" }],
+
+	// Worker 的代码（上报和 /admin）固定在香港的机房跑（Worker 也要在亚太）；D1 建在亚太，实际在新加坡。
+	// 游戏网页是静态文件，Cloudflare 总是从离玩家最近的节点发，不受这一条影响。
+	"placement": { "region": "aws:ap-east-1" },
+
+	// public/ 由 scripts/build-site.mjs 生成，网页在 public/jiaozhen/。/jiaozhen 下的 /api、/admin、/health、/ai 先交给 Worker，
+	// 其余的直接发静态文件，找不到文件的也交给 Worker。
+	// /jiaozhen/ai 的网页是 public/jiaozhen/ai.html，Worker 发它的时候看 AI 接没接上（见 src/ai.mjs）。
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": ["/jiaozhen/api/*", "/jiaozhen/admin", "/jiaozhen/admin/*", "/jiaozhen/health", "/jiaozhen/ai", "/jiaozhen/ai/"]
+	},
+
+	// 建库：npx wrangler d1 create jiaozhen --location=apac，再把它给的 database_id 填到下面
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "jiaozhen",
+			"database_id": "a8665374-92e1-4aec-8a99-1d70c9e8560e",
+			"migrations_dir": "migrations"
+		}
+	],
+
+	// 限速（IP 只在这里用，不存）：每个地址每分钟最多 240 次上报，和 server/server.mjs 一样；/admin 每分钟 30 次，防猜密码；
+	// AI 关每个地址每分钟最多交 6 次（较真一次要好几秒，正常玩碰不到）
+	"ratelimits": [
+		{ "name": "LOG_LIMIT", "namespace_id": "4801", "simple": { "limit": 240, "period": 60 } },
+		{ "name": "ADMIN_LIMIT", "namespace_id": "4802", "simple": { "limit": 30, "period": 60 } },
+		{ "name": "AI_LIMIT", "namespace_id": "4803", "simple": { "limit": 6, "period": 60 } }
+	],
+
+	// AI 关最近 24 小时最多真调几次 Claude（同一句话再交、用存下的结果的不算）。一次约 0.1 到 5 美分
+	"vars": { "AI_DAILY": "200" }
+}

@@ -1,0 +1,21 @@
+# 用 Vercel 命令行部署 AI 关时只上传这几样（见 vercel/README.md）：接口、AI 关的代码、关卡定义、下载 Lean 的脚本。
+# 游戏网页、Cloudflare、测试都不用传；放 key 的文件一律不传（key 填在 Vercel 的环境变量里）。
+/*
+!/api
+!/server
+!/src
+!/vercel
+!/vercel.json
+!/.vercelignore
+/server/node_modules
+/server/data
+/vercel/lean
+/vercel/lean.part
+/vercel/public
+claude-key.txt
+*-key.txt
+*.key
+*.pem
+.env*
+.dev.vars*
+node_modules

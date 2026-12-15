@@ -2762,13 +2762,22 @@ root.Jiaozhen = makeEngine(VERDICTS, [...LEVELS, ...CH3_LEVELS]);
 </script>
 <script>
 window.JZSTORE = (function () {
-  var KEY = "jiaozhen-d-v2";
+  var KEY = "jiaozhen_d_v2", OLD = "jiaozhen-d-v2";
   var J = window.Jiaozhen;
   var preview = false;
   var meta = document.querySelector('meta[name="jz-log"]');
   var LOG = "" || (meta && meta.getAttribute('content')) || '';
   var timer = 0, pending = null;
-  function load() { if (preview) return null; try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function moveOld() {
+    if (OLD === KEY) return;
+    try {
+      var v = localStorage.getItem(OLD);
+      if (v === null) return;
+      if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, v);
+      localStorage.removeItem(OLD);
+    } catch (e) { /* 存不了就算了，旧的留着 */ }
+  }
+  function load() { if (preview) return null; moveOld(); try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save(d) { if (preview) return; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* 存不了就算了 */ } }
   function newSid() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* 老浏览器 */ }

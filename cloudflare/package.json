@@ -1,0 +1,17 @@
+{
+  "name": "jiaozhen-cloudflare",
+  "private": true,
+  "type": "module",
+  "description": "《较真》部署到 Cloudflare：Worker 放游戏网页和接口（play.s2i2.si/jiaozhen），D1 存试玩记录；root/ 是根路径的 Worker。说明见 README.md",
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "dev": "wrangler dev --local",
+    "db:migrate": "wrangler d1 migrations apply jiaozhen --remote",
+    "deploy": "wrangler deploy",
+    "deploy:home": "wrangler deploy -c root/wrangler.jsonc",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}
