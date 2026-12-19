@@ -14,6 +14,8 @@
 
 第四章是 AI 关（第 26–29 关：花瓶、公园、上学路上、蛋糕）：玩家用自己的话写理由，Claude 把每句话翻成 Lean 命题，对错仍由 Lean 算。它要连服务器才能真作答，和完整版放在一起时接在第 25 关后面；直接打开 `dist/jiaozhen-ai.html` 是每关只能试几句话的演示。
 
+AI 关后面是找反例（第 30–32 关：感冒了、游乐园、跳绳比赛）：这回较真下结论，玩家在小场景里摆出一种情况证明他说错了，或者认出“这句没毛病”。每句话有没有漏洞，打包时都由 Lean 在全部情况上算好、写成定理查过，网页只查表，不用联网。`dist/jiaozhen-refute.html` 是只有这三关的单独一页。
+
 ## 判定从哪来
 
 每关的场景都很小（比如 3 个人、3 把钥匙），可能的情况能全部列出来。`build/gen.mjs` 和 `build/gen-ch3.mjs` 会把关卡写成 Lean 文件（`lean/Jiaozhen.lean`、`lean/Ch3.lean`），让 Lean 算出每句话在每种情况下成不成立，为每种错误说法证明一个反例，为每种正确说法证明它和原话等价，再把网页里的求值器和 Lean 的结果逐个核对。证明里不用 `sorry`，也不用 `native_decide`。只依赖 Lean 4.35 核心库，不需要 Mathlib。AI 关里 Claude 只管翻译和解释，判定由 Lean 在场景的全部情况（最多 64 种）上算出来，再写成定理用 `decide` 复查。
@@ -23,7 +25,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | `dist/` | 打包好的单文件游戏，`jiaozhen-full.html` 是完整版 |
-| `src/` | 关卡定义（`levels.mjs`、`levels-ch3.mjs`、AI 关的 `levels-ai.mjs`）、判定接口（`engine.mjs`）和界面 |
+| `src/` | 关卡定义（`levels.mjs`、`levels-ch3.mjs`、AI 关的 `levels-ai.mjs`、找反例的 `levels-refute.mjs`）、判定接口（`engine.mjs`）和界面 |
 | `lean/` | Lean 生成的关卡、定理和判定结果 |
 | `build/` | 生成 Lean 文件、调用 Lean 检查、打包 |
 | `test/` | 判定接口检查和无头 Chrome 的通关测试 |
@@ -42,7 +44,8 @@ LEAN=/path/to/lean node build/gen.mjs       # 第 1–20 关：生成 Lean 文�
 LEAN=/path/to/lean node build/gen-ch3.mjs   # 第 21–25 关
 node build/build-d.mjs                      # 二十关版 dist/jiaozhen-v2-d.html
 node build/build-full.mjs                   # 完整版 dist/jiaozhen-full.html
-node build/build-ai.mjs                     # AI 关演示版 dist/jiaozhen-ai.html
+node build/build-ai.mjs                     # AI 关和找反例 dist/jiaozhen-ai.html（离线打开是演示版）
+LEAN=/path/to/lean node build/build-refute.mjs --demo   # 找反例：用 Lean 重算表和定理，打包单独一页
 node test/engine-check.mjs                  # 判定接口全量检查
 CHROME=/path/to/chrome node test/play-full.mjs dist/jiaozhen-full.html   # 需要 puppeteer-core
 ```

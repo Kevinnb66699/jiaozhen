@@ -17,7 +17,7 @@
 | `/jiaozhen/admin/report.md` | 和 `../server/summarize.mjs` 一样的汇总报告 |
 | `/jiaozhen/admin/sessions.json` | 全部原始记录，备份用 |
 | `/jiaozhen/health` | 回 ok |
-| `/jiaozhen/ai` | AI 关（第 26–29 关，静态文件 `public/jiaozhen/ai.html`；完整版第 25 关之后接到这里，最后一关玩完回 `/jiaozhen/#end` 的结束页）。接上了 AI 就让网页把作答发到 `/jiaozhen/api/ai`，没接上是演示版。`?l=A3` 直接打开某一关 |
+| `/jiaozhen/ai` | 第四章：AI 关（第 26–29 关）和后面的找反例（第 30–32 关），静态文件 `public/jiaozhen/ai.html`；完整版第 25 关之后接到这里，最后一关玩完回 `/jiaozhen/#end` 的结束页。接上了 AI 就让网页把 AI 关的作答发到 `/jiaozhen/api/ai`，没接上是演示版；找反例不发请求。`?l=A3`、`?l=C1` 直接打开某一关 |
 | `/jiaozhen/api/ai/status`、`POST /jiaozhen/api/ai/persuade` | AI 关的接口：限速、每天上限、同一句话用存下的结果，再转给 Vercel 上的函数（见下面“接上 AI 关”） |
 | `/jiaozhen/admin/ai`、`/jiaozhen/admin/ai.csv` | AI 关的作答（要密码）：每次写了什么、较真怎么判的、调了几次 Claude、估算花了多少钱 |
 | `/`（`play-home`，2026-12-16 起换成了另一个项目的目录页） | 302 到 `/jiaozhen/`；`/robots.txt` 不让搜索引擎收录；旧地址跳到 `/jiaozhen` 下，别的地址 404 |

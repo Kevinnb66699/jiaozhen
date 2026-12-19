@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 打包 AI 关的网页 dist/jiaozhen-ai.html（第四章，第 26 关起，一个文件，离线也能打开）。
+// AI 关后面接着找反例三关（第 30–32 关，src/levels-refute.mjs；表和定理来自 build/refute-demo.json，见 build/refute-data.mjs）。
 //
 //   node build/build-ai.mjs                 用 build/ai-demo.json 里存好的演示数据打包
 //   LEAN=… node build/build-ai.mjs --demo   先把演示的几句话用“模拟的较真 + 真 Lean”重新跑一遍，存进 build/ai-demo.json，再打包
@@ -15,6 +16,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { AI_LEVELS, AI_TEXT, worldCount } from '../src/levels-ai.mjs';
+import { REFUTE_FIRST_NO } from '../src/levels-refute.mjs';
+import { refuteLevels } from './refute-data.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const OUT = join(root, process.env.JZ_OUT || 'dist/jiaozhen-ai.html');
@@ -128,12 +131,15 @@ if (arg || lack.length) {
 }
 
 // 网页只拿玩家看得到的东西（不给 Lean 写法、场景说的事等）
-const levels = AI_LEVELS.map((L) => ({
+const aiLevels = AI_LEVELS.map((L) => ({
   id: L.id, no: L.no, name: L.name, art: L.art, scene: L.scene, original: L.original, conclusion: L.conclusion, aiSays: L.aiSays,
   task: L.task, placeholder: L.placeholder, maxLen: L.maxLen, hints: L.hints, quipDefault: L.quipDefault,
   people: L.people.map((p) => ({ id: p.id, name: p.name })), worlds: worldCount(L),
   demo: (saved.levels[L.id] || []).filter((d) => (DEMO[L.id] || []).some((x) => x.id === d.id)),
 }));
+// 找反例三关接在后面（mode 'claims'，文案用自己的 CLAIM_TEXT）
+const refute = refuteLevels({ firstNo: REFUTE_FIRST_NO });
+const levels = [...aiLevels, ...refute];
 const data = { levels, text: AI_TEXT };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(data).replace(/</g, '\\u003c').split(LS).join('\\u2028').split(PS).join('\\u2029');
@@ -143,11 +149,11 @@ const put = (mark, text) => {
   if (!html.includes(mark)) throw new Error(`page.html 里没有 ${mark}`);
   html = html.split(mark).join(text);
 };
-const first = AI_LEVELS[0], last = AI_LEVELS[AI_LEVELS.length - 1];
-put('/*TITLE*/', AI_LEVELS.length > 1 ? `较真 · AI 关（第 ${first.no}–${last.no} 关）` : `较真 · 第 ${first.no} 关：${first.name}（AI 关）`);
+const first = levels[0], last = levels[levels.length - 1];
+put('/*TITLE*/', levels.length > 1 ? `较真 · AI 关（第 ${first.no}–${last.no} 关）` : `较真 · 第 ${first.no} 关：${first.name}（AI 关）`);
 put('/*CSS*/', src('page.css'));
 put('/*DATA*/', json);
 put('/*JS*/', src('page.js').replace(/<\/script/gi, '<\\/script'));
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, html);
-console.log(`AI 关的网页：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关，演示 ${levels.map((l) => l.demo.length).join('+')} 句）`);
+console.log(`AI 关的网页：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关：AI 关 ${aiLevels.length} 关（演示 ${aiLevels.map((l) => l.demo.length).join('+')} 句），找反例 ${refute.length} 关）`);

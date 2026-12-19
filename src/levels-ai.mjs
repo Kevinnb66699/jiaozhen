@@ -129,12 +129,12 @@ export const VASE = {
   },
 };
 
-const KIDS = [
+export const KIDS = [
   { id: 'xiaoming', name: '小明' },
   { id: 'xiaohong', name: '小红' },
   { id: 'xiaogang', name: '小刚' },
 ];
-const KIDS_VOCAB = 'Person：人，只有三个：.xiaoming（小明）、.xiaohong（小红）、.xiaogang（小刚）。';
+export const KIDS_VOCAB = 'Person：人，只有三个：.xiaoming（小明）、.xiaohong（小红）、.xiaogang（小刚）。';
 const TASK = '用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。';
 const PLACEHOLDER = '写下你的理由，可以一步步推：……，所以……';
 // 某件事成立（val 为真）或不成立的人的名字

@@ -1,0 +1,416 @@
+{
+ "made": "2026-12-19T10:15:48.056Z",
+ "claims": {
+  "C1": {
+   "worlds": 64,
+   "known": "0000111100000101000000000000000000001111000001010000000000000000",
+   "facts": [
+    {
+     "id": "F1",
+     "text": "淋了雨的人都感冒了",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001"
+    },
+    {
+     "id": "F2",
+     "text": "小明感冒了",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111"
+    },
+    {
+     "id": "F3",
+     "text": "小红没淋到雨",
+     "table": "1111111111111111000000000000000011111111111111110000000000000000"
+    }
+   ],
+   "claims": [
+    {
+     "id": "ming",
+     "say": "小明感冒了。淋了雨的人都会感冒，所以小明肯定淋了雨。",
+     "reading": "小明昨天淋了雨",
+     "lean": "Rained w .xiaoming",
+     "caught": "哎呀，没淋雨也能着凉感冒。“淋了雨就感冒”，可不等于“感冒了就是淋了雨”。",
+     "ok": "",
+     "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+     "valid": false,
+     "start": 36,
+     "example": 4,
+     "counters": 6,
+     "leanOk": ""
+    },
+    {
+     "id": "hong",
+     "say": "小红一点雨都没淋到，那她肯定没感冒。",
+     "reading": "小红今天没感冒",
+     "lean": "¬ Cold w .xiaohong",
+     "caught": "好吧，没淋雨的人也可能感冒。场景只说了淋雨的会感冒，没说没淋雨的就不会。",
+     "ok": "",
+     "holds": "1100110011001100110011001100110011001100110011001100110011001100",
+     "valid": false,
+     "start": 4,
+     "example": 6,
+     "counters": 6,
+     "leanOk": ""
+    },
+    {
+     "id": "gang",
+     "say": "淋了雨的人都感冒了。小刚要是没感冒，那他肯定没淋雨。",
+     "reading": "小刚没感冒的话，他就没淋雨",
+     "lean": "¬ Cold w .xiaogang → ¬ Rained w .xiaogang",
+     "caught": "",
+     "ok": "对吧？他要是淋了雨，早就感冒了。没感冒，就是没淋雨。",
+     "holds": "1111111101010101111111110101010111111111010101011111111101010101",
+     "valid": true,
+     "start": 4,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：小刚没感冒的话，他就没淋雨\nabbrev Claim (w : W) : Prop := ¬ Cold w .xiaogang → ¬ Rained w .xiaogang\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "more",
+     "say": "昨天雨那么大，感冒的肯定不止小明一个。",
+     "reading": "除了小明，还有人感冒了",
+     "lean": "∃ p : Person, p ≠ .xiaoming ∧ Cold w p",
+     "caught": "原来说不定只有小明一个人感冒，小红、小刚都好好的。“雨那么大”可证明不了什么。",
+     "ok": "",
+     "holds": "0111011101110111011101110111011101110111011101110111011101110111",
+     "valid": false,
+     "start": 5,
+     "example": 4,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "conv",
+     "say": "淋了雨的人都感冒了，反过来，感冒了的人肯定都淋了雨。",
+     "reading": "感冒了的人都淋了雨",
+     "lean": "∀ p : Person, Cold w p → Rained w p",
+     "caught": "唉，这一“反过来”就不对了。感冒的人，不一定都淋了雨。",
+     "ok": "",
+     "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+     "valid": false,
+     "start": 36,
+     "example": 4,
+     "counters": 10,
+     "leanOk": ""
+    },
+    {
+     "id": "nohong",
+     "say": "小红一点雨都没淋到，所以淋了雨的人里，肯定没有小红。",
+     "reading": "淋了雨的人里没有小红",
+     "lean": "∀ p : Person, Rained w p → p ≠ .xiaohong",
+     "caught": "",
+     "ok": "这句可是场景里白纸黑字写着的，挑不出毛病吧？",
+     "holds": "1111111111111111000000000000000011111111111111110000000000000000",
+     "valid": true,
+     "start": 4,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：淋了雨的人里没有小红\nabbrev Claim (w : W) : Prop := ∀ p : Person, Rained w p → p ≠ .xiaohong\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "gang2",
+     "say": "小刚要是没淋雨，那他今天肯定没感冒。",
+     "reading": "小刚没淋雨的话，他就没感冒",
+     "lean": "¬ Rained w .xiaogang → ¬ Cold w .xiaogang",
+     "caught": "又被你抓住了。没淋雨，也可能是别的原因感冒的。",
+     "ok": "",
+     "holds": "1010101011111111101010101111111110101010111111111010101011111111",
+     "valid": false,
+     "start": 4,
+     "example": 5,
+     "counters": 4,
+     "leanOk": ""
+    },
+    {
+     "id": "some",
+     "say": "小明都感冒了，三个人里总有一个人淋了雨吧。",
+     "reading": "至少有一个人淋了雨",
+     "lean": "∃ p : Person, Rained w p",
+     "caught": "好吧，说不定谁都没淋着雨，小明是自己着凉感冒的。",
+     "ok": "",
+     "holds": "0000000011111111111111111111111111111111111111111111111111111111",
+     "valid": false,
+     "start": 36,
+     "example": 4,
+     "counters": 4,
+     "leanOk": ""
+    }
+   ],
+   "theorems": 34,
+   "leanMs": 1661
+  },
+  "C2": {
+   "worlds": 64,
+   "known": "0000000000000000000000000000000010001000110011000000000000000000",
+   "facts": [
+    {
+     "id": "F1",
+     "text": "只有写完作业的人，才能去游乐园",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111"
+    },
+    {
+     "id": "F2",
+     "text": "小明写完了作业",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111"
+    },
+    {
+     "id": "F3",
+     "text": "小红没写完作业",
+     "table": "1111111111111111000000000000000011111111111111110000000000000000"
+    }
+   ],
+   "claims": [
+    {
+     "id": "ming",
+     "say": "小明写完了作业，写完作业就能去，所以小明肯定去了游乐园。",
+     "reading": "小明去了游乐园",
+     "lean": "Went w .xiaoming",
+     "caught": "哎呀，“写完才能去”可不是“写完就一定去”。小明也许写完作业，在家睡大觉。",
+     "ok": "",
+     "holds": "0000111100001111000011110000111100001111000011110000111100001111",
+     "valid": false,
+     "start": 36,
+     "example": 32,
+     "counters": 3,
+     "leanOk": ""
+    },
+    {
+     "id": "hong",
+     "say": "小红没写完作业，那她肯定没去游乐园。",
+     "reading": "小红没去游乐园",
+     "lean": "¬ Went w .xiaohong",
+     "caught": "",
+     "ok": "对吧？只有写完作业才能去，她没写完，当然去不了。",
+     "holds": "1100110011001100110011001100110011001100110011001100110011001100",
+     "valid": true,
+     "start": 32,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：小红没去游乐园\nabbrev Claim (w : W) : Prop := ¬ Went w .xiaohong\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "all",
+     "say": "去了的人都写完了作业，反过来，写完作业的人都去了游乐园。",
+     "reading": "写完作业的人都去了游乐园",
+     "lean": "∀ p : Person, Finished w p → Went w p",
+     "caught": "“反过来”又出错了。写完作业只是能去，去不去还得看他自己。",
+     "ok": "",
+     "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+     "valid": false,
+     "start": 36,
+     "example": 32,
+     "counters": 4,
+     "leanOk": ""
+    },
+    {
+     "id": "gang",
+     "say": "小刚要是去了游乐园，他肯定写完了作业。",
+     "reading": "小刚去了游乐园的话，他就写完了作业",
+     "lean": "Went w .xiaogang → Finished w .xiaogang",
+     "caught": "",
+     "ok": "没错，没写完作业的人根本去不了。",
+     "holds": "1010101011111111101010101111111110101010111111111010101011111111",
+     "valid": true,
+     "start": 32,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：小刚去了游乐园的话，他就写完了作业\nabbrev Claim (w : W) : Prop := Went w .xiaogang → Finished w .xiaogang\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "gang2",
+     "say": "小刚要是写完了作业，那他肯定去了游乐园。",
+     "reading": "小刚写完了作业的话，他就去了游乐园",
+     "lean": "Finished w .xiaogang → Went w .xiaogang",
+     "caught": "又被你抓住了。写完作业也可以不去，说不定小刚想在家看书。",
+     "ok": "",
+     "holds": "1111111101010101111111110101010111111111010101011111111101010101",
+     "valid": false,
+     "start": 32,
+     "example": 40,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "some",
+     "say": "游乐园那么好玩，三个人里总有人去了吧。",
+     "reading": "有人去了游乐园",
+     "lean": "∃ p : Person, Went w p",
+     "caught": "好吧，说不定那天谁都没去。场景可没说有人去了。",
+     "ok": "",
+     "holds": "0111111101111111011111110111111101111111011111110111111101111111",
+     "valid": false,
+     "start": 36,
+     "example": 32,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "notall",
+     "say": "小红没写完作业，所以不是每个人都去了游乐园。",
+     "reading": "不是每个人都去了游乐园",
+     "lean": "¬ (∀ p : Person, Went w p)",
+     "caught": "",
+     "ok": "小红就没去嘛，所以肯定不是每个人都去了。",
+     "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+     "valid": true,
+     "start": 32,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：不是每个人都去了游乐园\nabbrev Claim (w : W) : Prop := ¬ (∀ p : Person, Went w p)\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "gangno",
+     "say": "小刚要是没去游乐园，那他肯定是没写完作业。",
+     "reading": "小刚没去游乐园的话，他就没写完作业",
+     "lean": "¬ Went w .xiaogang → ¬ Finished w .xiaogang",
+     "caught": "唉，没去不一定是没写完。小刚写完了作业，也可以不想去。",
+     "ok": "",
+     "holds": "1111111101010101111111110101010111111111010101011111111101010101",
+     "valid": false,
+     "start": 32,
+     "example": 40,
+     "counters": 2,
+     "leanOk": ""
+    }
+   ],
+   "theorems": 16,
+   "leanMs": 605
+  },
+  "C3": {
+   "worlds": 64,
+   "known": "0000000001010100000000000001000000000000000001000000000000000000",
+   "facts": [
+    {
+     "id": "F1",
+     "text": "会跳双摇的人都进了决赛",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001"
+    },
+    {
+     "id": "F2",
+     "text": "有人没进决赛",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110"
+    },
+    {
+     "id": "F3",
+     "text": "小刚会跳双摇",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111"
+    }
+   ],
+   "claims": [
+    {
+     "id": "gang",
+     "say": "小刚会跳双摇，会跳双摇的都进了决赛，所以小刚进了决赛。",
+     "reading": "小刚进了决赛",
+     "lean": "InFinal w .xiaogang",
+     "caught": "",
+     "ok": "这句我可是一步步推的：小刚会双摇，会双摇的都进了决赛。",
+     "holds": "0101010101010101010101010101010101010101010101010101010101010101",
+     "valid": true,
+     "start": 9,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：小刚进了决赛\nabbrev Claim (w : W) : Prop := InFinal w .xiaogang\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "ming",
+     "say": "有人没进决赛，那肯定是小明。",
+     "reading": "小明没进决赛",
+     "lean": "¬ InFinal w .xiaoming",
+     "caught": "好吧，没进决赛的也可能是小红。场景只说了“有人”，没说是谁。",
+     "ok": "",
+     "holds": "1111000011110000111100001111000011110000111100001111000011110000",
+     "valid": false,
+     "start": 9,
+     "example": 13,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "conv",
+     "say": "会双摇的都进了决赛，反过来，进了决赛的肯定都会双摇。",
+     "reading": "进了决赛的人都会跳双摇",
+     "lean": "∀ p : Person, InFinal w p → DoubleUnder w p",
+     "caught": "又是“反过来”。不会双摇的，也可能靠单摇跳得快进了决赛。",
+     "ok": "",
+     "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+     "valid": false,
+     "start": 9,
+     "example": 11,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "pair",
+     "say": "小刚进了决赛，可又有人没进，那没进的人就在小明和小红里。",
+     "reading": "小明和小红里，至少有一个没进决赛",
+     "lean": "¬ InFinal w .xiaoming ∨ ¬ InFinal w .xiaohong",
+     "caught": "",
+     "ok": "对吧？小刚进了决赛，没进的只能是他们俩里的。",
+     "holds": "1111110011111100111111001111110011111100111111001111110011111100",
+     "valid": true,
+     "start": 9,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：小明和小红里，至少有一个没进决赛\nabbrev Claim (w : W) : Prop := ¬ InFinal w .xiaoming ∨ ¬ InFinal w .xiaohong\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "only",
+     "say": "小刚会跳双摇，看来只有小刚会跳双摇。",
+     "reading": "会跳双摇的只有小刚",
+     "lean": "∀ p : Person, DoubleUnder w p → p = .xiaogang",
+     "caught": "说不定小明也会双摇，也进了决赛。“小刚会”可不等于“只有小刚会”。",
+     "ok": "",
+     "holds": "1111111111111111000000000000000000000000000000000000000000000000",
+     "valid": false,
+     "start": 9,
+     "example": 27,
+     "counters": 2,
+     "leanOk": ""
+    },
+    {
+     "id": "some",
+     "say": "有人没进决赛，所以有人不会跳双摇。",
+     "reading": "有人不会跳双摇",
+     "lean": "∃ p : Person, ¬ DoubleUnder w p",
+     "caught": "",
+     "ok": "没进决赛的那个人，要是会双摇，早就进决赛了。",
+     "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+     "valid": true,
+     "start": 9,
+     "example": null,
+     "counters": 0,
+     "leanOk": "-- 较真说：有人不会跳双摇\nabbrev Claim (w : W) : Prop := ∃ p : Person, ¬ DoubleUnder w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+    },
+    {
+     "id": "mingno",
+     "say": "小明要是不会跳双摇，那他肯定没进决赛。",
+     "reading": "小明不会跳双摇的话，他就没进决赛",
+     "lean": "¬ DoubleUnder w .xiaoming → ¬ InFinal w .xiaoming",
+     "caught": "不会双摇也能进决赛啊，场景可没说不会双摇的都进不了。",
+     "ok": "",
+     "holds": "1111000011110000111100001111000011111111111111111111111111111111",
+     "valid": false,
+     "start": 9,
+     "example": 13,
+     "counters": 1,
+     "leanOk": ""
+    },
+    {
+     "id": "two",
+     "say": "三个人里，至少有两个人进了决赛。",
+     "reading": "至少两个人进了决赛",
+     "lean": "(InFinal w .xiaoming ∧ InFinal w .xiaohong) ∨ (InFinal w .xiaoming ∧ InFinal w .xiaogang) ∨ (InFinal w .xiaohong ∧ InFinal w .xiaogang)",
+     "caught": "说不定只有小刚一个人进了决赛，小明、小红都没进。",
+     "ok": "",
+     "holds": "0001011100010111000101110001011100010111000101110001011100010111",
+     "valid": false,
+     "start": 11,
+     "example": 9,
+     "counters": 1,
+     "leanOk": ""
+    }
+   ],
+   "theorems": 11,
+   "leanMs": 603
+  }
+ }
+}

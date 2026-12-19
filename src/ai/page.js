@@ -9,6 +9,10 @@
 // 打开哪一关：地址里有 ?l=关卡 id 就开那一关，不然开第一个还没过、也没跳过的关（都玩完了就开第一关）。
 // 成绩记在浏览器里（jiaozhen_ai_rec，格式见下面的 newLevel），主游戏的结束页读它，把 AI 关也列进成绩和“复制结果”。
 // 玩家写的字一律用 textContent 放进页面，不当 HTML。
+// “找反例”三关（src/levels-refute.mjs）也用这一页：build/build-ai.mjs 把它们接在 AI 关后面（第 30–32 关），
+// build/build-refute.mjs 另外打包成只有这三关的 dist/jiaozhen-refute.html。
+//   mode 'claims'：较真说话，玩家在板子上点一点摆反例，对不对照打包时 Lean 算好的表判（见下面“找反例”）。
+// 每关可以有自己的文案（L.text），没有就用 D.text。
 (function () {
   'use strict';
   var D = window.JZ_AI, T = D.text, K = T.kinds, LEVELS = D.levels;
@@ -132,6 +136,19 @@
     bike: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="3.8" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12.2" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.8 11 L6.4 5.6 H10.6 L12.2 11 M6.4 5.6 L8.4 11 L10.6 5.6 M5.4 3.8 H7.6 M10.6 5.6 L10 3.6 H11.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     clock: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.4 V8 L10.6 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cake: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 14 V8.6 L13.8 5.6 V14 Z M2.2 8.6 L9.4 3 L13.8 5.6 M2.2 11.2 L13.8 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    // 找反例用的
+    rain: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 9.4 C2.6 9.4 2.2 6.6 4.2 6.1 C4.5 3.7 7.6 3 8.8 5 C10.2 3.7 12.9 4.7 12.4 6.9 C14.2 7.3 13.8 9.4 12 9.4 Z M5.6 11.6 L4.9 13.6 M8.6 11.6 L7.9 13.6 M11.4 11.6 L10.7 13.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    umbrella: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.8 8.2 A6.2 6.2 0 0 1 14.2 8.2 Z M8 8.2 V12.6 A1.6 1.6 0 0 1 4.8 12.6 M8 1.6 V2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    sick: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6.6 9.2 V3 A1.4 1.4 0 0 1 9.4 3 V9.2 A2.9 2.9 0 1 1 6.6 9.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="11.4" r="1.3" fill="currentColor"/><path d="M8 10 V5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    fine: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="6.8" r=".9" fill="currentColor"/><circle cx="10" cy="6.8" r=".9" fill="currentColor"/><path d="M5.4 9.6 Q8 12 10.6 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.4 1.8 H12.6 V14.2 H3.4 Z M5.4 1.8 V14.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.9 8 L8.6 9.8 L11.2 6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    bookx: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.4 1.8 H12.6 V14.2 H3.4 Z M5.4 1.8 V14.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M2.4 13.6 L13.6 2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ferris: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="6.6" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8 V11.4 M3.2 6.6 H12.8 M5.6 14.4 L8 6.6 L10.4 14.4 M4.4 14.4 H11.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    home: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 7.6 L8 2.4 L14 7.6 M3.8 6.2 V13.8 H12.2 V6.2 M6.6 13.8 V10 H9.4 V13.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    rope: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.6 10.4 C3.6 0.8 12.4 0.8 12.4 10.4 M5.6 10.4 C5.6 4.4 10.4 4.4 10.4 10.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.6 10.8 V14.4 M12.4 10.8 V14.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    norope: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.6 10.4 C3.6 0.8 12.4 0.8 12.4 10.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M3.6 10.8 V14.4 M12.4 10.8 V14.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".45"/><path d="M2.4 13.6 L13.6 2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    medal: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 1.6 L6.8 6.2 M11.4 1.6 L9.2 6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="10" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7.2 9 L8.2 8.2 V12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    nomedal: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 1.6 L6.8 6.2 M11.4 1.6 L9.2 6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><circle cx="8" cy="10" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/><path d="M2.4 13.6 L13.6 2.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     say: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 3 H13.8 V10.6 H7.4 L4.4 13.4 V10.6 H2.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   };
   // 场景卡片上人物旁边的小图（每关的 art）
@@ -139,6 +156,9 @@
     park: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M15 26 V17" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/><path d="M15 3 C21 3 24 7.5 23.2 11.5 C25.5 13.5 24 18 19.5 17.6 H10.5 C6 18 4.5 13.5 6.8 11.5 C6 7.5 9 3 15 3 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3 26.5 H27" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/></svg>',
     bus: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M8 1.5 L6.8 4.5 M15 1 L13.8 4 M22 1.5 L20.8 4.5" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/><rect x="4" y="8" width="22" height="14" rx="3" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><path d="M4 14.5 H26 M11.3 8 V14.5 M18.6 8 V14.5" stroke="#1E1E1E" stroke-width="1.6"/><circle cx="9.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/></svg>',
     cake: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M3.5 25 V15.5 L26.5 10 V25 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 20 L26.5 16" stroke="#1E1E1E" stroke-width="1.6"/><path d="M3.5 15.5 L17.5 5 L26.5 10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><circle cx="17.8" cy="4" r="2.3" fill="#D23F24" stroke="#1E1E1E" stroke-width="1.6"/></svg>',
+    cloud: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M8.5 12 C4.5 12 3.6 7 7.4 6.2 C7.8 2 13.6 0.6 15.6 4.2 C18.4 1.8 23.4 3.6 22.6 7.6 C26 8.2 25.4 12 22 12 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M7 15.5 L6 18 M12 15.5 L11 18 M7.5 21 L6.5 23.5" stroke="#1E1E1E" stroke-width="1.8" stroke-linecap="round"/><path d="M15 21 A6.5 6.5 0 0 1 28 21 Z M21.5 21 V25.4 A1.6 1.6 0 0 1 18.3 25.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="21.5" cy="14" r="1" fill="#D23F24"/></svg>',
+    ferris: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><circle cx="15" cy="11" r="8.6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><path d="M15 2.4 V19.6 M6.4 11 H23.6 M8.9 4.9 L21.1 17.1 M21.1 4.9 L8.9 17.1" stroke="#1E1E1E" stroke-width="1.3"/><path d="M10 26.5 L15 11 L20 26.5 M5 26.5 H25" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="2.4" r="2.2" fill="#D23F24" stroke="#1E1E1E" stroke-width="1.4"/></svg>',
+    rope: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M7 20.5 C7 0.5 23 0.5 23 20.5" fill="none" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/><rect x="5.2" y="19.6" width="3.6" height="7" rx="1.6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><rect x="21.2" y="19.6" width="3.6" height="7" rx="1.6" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><path d="M13.4 11.6 L14.4 15.2 M16.6 11.6 L15.6 15.2" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="18.4" r="3.4" fill="#D23F24" stroke="#1E1E1E" stroke-width="1.6"/></svg>',
     vase: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   };
   var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -170,6 +190,7 @@
 
   function show(L) {
     if (S) quit();
+    T = L.text || D.text; K = T.kinds;
     var R = rec(L.id);
     S = { L: L, hints: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status };
     upd(L.id, function (x) { if (!x.t0) x.t0 = Date.now(); });
@@ -188,9 +209,10 @@
     main.appendChild(h('div', { class: 'jz-top' }, [back,
       h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), ui.prog]));
 
-    var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
+    var folk = h('div', { class: 'jz-folk' }, (L.mode === 'claims' ? [] : L.people).map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
     if (ART[L.art]) folk.appendChild(art(ART[L.art]));
     main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
+    if (L.mode === 'claims') { showClaims(L, main); return; }
     main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
     main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
     main.appendChild(h('p', { class: 'jz-task', text: L.task }));
@@ -262,6 +284,7 @@
   }
   function paintBar() {
     if (!ui) return;
+    if (S.L.mode === 'claims') { paintClaimBar(); return; }
     ui.go.disabled = S.busy || !ui.ta.value.trim();
     var left = S.L.hints.length - S.hints;
     ui.hint.textContent = '提示（' + left + '）';
@@ -567,6 +590,292 @@
     finish(sh);
   }
 
+  // ---------- 找反例：换你较真（mode: 'claims'）----------
+  // 较真一句句下结论（L.claims，L.rounds 是每一轮说哪几句），玩家在板子上点一点，摆出一种情况：
+  //   和场景说的都对得上（L.known），较真的话却不成立（claim.holds）→ 抓到漏洞；
+  //   或者点“这句没毛病”（claim.valid）。表和定理都是打包时 Lean 算好、查过的（server/ai/claims.mjs）。
+  // 一轮说完，一句都没看答案就过关；看了答案就再来一轮（换下一组），也可以跳过。
+  var C = null; // { round 第几轮, list 这一轮的几句（id）, i 第几句, w 板子上的情况, tries 这句摆了几次, wrong 这句点错“没毛病”几次, res 这一轮每句的结果 }
+  function nBitsC(L) { return L.people.length * L.attrs.length; }
+  function bitsOf(L, i) { var n = nBitsC(L), b = []; for (var k = 0; k < n; k++) b.push(!!((i >> (n - 1 - k)) & 1)); return b; }
+  function idxOf(b) { var n = b.length, i = 0; for (var k = 0; k < n; k++) if (b[k]) i += Math.pow(2, n - 1 - k); return i; }
+  function claimOf(L, id) { return L.claims.filter(function (c) { return c.id === id; })[0]; }
+  function curClaim() { return claimOf(S.L, C.list[C.i]); }
+  function worldWordsC(L, i) {
+    var b = bitsOf(L, i), P = L.people.length;
+    return L.people.map(function (p, pi) { return p.name + '：' + L.attrs.map(function (a, ai) { return b[ai * P + pi] ? a.on : a.off; }).join('，'); }).join('；');
+  }
+  // 和 server/ai/claims.mjs 的 claimLean 一样（test/refute-check.mjs 核对）
+  function leanSafe(s, n) { var t = String(s || '').replace(/[\r\n]+/g, ' ').replace(/-\/|\/-/g, '- /').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+  function claimLean(L, c, i) {
+    var head = ['-- 较真说：' + leanSafe(c.reading, 60), 'abbrev Claim (w : W) : Prop := ' + c.lean, '-- Known w：场景说的事在 w 这种情况下都成立'];
+    if (i == null) return head.concat(['-- 和场景对得上的每一种情况下，较真这句都成立', 'theorem no_hole : ∀ w : W, Known w → Claim w := by decide']).join('\n');
+    var names = L.people.map(function (p) { return p.name; }).join('、');
+    return head.concat([
+      '-- 你摆的情况：' + leanSafe(worldWordsC(L, i), 120),
+      '-- ⟨⟩ 里依次是' + L.attrs.map(function (a, k) { return k ? '再是三人' + a.ask : names + a.ask; }).join('，') + '（true 是，false 不是）',
+      'def yours : W := ⟨' + bitsOf(L, i).map(String).join(', ') + '⟩',
+      '-- 场景说的都对得上，较真这句却不成立',
+      'theorem caught : Known yours ∧ ¬ Claim yours := by decide',
+    ]).join('\n');
+  }
+
+  function showClaims(L, main) {
+    var x = rec(L.id);
+    var round = +x.round || 0;
+    C = { round: round, list: L.rounds[round % L.rounds.length], i: 0, w: 0, tries: 0, wrong: 0, res: [] };
+    ui.facts = L.facts.map(function (f) { return h('li', { text: f.text }); });
+    main.appendChild(h('div', { class: 'jz-facts' }, [h('div', { class: 'k', text: '场景说了这几件事：' }), h('ol', {}, ui.facts)]));
+    ui.claimB = h('div', { class: 'b' });
+    ui.claimRow = h('div', { class: 'jz-ai' }, [head('smug', 58), ui.claimB]);
+    main.appendChild(ui.claimRow);
+    ui.claimSaid = h('p');
+    main.appendChild(h('div', { class: 'jz-said is-claim' }, [h('div', { class: 'k', text: '较真的结论' }), ui.claimSaid]));
+    main.appendChild(h('p', { class: 'jz-task', text: L.task }));
+    ui.board = h('div', { class: 'jz-board is-live', role: 'group', 'aria-label': '摆一种情况：点一下就换一换' });
+    main.appendChild(ui.board);
+    ui.reset = h('button', { type: 'button', class: 'a-link', style: 'font-size:15px', text: '摆回开始的样子', onclick: function () { if (S.busy) return; C.w = curClaim().start; paintBoard(); } });
+    ui.hint = h('button', { type: 'button', class: 'a-link', style: 'font-size:15px', onclick: hint });
+    main.appendChild(h('div', { class: 'jz-links' }, [ui.reset, ui.hint]));
+    ui.hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
+    main.appendChild(ui.hintBox);
+    ui.skip = h('button', { type: 'button', class: 'a-link jz-skip jz-fade', text: '卡住了？跳过这一关', hidden: true, onclick: skip });
+    main.appendChild(ui.skip);
+    main.appendChild(h('p', { class: 'jz-note', text: '较真的话是事先想好的一批。每句话有没有漏洞、你摆的每种情况对不对，都事先用 Lean 在 ' + L.worlds + ' 种情况里算好、查过了（' + L.theorems + ' 条定理）。' }));
+    ui.go = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1.3', text: T.checkLabel, onclick: claimCheck });
+    ui.ok = h('button', { type: 'button', class: 'a-btn', style: 'flex:1', text: T.okLabel, onclick: claimOk });
+    app.appendChild(main);
+    app.appendChild(h('div', { class: 'jz-bar' }, [ui.go, ui.ok]));
+    ui.chips = [];
+    paintSkip();
+    setClaim(0, true);
+    if (!still()) [].forEach.call(main.children, function (el, k) { el.classList.add('jz-rise'); el.style.animationDelay = Math.min(k, 6) * 45 + 'ms'; });
+    main.scrollTop = 0;
+  }
+  function paintClaimBar() {
+    ui.go.disabled = S.busy;
+    ui.ok.disabled = S.busy;
+    var left = S.L.hints.length - S.hints;
+    ui.hint.textContent = left > 0 ? '提示（' + left + '）' : '提示用完了';
+    ui.hint.disabled = left <= 0;
+  }
+  function setClaim(i, first) {
+    var L = S.L, c;
+    C.i = i; C.tries = 0; C.wrong = 0;
+    c = curClaim();
+    C.w = c.start;
+    empty(ui.claimB);
+    if (first && C.round === 0 && i === 0) ui.claimB.appendChild(h('p', { class: 'intro', text: L.aiSays }));
+    ui.claimB.appendChild(h('span', { class: 'n', text: '第 ' + (i + 1) + ' 句（共 ' + C.list.length + ' 句' + (C.round ? '，第 ' + (C.round + 1) + ' 轮' : '') + '）' }));
+    ui.claimB.appendChild(h('b', { text: '「' + c.say + '」' }));
+    ui.claimSaid.textContent = c.reading;
+    if (!first) {
+      if (!still()) { ui.claimB.classList.remove('jz-fade'); void ui.claimB.offsetWidth; ui.claimB.classList.add('jz-fade'); }
+      ui.main.scrollTo({ top: Math.max(0, ui.claimRow.offsetTop - 12), behavior: still() ? 'auto' : 'smooth' });
+    }
+    ui.facts.forEach(function (li) { li.classList.remove('is-hit'); });
+    paintBoard();
+    paintBar();
+  }
+  function paintBoard(flipped) {
+    var L = S.L, b = bitsOf(L, C.w), P = L.people.length;
+    empty(ui.board);
+    L.people.forEach(function (p, pi) {
+      var col = h('div', { class: 'jz-pers' }, [person(pi, 40), h('span', { class: 'nm', text: p.name })]);
+      L.attrs.forEach(function (a, ai) {
+        var k = ai * P + pi, on = b[k];
+        var btn = h('button', { type: 'button', class: 'jz-tag jz-tog' + (on ? ' is-on' : '') + (k === flipped && !still() ? ' is-flip' : ''),
+          'aria-pressed': String(on), 'aria-label': p.name + a.on, 'data-k': String(k), onclick: function () { flip(k); } });
+        var ic = on ? a.icon : a.iconOff || a.icon;
+        if (ICON[ic]) btn.appendChild(art(ICON[ic]));
+        btn.appendChild(document.createTextNode(on ? a.on : a.off));
+        col.appendChild(btn);
+      });
+      ui.board.appendChild(col);
+    });
+  }
+  function flip(k) {
+    if (S.busy || S.sheet) return;
+    var b = bitsOf(S.L, C.w);
+    b[k] = !b[k];
+    C.w = idxOf(b);
+    ui.facts.forEach(function (li) { li.classList.remove('is-hit'); });
+    paintBoard(k);
+    var el = ui.board.querySelector('[data-k="' + k + '"]');
+    if (el) el.focus();
+  }
+  // 情况 i 里，哪几个人改一个标签就能让这件事成立（和场景对不上时标出来）；人人都行或者谁都不行就不标
+  function blame(L, i, table) {
+    var b = bitsOf(L, i), P = L.people.length, out = [];
+    L.people.forEach(function (p, pi) {
+      var fix = L.attrs.some(function (a, ai) { var bb = b.slice(); bb[ai * P + pi] = !bb[ai * P + pi]; return table[idxOf(bb)] === '1'; });
+      if (fix) out.push(p.id);
+    });
+    return out.length < L.people.length ? out : [];
+  }
+  function boardOf(L, i, hl) {
+    var b = bitsOf(L, i), P = L.people.length;
+    return board({ people: L.people.map(function (p, pi) {
+      return { id: p.id, name: p.name, hl: (hl || []).indexOf(p.id) > -1, tags: L.attrs.map(function (a, ai) {
+        var on = b[ai * P + pi];
+        return { on: on, text: on ? a.on : a.off, icon: on ? a.icon : a.iconOff || a.icon };
+      }) };
+    }) });
+  }
+  // 记一次（摆了一种情况、点了“没毛病”、看了答案）：attempts 加一（看答案不算），log 记“较真的话✓”或“较真的话✗怎么错的”，
+  // 和说服关的提交记录一个格式：完整版“复制结果”里照抄，server/summarize.mjs 的“常见错法”照样能数
+  var LOG_MARK = { caught: '✓', fine: '✓', unknown: '✗和场景对不上', holds: '✗较真的话照样成立', missed: '✗有漏洞却说没毛病', shown: '✗看了答案', shownOk: '✗看了答案' };
+  function noteC(c, kind) {
+    upd(S.L.id, function (x) {
+      if (kind !== 'shown' && kind !== 'shownOk') x.attempts += 1;
+      x.log.push(clip(c.reading, 40) + (LOG_MARK[kind] || '✗' + kind));
+      if (x.log.length > 60) x.log = x.log.slice(-60);
+    });
+    paintProg();
+    paintSkip();
+  }
+  function claimSheet(title, face, won) {
+    S.busy = true;
+    paintBar();
+    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && !S.sheet.won) close(); } });
+    var col = h('div', { class: 'jz-col' });
+    var sheet = h('div', { class: 'jz-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [h('div', { class: 'jz-grip' }), col]);
+    var sh = S.sheet = { scrim: scrim, sheet: sheet, col: col, ended: true, won: !!won };
+    if (won) col.appendChild(h('div', { class: 'jz-col' }, [art(STAMP), h('h2', { class: 'jz-big', text: title })]));
+    else col.appendChild(h('div', { class: 'jz-head' }, [head(face || 'smug', 64), h('div', { class: 'jz-pill', text: title })]));
+    app.appendChild(scrim);
+    app.appendChild(sheet);
+    return sh;
+  }
+  function leanBox(label, code) {
+    var box = h('div', { class: 'jz-code', hidden: true }, [h('div', { class: 'lb', text: label }), h('pre', { class: 'wrap', text: code }), h('div', { class: 'lb', text: T.leanLegend })]);
+    var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:center', 'aria-expanded': 'false', text: '想看看 Lean 里怎么写？', onclick: function () { box.hidden = !box.hidden; tog.setAttribute('aria-expanded', String(!box.hidden)); } });
+    return [tog, box];
+  }
+  function againBtn(text) { return h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: text || '再摆摆', onclick: function () { close(); } }); }
+  function onBtn(text) {
+    var last = C.i + 1 >= C.list.length;
+    return h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: text || (last ? '这一轮说完了' : '下一句'), onclick: function () {
+      close(function () { if (last) roundEnd(); else setClaim(C.i + 1); });
+    } });
+  }
+  function revealBtn() {
+    return h('button', { type: 'button', class: 'a-btn jz-fade', style: 'width:100%', text: '告诉我答案', onclick: function () { close(function () { reveal(); }); } });
+  }
+  function canReveal() { return C.tries + C.wrong * 2 >= 4; }
+
+  function claimCheck() {
+    if (S.busy || S.sheet) return;
+    var L = S.L, c = curClaim(), i = C.w, sh, col;
+    var known = L.known[i] === '1', holds = c.holds[i] === '1';
+    C.tries += 1;
+    if (!known) {
+      var f = L.facts.filter(function (x) { return x.table[i] !== '1'; })[0];
+      noteC(c, 'unknown');
+      ui.facts.forEach(function (li, k) { li.classList.toggle('is-hit', L.facts[k] === f); });
+      sh = claimSheet(K.unknown.title, 'smug'); col = sh.col;
+      col.appendChild(h('div', { class: 'jz-lead jz-fade' }, [K.unknown.lead, h('span', { class: 'jz-hit', text: '“' + f.text + '”' })]));
+      col.appendChild(boardOf(L, i, blame(L, i, f.table)));
+      col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.unknown.summary }));
+      if (canReveal()) col.appendChild(revealBtn());
+      col.appendChild(againBtn());
+    } else if (holds) {
+      noteC(c, 'holds');
+      sh = claimSheet(K.holds.title, 'smug'); col = sh.col;
+      col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, true)]));
+      col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.holds.summary }));
+      if (c.valid && C.tries >= 2) col.appendChild(h('p', { class: 'jz-text jz-fade', text: '要是怎么摆都不行，说不定这句真的没毛病。' }));
+      if (canReveal()) col.appendChild(revealBtn());
+      col.appendChild(againBtn());
+    } else {
+      noteC(c, 'caught');
+      if (!C.res[C.i]) C.res[C.i] = 'caught';
+      sh = claimSheet(K.caught.title, 'meh', true); col = sh.col;
+      col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, false)]));
+      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: c.caught })]));
+      leanBox('这条定理打包时就用 Lean 查过了（你摆的这种情况也在里面）：', claimLean(L, c, i)).forEach(function (el) { col.appendChild(el); });
+      col.appendChild(onBtn());
+    }
+    sh.kind = !known ? 'unknown' : holds ? 'holds' : 'caught';
+  }
+  function claimOk() {
+    if (S.busy || S.sheet) return;
+    var L = S.L, c = curClaim(), sh, col;
+    if (c.valid) {
+      noteC(c, 'fine');
+      if (!C.res[C.i]) C.res[C.i] = 'fine';
+      sh = claimSheet(K.fine.title, 'meh', true); col = sh.col;
+      col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, true)]));
+      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('smug', 60), h('div', { class: 'jz-quip', text: c.ok })]));
+      col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.fine.summary }));
+      leanBox('Lean 检查通过：', claimLean(L, c)).forEach(function (el) { col.appendChild(el); });
+      col.appendChild(onBtn());
+      sh.kind = 'fine';
+      return;
+    }
+    C.wrong += 1;
+    noteC(c, 'missed');
+    sh = claimSheet(K.missed.title, 'smug'); col = sh.col;
+    col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.missed.summary }));
+    if (canReveal()) col.appendChild(revealBtn());
+    col.appendChild(againBtn('再找找'));
+    sh.kind = 'missed';
+  }
+  function reveal() {
+    var L = S.L, c = curClaim(), sh, col;
+    C.res[C.i] = 'shown';
+    if (c.valid) {
+      noteC(c, 'shownOk');
+      sh = claimSheet(K.shownOk.title, 'smug'); sh.won = true; col = sh.col;
+      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('smug', 60), h('div', { class: 'jz-quip', text: c.ok })]));
+      col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.shownOk.summary }));
+      leanBox('Lean 检查通过：', claimLean(L, c)).forEach(function (el) { col.appendChild(el); });
+      col.appendChild(onBtn());
+      sh.kind = 'shownOk';
+      return;
+    }
+    noteC(c, 'shown');
+    C.w = c.example;
+    paintBoard();
+    sh = claimSheet(K.shown.title, 'smug'); sh.won = true; col = sh.col;
+    col.appendChild(h('div', { class: 'jz-lead jz-fade', text: K.shown.lead }));
+    col.appendChild(boardOf(L, c.example));
+    col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, false)]));
+    col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: c.caught })]));
+    col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.shown.summary }));
+    leanBox('这条定理打包时就用 Lean 查过了：', claimLean(L, c, c.example)).forEach(function (el) { col.appendChild(el); });
+    col.appendChild(onBtn());
+    sh.kind = 'shown';
+  }
+  var RES = { caught: ['✓ 抓到漏洞', 'is-ok'], fine: ['✓ 认出没毛病', 'is-ok'], shown: ['看了答案', 'is-q'] };
+  function roundEnd() {
+    var L = S.L, shown = C.res.filter(function (r) { return r === 'shown'; }).length, pass = !shown;
+    upd(L.id, function (x) {
+      x.round = (+x.round || 0) + 1;
+      if (pass && !x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); }
+    });
+    if (pass) S.passed = true;
+    paintProg();
+    paintSkip();
+    var sh = claimSheet(pass ? '这一轮全对！' : K.done.title, 'meh', pass), col = sh.col;
+    sh.won = true;
+    sh.kind = pass ? 'pass' : 'done';
+    col.appendChild(h('div', { class: 'jz-rows jz-fade' }, C.list.map(function (id, k) {
+      var c = claimOf(L, id), m = RES[C.res[k]] || RES.shown;
+      return h('div', { class: 'jz-row' }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: c.reading }), mark(m[0], m[1])])]);
+    })));
+    if (pass) {
+      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: L.quipDefault })]));
+      col.appendChild(nextButton());
+      return;
+    }
+    col.appendChild(h('p', { class: 'jz-sum jz-fade', text: '有 ' + shown + ' 句是看了答案的。再来一轮，较真换几句新的说；一句答案都不看就过关。' }));
+    col.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再来一轮', onclick: function () {
+      close(function () { C.round += 1; C.list = L.rounds[C.round % L.rounds.length]; C.res = []; setClaim(0); });
+    } }));
+    col.appendChild(h('button', { type: 'button', class: 'a-link', style: 'align-self:center', text: nextOf(L) ? '跳过，去下一关' : '先不玩了', onclick: function () { close(skip); } }));
+  }
+
   // 打开哪一关
   var want = null;
   try { want = byId(new URLSearchParams(location.search).get('l')); } catch (e) { want = null; }
@@ -581,5 +890,13 @@
     show: function (id) { show(byId(id)); },
     get status() { return status; },
     demo: DEMO,
+    // 找反例
+    get claim() { return C && S.L.mode === 'claims' ? { id: curClaim().id, i: C.i, round: C.round, w: C.w, res: C.res.slice() } : null; },
+    setWorld: function (i) { C.w = i; paintBoard(); },
+    flip: function (k) { flip(k); },
+    check: function () { claimCheck(); },
+    ok: function () { claimOk(); },
+    get sheetKind() { return S.sheet ? S.sheet.kind || null : null; },
+    claimLean: function (id, i) { return claimLean(S.L, claimOf(S.L, id), i); },
   };
 })();

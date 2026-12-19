@@ -2830,7 +2830,7 @@ window.JZSTORE = (function () {
 </script>
 <script>
 window.JZNEXT = (function () {
-  var LEVELS = [{"id":"A1","n":26,"name":"花瓶","tag":"AI 关"},{"id":"A2","n":27,"name":"公园","tag":"AI 关"},{"id":"A3","n":28,"name":"上学路上","tag":"AI 关"},{"id":"A4","n":29,"name":"蛋糕","tag":"AI 关"}];
+  var LEVELS = [{"id":"A1","n":26,"name":"花瓶","tag":"AI 关"},{"id":"A2","n":27,"name":"公园","tag":"AI 关"},{"id":"A3","n":28,"name":"上学路上","tag":"AI 关"},{"id":"A4","n":29,"name":"蛋糕","tag":"AI 关"},{"id":"C1","n":30,"name":"感冒了","tag":"找反例"},{"id":"C2","n":31,"name":"游乐园","tag":"找反例"},{"id":"C3","n":32,"name":"跳绳比赛","tag":"找反例"}];
   var meta = document.querySelector('meta[name="jz-ai-page"]');
   var PAGE = (meta && meta.getAttribute('content')) || '';
   var q = null;
@@ -2853,6 +2853,8 @@ window.JZNEXT = (function () {
   return {
     get on() { return on; },
     count: function () { return all().length; },
+    // 第四章有几种关（各关的 tag，按出现的先后，不重复）：结束页问“更喜欢哪种关”时每种一个选项
+    tags: function () { var t = []; all().forEach(function (Q) { if (t.indexOf(Q.tag) < 0) t.push(Q.tag); }); return t; },
     open: open,
     passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
     // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
@@ -3472,7 +3474,7 @@ window.JZNEXT = (function () {
       var opts = function (key, list) {
         return list.map(function (o) { var on = D.survey[key] === o; return { o: o, cls: 'jz-chip' + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', pick: function () { c._rec.setSurvey(key, o); c.forceUpdate(); } }; });
       };
-      v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真', 'AI 关', '差不多'] : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']); v.q2 = opts('more', ['想', '看情况', '不想']);
+      v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真'].concat(JZNEXT.tags(), ['差不多']) : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']); v.q2 = opts('more', ['想', '看情况', '不想']);
       v.note = D.survey.note || ''; v.tester = D.tester || '';
       v.onNote = function (e) { c._rec.setSurvey('note', e.target.value); c.forceUpdate(); };
       v.onTester = function (e) { c._rec.setTester(e.target.value); c.forceUpdate(); };

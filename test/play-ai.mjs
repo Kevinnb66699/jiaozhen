@@ -56,7 +56,7 @@ async function clickText(page, text) {
 try {
   // ---------- 演示版 ----------
   const page = await open(pathToFileURL(FILE).href);
-  const LV = await page.evaluate(() => window.JZ_AI.levels.map((L) => ({ id: L.id, no: L.no, name: L.name })));
+  const LV = await page.evaluate(() => window.JZ_AI.levels.map((L) => ({ id: L.id, no: L.no, name: L.name, mode: L.mode || '' })));
   const demo = await page.evaluate(() => window.JZ_AI.levels[0].demo.map((d) => ({ id: d.id, label: d.label, text: d.text, kind: d.kind })));
   const rec = (p, id = LV[0].id) => p.evaluate((id) => { const r = JSON.parse(localStorage.getItem('jiaozhen_ai_rec') || 'null'); return r && r.levels[id]; }, id);
   ok(await page.evaluate(() => window.JZAI.demo), '双击打开的文件是演示版');
@@ -136,6 +136,35 @@ try {
     for (const [k, L] of LV.entries()) {
       if (k === 0) continue;
       await wait(800); // 换关时整页从下面升上来，等它停稳再点
+      if (L.mode === 'claims') {
+        // 找反例（接在 AI 关后面）：较真说话，玩家摆反例。这里只玩一轮全对；每种结果怎么画由 test/refute-check.mjs 检查
+        const info = await page.evaluate(() => ({ level: window.JZAI.level, title: document.title, cur: (document.querySelector('.jz-pd.is-cur') || {}).textContent,
+          done: [...document.querySelectorAll('.jz-prog .jz-pd')].map((d) => /is-done/.test(d.className)), tag: document.querySelector('.jz-tag-s').textContent,
+          facts: document.querySelectorAll('.jz-facts li').length, toggles: document.querySelectorAll('.jz-tog').length }));
+        ok(info.level === L.id && info.title.includes(`第 ${L.no} 关：${L.name}`) && info.cur === String(L.no) && info.done.slice(0, k).every(Boolean) && info.tag === `第 ${L.no} 关 · 找反例` && info.facts === 3 && info.toggles === 6,
+          `第 ${L.no} 关（${L.name}，找反例）：标题、进度点对，前面的关打了勾，列出场景说的三件事，板子上 6 个标签`, info);
+        const Q = await page.evaluate((id) => { const x = window.JZ_AI.levels.find((q) => q.id === id); return { round: x.rounds[0], claims: x.claims.map((c) => ({ id: c.id, valid: c.valid, example: c.example })) }; }, L.id);
+        let s = null;
+        for (const id of Q.round) {
+          const c = Q.claims.find((x) => x.id === id);
+          if (c.valid) await page.evaluate(() => window.JZAI.ok());
+          else await page.evaluate((w) => { window.JZAI.setWorld(w); window.JZAI.check(); }, c.example);
+          await wait(250);
+          s = await sheet(page);
+          if (!s || !s.stamp) break;
+          await clickText(page, s.buttons.includes('下一句') ? '下一句' : '这一轮说完了');
+          await wait(250);
+          s = await sheet(page);
+        }
+        const last = k === LV.length - 1;
+        ok(s && s.stamp && s.title === '这一轮全对！' && s.buttons.includes(last ? '好的' : '下一关'), `第 ${L.no} 关一轮全对：过关，按钮是“${last ? '好的' : '下一关'}”`, s && { title: s.title, buttons: s.buttons });
+        const r = await rec(page, L.id);
+        ok(r && r.passed && r.round === 1 && r.attempts === Q.round.length, `第 ${L.no} 关的成绩：通过，交了 ${Q.round.length} 次`, r);
+        if (!last) ok(await clickText(page, '下一关') && await page.evaluate(() => window.JZAI.level) === LV[k + 1].id, `点“下一关”到第 ${LV[k + 1].no} 关`);
+        else ok(await clickText(page, '好的'), '最后一关、又没接主游戏：点“好的”关掉面板');
+        await wait(300);
+        continue;
+      }
       const info = await page.evaluate(() => ({ level: window.JZAI.level, title: document.title, cur: (document.querySelector('.jz-pd.is-cur') || {}).textContent,
         done: [...document.querySelectorAll('.jz-prog .jz-pd')].map((d) => /is-done/.test(d.className)),
         folk: document.querySelectorAll('.jz-folk > *').length, people: window.JZ_AI.levels.find((x) => x.id === window.JZAI.level).people.length,

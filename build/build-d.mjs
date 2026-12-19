@@ -586,9 +586,9 @@ const AI_LINK_LOGIC = [
   ['结束页标题的关数算上 AI 关（“二十六关都玩完了！”）',
     "})(LV.length) + '关都玩完了！';",
     "})(LV.length + JZNEXT.count()) + '关都玩完了！';"],
-  ['结束页问“哪种关更好玩”：多一个“AI 关”',
+  ['结束页问“哪种关更好玩”：第四章每种关多一个选项（“AI 关”“找反例”，就是各关的 tag）',
     "v.q1 = opts('prefer', LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);",
-    "v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真', 'AI 关', '差不多'] : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);"],
+    "v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真'].concat(JZNEXT.tags(), ['差不多']) : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);"],
   ['“复制结果”接上 AI 关的成绩（复制不了时显示的文字也一样）',
     "v.copyText = g.copyBox ? rec.text() : '';",
     "v.copyText = g.copyBox ? JZNEXT.text(rec.text()) : '';"],
@@ -712,6 +712,8 @@ const nextJs = `window.JZNEXT = (function () {
   return {
     get on() { return on; },
     count: function () { return all().length; },
+    // 第四章有几种关（各关的 tag，按出现的先后，不重复）：结束页问“更喜欢哪种关”时每种一个选项
+    tags: function () { var t = []; all().forEach(function (Q) { if (t.indexOf(Q.tag) < 0) t.push(Q.tag); }); return t; },
     open: open,
     passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
     // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
