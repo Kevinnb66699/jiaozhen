@@ -28,6 +28,9 @@ const J = '/jiaozhen';
 const NOTE = '你的作答会自动发给主持人';
 const ENV = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', NO_COLOR: '1' };
 const AI_SECRET = 'ai-' + Math.random().toString(36).slice(2);
+// 较真改过的时间（AI_CACHE_SINCE）：设成一天前，再放一行两天前判的结果，看同一句话会不会重新判
+const DAY = 24 * 3600e3;
+const SINCE = new Date(Date.now() - DAY).toISOString().slice(0, 19) + 'Z', OLD_AT = new Date(Date.now() - 2 * DAY).toISOString();
 
 // AI 关那头：本机起一个 server/ai/web.mjs（Vercel 上跑的就是它），记下收到的请求。
 // 较真用模拟的说法，但每次“调用 Claude”都报一点用量，看 Worker 记账和每天上限对不对
@@ -67,7 +70,7 @@ const auth = (pw = PW) => ({ Authorization: 'Basic ' + Buffer.from('admin:' + pw
 execFileSync(process.execPath, [join(CF, 'scripts/build-site.mjs')], { stdio: 'inherit' });
 wr('d1', 'migrations', 'apply', 'jiaozhen', '--local', '--persist-to', STATE);
 const dev = spawn(process.execPath, [WRANGLER, 'dev', '--local', '--ip', '127.0.0.1', '--port', String(PORT), '--persist-to', STATE,
-  '--var', `ADMIN_PASSWORD:${PW}`, '--var', `AI_ORIGIN:${AI_ORIGIN}`, '--var', `AI_PROXY_SECRET:${AI_SECRET}`, '--var', 'AI_DAILY:4',
+  '--var', `ADMIN_PASSWORD:${PW}`, '--var', `AI_ORIGIN:${AI_ORIGIN}`, '--var', `AI_PROXY_SECRET:${AI_SECRET}`, '--var', 'AI_DAILY:4', '--var', `AI_CACHE_SINCE:${SINCE}`,
   '--show-interactive-dev-session=false'], { cwd: CF, env: ENV, stdio: ['ignore', 'pipe', 'pipe'] });
 let devOut = '';
 dev.stdout.on('data', (d) => { devOut += d; });
@@ -123,6 +126,11 @@ try {
   const cfgMain = jsonc('wrangler.jsonc'), cfgHome = jsonc('root/wrangler.jsonc');
   ok(JSON.stringify(cfgMain.routes) === JSON.stringify([{ pattern: 'play.s2i2.si/jiaozhen*', zone_name: 's2i2.si' }]) && cfgMain.assets.run_worker_first.every((p) => p.startsWith(J + '/')),
     'jiaozhen 的配置：只有路由 play.s2i2.si/jiaozhen*，没有自定义域名；先进 Worker 的地址都在 /jiaozhen 下', cfgMain.routes);
+  const { cacheFrom } = await import('../cloudflare/src/ai.mjs');
+  const T0 = Date.parse('2026-12-20T00:00:00Z'), M30 = new Date(T0 - 30 * DAY).toISOString();
+  ok(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(cfgMain.vars.AI_CACHE_SINCE) && cacheFrom({ AI_CACHE_SINCE: '2026-12-19T05:00:00Z' }, T0) === '2026-12-19T05:00:00.000Z'
+    && cacheFrom({}, T0) === M30 && cacheFrom({ AI_CACHE_SINCE: '不是时间' }, T0) === M30 && cacheFrom({ AI_CACHE_SINCE: '2026-01-01T00:00:00Z' }, T0) === M30,
+    `同一句话用存下的结果：只用 AI_CACHE_SINCE（配置里是 ${cfgMain.vars.AI_CACHE_SINCE}）以后、最近 30 天判的；没设或写错就只看 30 天`);
   ok(cfgHome.name === 'play-home' && JSON.stringify(cfgHome.routes) === JSON.stringify([{ pattern: 'play.s2i2.si', custom_domain: true }]) && !cfgHome.d1_databases,
     'root/ 的配置：Worker play-home 接自定义域名 play.s2i2.si，不碰 D1', cfgHome.routes);
 
@@ -214,7 +222,14 @@ try {
   }
 
   ok((await readNd(await persuade('所以是小刚。'))).some((e) => e.stage === 'done'), '再交一句（今天第 3 次）');
-  ok((await readNd(await persuade('小明打碎了花瓶。'))).some((e) => e.stage === 'done'), '再交一句（今天第 4 次）');
+  // 两天前（AI_CACHE_SINCE 以前，较真改过以前）判过的同一句话：不拿来用，重新问 Vercel
+  const OLDT = '小明打碎了花瓶。';
+  const oldEvents = JSON.stringify([{ stage: 'read' }, { stage: 'verdict', kind: 'pass', title: '旧的判定' }, { stage: 'done', ms: 1 }]);
+  sql(`INSERT INTO ai_attempts (at, sid, level, text, text_key, state, billed, cached, kind, events) VALUES ('${OLD_AT}', 'oldsid00001', 'A1', '${OLDT}', '${OLDT}', 'done', 0, 0, 'pass', '${oldEvents}')`);
+  const seen3 = aiSeen.length;
+  const fresh = await readNd(await persuade(OLDT));
+  const freshV = fresh.find((e) => e.stage === 'verdict'), freshD = fresh.find((e) => e.stage === 'done');
+  ok(aiSeen.length === seen3 + 1 && freshV && freshV.kind === 'false' && freshD && !freshD.cached, '较真改过以前（AI_CACHE_SINCE 以前）判过的同一句话：不用旧结果，重新判（今天第 4 次）', fresh.map((e) => e.stage + ':' + (e.kind || '')));
   const seen2 = aiSeen.length;
   const capped = await persuade('小红打碎了花瓶。');
   const cappedEv = await readNd(capped);
@@ -225,18 +240,19 @@ try {
   // 上面一共交了 6 次（被每天上限挡下的也算），第 7 次被限速挡下，连内容都不看
   const lim = await r(J + '/api/ai/persuade', { method: 'POST', body: '{不是 JSON' });
   ok(lim.status === 429 && (await readNd(lim))[0].code === 'LIMIT', '同一个地址一分钟交满 6 次：429“你点得太快了”', lim.status);
-  ok(aiRows().length === 5, 'D1 里一共 5 行（被上限和限速挡下的不记）');
+  ok(aiRows().length === 6, 'D1 里一共 6 行（5 次作答，加上放进去的那行旧结果；被上限和限速挡下的不记）');
 
   // /admin/ai
   ok((await r(J + '/admin/ai')).status === 401, '/jiaozhen/admin/ai 不带密码：401');
   const adm = await r(J + '/admin/ai', { headers: auth() });
   const admHtml = await adm.text();
   ok(adm.status === 200 && admHtml.includes(PASS) && admHtml.includes('说服了') && admHtml.includes('这条场景里没说') && /真调 Claude 4 次/.test(admHtml), '/jiaozhen/admin/ai：看得到每次写了什么、较真怎么判的、调了几次', admHtml.slice(admHtml.indexOf('<ul>'), admHtml.indexOf('</ul>')));
+  ok(admHtml.includes(`只用 ${SINCE.slice(0, 16).replace('T', ' ')}（UTC）以后判的`), '/admin/ai 写明同一句话只用哪个时间以后判的结果');
   ok(admHtml.includes('href="/jiaozhen/admin"') && admHtml.includes('href="/jiaozhen/admin/ai.csv"') && !/href="\/admin/.test(admHtml), '/jiaozhen/admin/ai 里的链接都在 /jiaozhen 下');
   ok(/script-src|default-src 'none'/.test(adm.headers.get('content-security-policy') || ''), '/admin/ai 不许跑脚本');
   const aiCsvBytes = new Uint8Array(await (await r(J + '/admin/ai.csv', { headers: auth() })).arrayBuffer());
   const aiCsv = new TextDecoder().decode(aiCsvBytes);
-  ok(aiCsvBytes[0] === 0xef && aiCsvBytes[1] === 0xbb && aiCsvBytes[2] === 0xbf && aiCsv.split('\r\n').filter(Boolean).length === 6 && aiCsv.includes('kind_title') && aiCsv.includes('说服了'), '/admin/ai.csv：带 BOM，一行一次作答', aiCsv.slice(0, 600));
+  ok(aiCsvBytes[0] === 0xef && aiCsvBytes[1] === 0xbb && aiCsvBytes[2] === 0xbf && aiCsv.split('\r\n').filter(Boolean).length === 7 && aiCsv.includes('kind_title') && aiCsv.includes('说服了'), '/admin/ai.csv：带 BOM，一行一次作答', aiCsv.slice(0, 600));
 
   // ---- 2. /admin 要密码 ----
   ok((await r(J + '/admin')).status === 401 && (await r(J + '/admin')).headers.get('www-authenticate').startsWith('Basic'), '/jiaozhen/admin 不带密码：401，浏览器会弹登录框');

@@ -48,6 +48,8 @@
 		{ "name": "AI_LIMIT", "namespace_id": "4803", "simple": { "limit": 6, "period": 60 } }
 	],
 
-	// AI 关最近 24 小时最多真调几次 Claude（同一句话再交、用存下的结果的不算）。一次约 0.1 到 5 美分
-	"vars": { "AI_DAILY": "200" }
+	// AI 关最近 24 小时最多真调几次 Claude（同一句话再交、用存下的结果的不算）。一次约 0.1 到 5 美分。
+	// AI_CACHE_SINCE：同一句话再交时，只用这个时间（UTC）以后判的结果。改了较真（server/ai/ 或 src/levels-ai.mjs 里的
+	// 提示词、判定）并部署 Vercel 以后，把它改成部署完的时间，再部署这个 Worker，以前判的就不再拿来用（见 README.md）。
+	"vars": { "AI_DAILY": "200", "AI_CACHE_SINCE": "2026-12-19T05:34:10Z" }
 }

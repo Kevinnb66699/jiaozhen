@@ -11,7 +11,9 @@
 import { leanPrelude, leanEnd, worldCount, worldLean } from '../../src/levels-ai.mjs';
 import { unsafeLean, vocabOf, isBad } from './lean.mjs';
 
-const MAX_STMTS = 10;
+// 一次最多翻几句。原来是 10：2026-12-19 第 29 关一段完整的推理要 13 句，较真就把“也就是……”那几句省掉了，
+// 对的推理被判成“这一步推不出来”。玩家最多写 200 字，16 句够用。claude.mjs 的提示词里也用这个数。
+export const MAX_STMTS = 16;
 
 // ---------- 检查 AI 翻出来的句子 ----------
 // 去掉空白和标点，用来核对 said 是不是玩家原话里的

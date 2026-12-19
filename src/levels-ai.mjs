@@ -329,6 +329,11 @@ export const CAKE = {
     'Honest w p：p 说的那句话是真话（每个人只说了一句话）。¬ Honest w p：p 说的是假话。',
     '“小明说：是小红吃的”这种“某人说了什么”的话，场景里说过：翻成 Honest w .xiaoming ↔ Ate w .xiaohong（小明说的是真话，当且仅当真是小红吃的）。'
       + '“小红说不是她吃的”翻成 Honest w .xiaohong ↔ ¬ Ate w .xiaohong。“小明说的是真话”是另一句话：Honest w .xiaoming。',
+    // 2026-12-19：分两种情况、用“也就是……”说清小明和小红的假话各等于什么，这样的推理是对的；
+    // 可“也就是……”那几句没翻出来（或翻成推出来的话），较真就以为玩家没用上小明、小红说的话
+    '说某人的话是假话（或真话）“也就是”“意思是”“就是说”什么，比如“小明说的是假话，也就是不是小红吃的”“小刚说的假话就是是他吃的”，'
+      + '这是玩家在用那个人说了什么（场景里说过），要翻出来，role 是 premise：¬ Honest w .xiaoming → ¬ Ate w .xiaohong、¬ Honest w .xiaogang → Ate w .xiaogang。'
+      + '它只说了“他说假话的话会怎样”，不等于说了他说的是假话。',
   ],
   prompt: {
     split: '比如“小明和小红说的都是假话”拆成“小明说的是假话”“小红说的是假话”两句。',
@@ -342,6 +347,12 @@ export const CAKE = {
       { said: '小明说是小红吃的', role: 'premise', reading: '小明说：“是小红吃的。”', lean: 'Honest w .xiaoming ↔ Ate w .xiaohong' },
       { said: '小刚说的是假话', role: 'premise', reading: '小刚说的是假话', lean: '¬ Honest w .xiaogang' },
       { said: '所以是小刚吃的', role: 'step', reading: '蛋糕是小刚偷吃的', lean: 'Ate w .xiaogang' },
+    ] },
+    { text: '如果小刚说了真话，那小明、小红说的都是假话，也就是不是小红吃的，又是小红吃的，矛盾。', statements: [
+      { said: '如果小刚说了真话，那小明、小红说的都是假话', role: 'step', reading: '小刚说真话的话，小明小红都说假话', lean: 'Honest w .xiaogang → ¬ Honest w .xiaoming ∧ ¬ Honest w .xiaohong' },
+      { said: '也就是不是小红吃的', role: 'premise', reading: '小明说的是假话，就是不是小红吃的', lean: '¬ Honest w .xiaoming → ¬ Ate w .xiaohong' },
+      { said: '又是小红吃的', role: 'premise', reading: '小红说的是假话，就是小红吃的', lean: '¬ Honest w .xiaohong → Ate w .xiaohong' },
+      { said: '矛盾', role: 'step', reading: '小刚说的不是真话', lean: '¬ Honest w .xiaogang' },
     ] },
     { text: '小刚嘴上有奶油，他平时就爱撒谎。', statements: [
       { said: '小刚嘴上有奶油', role: 'premise', reading: '小刚嘴上有奶油', outside: true, outsideReply: '谁嘴上有奶油，场景里没说。' },

@@ -2,12 +2,14 @@
 // 看每句判成什么、用了多久、花了多少，结果存成 JSON。在 cloudflare/ 文件夹里跑，要先 wrangler login（最后删 D1 里的测试记录用）：
 //   node scripts/ai-live-test.mjs                     # 全部例句（加新关以后先部署 Vercel，网页可以晚点再部署）
 //   node scripts/ai-live-test.mjs A2,A3 --out 文件.json
+//   node scripts/ai-live-test.mjs A4 --extra 例句.json   # 再加几句不想写进代码的话（比如玩家交过的原话），
+//                                                          # 文件里是 [[关卡, 编号, [判成哪种算对], 玩家的话], ……]
 // 每个地址每分钟只能交 6 次（AI_LIMIT），所以一句一句慢慢交，三十来句要六七分钟；每句真调 Claude，一句约 2–4 美分，
 // 算进每天的上限（AI_DAILY），开始前先看今天还剩多少次，不够就不跑。
 // 作答记录的编号是 livecheck-ai- 开头，跑完把这些行从 D1 删掉（顺带删掉 30 天的缓存，免得测试的结果被玩家碰上）。
 // 本机试这个脚本：JZ_SITE=http://127.0.0.1:端口 JZ_D1="--local --persist-to 目录" node scripts/ai-live-test.mjs
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,7 +23,10 @@ const SID = `livecheck-ai-${STAMP}-${Math.random().toString(36).slice(2, 8)}`;
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
 const OUT = outAt > -1 ? args[outAt + 1] : join(CF, `../../AI关真测-${STAMP}.json`);
-const only = (args.find((a, i) => !a.startsWith('--') && i !== outAt + 1) || '').split(',').filter(Boolean);
+const extraAt = args.indexOf('--extra');
+const EXTRA = extraAt > -1 ? JSON.parse(readFileSync(args[extraAt + 1], 'utf8')) : [];
+const flagValue = new Set([outAt, extraAt].filter((i) => i > -1).map((i) => i + 1)); // --out、--extra 后面跟的文件名
+const only = (args.find((a, i) => !a.startsWith('--') && !flagValue.has(i)) || '').split(',').filter(Boolean);
 const GAP = Number(process.env.JZ_AI_GAP_MS || 10500); // 两次交之间至少隔多久（每分钟 6 次）
 
 // [编号, 判成哪种算对（可以写几种）, 玩家的话]
@@ -59,15 +64,23 @@ const CASES = {
     ['pass', ['pass'], '小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。'],
     ['pass2', ['pass', 'derived'], '小明说是小红吃的，小红说不是她吃的，小刚说不是他吃的。只有一个人说了真话。小明和小红的话一真一假，所以小刚说的是假话，所以是小刚吃的。'],
     ['natural', ['pass', 'derived'], '小明和小红的话正好相反，肯定一真一假。只有一个人说真话，所以小刚说的是假话，那就是小刚吃的。'],
-    ['cases', ['pass', 'derived', 'gap', 'short'], '如果是小明吃的，小红和小刚说的都是真话，有两个人说真话，不对。如果是小红吃的，小明和小刚说的都是真话，也不对。所以是小刚吃的。'],
+    // 分情况、可一句理由都没明说的：较真可能全翻成推出来的话，判 noreason（问理由呢），也对
+    ['cases', ['pass', 'derived', 'gap', 'short', 'noreason'], '如果是小明吃的，小红和小刚说的都是真话，有两个人说真话，不对。如果是小红吃的，小明和小刚说的都是真话，也不对。所以是小刚吃的。'],
     ['stepfalse', ['stepfalse'], '小刚说不是他吃的，所以不是小刚。'],
     ['derived', ['derived'], '小刚说的是假话，所以是他吃的。'],
     ['gap', ['gap'], '小刚说不是他吃的。只有一个人说了真话，所以小刚说的是假话，所以是小刚吃的。'],
-    ['circular', ['circular', 'noreason'], '就是小刚偷吃的。'], // 只说了结论：真 Claude 读成没带理由的结论（noreason），也对
+    // 只说了结论：较真可能判 noreason，或照提示词第 8 条当成没有理由、直接回一句话（nothing），都对
+    ['circular', ['circular', 'noreason', 'nothing'], '就是小刚偷吃的。'],
     ['outside', ['outside'], '小刚嘴上有奶油，肯定是他吃的。'],
     ['false', ['false'], '小明说的是真话。'],
+    // 2026-12-19 起：分两种情况，用“也就是……”说清假话等于什么（一次最多翻 16 句、“也就是”算理由以后要能过）
+    ['cases2', ['pass'], '蛋糕是三个人里的一个人偷吃的，只有一个人说了真话。要是小刚说的是真话，那小明和小红都说了假话，也就是“不是小红吃的”和“是小红吃的”，矛盾。要是小明说的是真话，那小红和小刚都说了假话，也就是小红和小刚都吃了，也矛盾。所以说真话的是小红，小刚说的是假话，那就是小刚吃的。'],
+    ['cases3', ['pass'], '只有一个人说了真话。如果小刚说了真话，小明和小红就都说了假话。小明说的假话意思是不是小红吃的，小红说的假话意思是小红吃的，这不可能。所以小刚说的是假话，他说“不是我吃的”是假的，也就是说就是他吃的。'],
+    // 只说“矛盾”，没说小明、小红的话为什么对不上：不能过
+    ['cases-bare', ['gap', 'noreason', 'short', 'derived'], '假设小刚说了真话，那小明和小红说的都是假话，显然矛盾。所以小刚说的是假话，就是小刚吃的。'],
   ],
 };
+for (const [level, id, want, text] of EXTRA) (CASES[level] = CASES[level] || []).push([id, want, text]);
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // curl 走本机的代理设置（Node 自带的 fetch 不走）。代理偶尔报 SSL 错（35），多试两次

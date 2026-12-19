@@ -4,7 +4,7 @@
 //   GET  /ai                   AI 关的网页（public/jiaozhen/ai.html）。接上了 AI 就在网页里加 <meta name="jz-ai" content="/jiaozhen/api/ai">，
 //                              网页就把作答发到 /jiaozhen/api/ai；没接上就是演示版（只能试几句事先跑好的话）
 //   GET  /api/ai/status        问 Vercel 那边能不能用，再换上这里记的“最近 24 小时用了几次”
-//   POST /api/ai/persuade      限速（AI_LIMIT：每个地址每分钟 6 次）→ 同一句话最近 30 天判过，直接用 D1 里存的结果 →
+//   POST /api/ai/persuade      限速（AI_LIMIT：每个地址每分钟 6 次）→ 同一句话最近 30 天（而且在 AI_CACHE_SINCE 以后）判过，直接用 D1 里存的结果 →
 //                              每天上限（AI_DAILY 次真调 Claude，按最近 24 小时算，默认 200）→ 转给 Vercel，
 //                              一行一行流回网页（去掉 usage、detail），做完把这次作答记进 D1 的 ai_attempts
 //   /admin/ai、/admin/ai.csv   大家写了什么、较真怎么判的、花了多少钱（和 /admin 一样要密码，见 worker.mjs）
@@ -20,6 +20,9 @@ const SID = /^[A-Za-z0-9_-]{8,80}$/;
 const LEVEL = /^[A-Za-z0-9_-]{1,16}$/;
 const DAY = 24 * 3600e3;
 const CACHE_DAYS = 30;
+// 较真改过（Vercel 那边的翻译提示词或判定）以后，以前存下的结果可能和现在判得不一样，同一句话要重新判：
+// 只用 AI_CACHE_SINCE（wrangler.jsonc 的 vars，UTC 时间）以后判的。没设或写错就只看 30 天。
+export const cacheFrom = (env, now = Date.now()) => new Date(Math.max(now - CACHE_DAYS * DAY, Date.parse((env && env.AI_CACHE_SINCE) || '') || 0)).toISOString();
 // Claude Opus 5.5 的价格（美元 / 百万 token），只用来估算；以 Anthropic 的账单为准
 const PRICE = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
 
@@ -108,7 +111,7 @@ async function persuade(req, env, ctx) {
     let hit = null;
     try {
       hit = await env.DB.prepare(`SELECT events, kind FROM ai_attempts WHERE level = ? AND text_key = ? AND state = 'done' AND events IS NOT NULL AND at >= ?
-        ORDER BY id DESC LIMIT 1`).bind(level, key, new Date(Date.now() - CACHE_DAYS * DAY).toISOString()).first();
+        ORDER BY id DESC LIMIT 1`).bind(level, key, cacheFrom(env)).first();
     } catch (e) { console.error('AI 关：查不了以前的结果', e && e.message); }
     let evs = null;
     try { evs = hit && JSON.parse(hit.events); } catch (e) { evs = null; }
@@ -254,11 +257,11 @@ table{border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;paddin
 th{background:#f6f6f6;font-weight:600}.wrap{overflow-x:auto}.t{max-width:28em}.n{white-space:nowrap;text-align:right}.mono{font-family:ui-monospace,Menlo,monospace;color:#666;font-size:12px}
 .pass{background:#eef7ee}.err{background:#fdecea}.cache{color:#666}
 </style></head><body>`);
-  out.push(`<h1>AI 关的作答</h1><p class="sub">第 26 关“花瓶”：玩家用自己的话写理由，较真（Claude）翻成 Lean，Lean 判定。<a href="${BASE}/admin">回试玩结果</a> · <a href="${BASE}/admin/ai.csv">下载全部（CSV）</a></p>`);
+  out.push(`<h1>AI 关的作答</h1><p class="sub">AI 关（第 26 关起）：玩家用自己的话写理由，较真（Claude）翻成 Lean，Lean 判定。<a href="${BASE}/admin">回试玩结果</a> · <a href="${BASE}/admin/ai.csv">下载全部（CSV）</a></p>`);
   out.push(`<ul><li>一共 ${all.n} 次作答，${all.players} 个浏览器；真调 Claude ${all.billed} 次，估算花了 ${usd(all.cost)}</li>
 <li>最近 24 小时：真调 ${all.billed24} 次（上限 ${limit}），估算 ${usd(all.cost24)}</li>
 <li>较真怎么判的：${kinds.map((k) => `${esc(kindTitle(k.kind))} ${k.n}`).join('，') || '还没有'}</li></ul>
-<p class="sub">花费按 Claude Opus 5.5 的价格估算，以 Anthropic 账单为准。同一句话 30 天内再交，直接用存下的结果，不算钱（灰字）。</p>`);
+<p class="sub">花费按 Claude Opus 5.5 的价格估算，以 Anthropic 账单为准。同一句话再交，直接用存下的结果，不算钱（灰字）；只用 ${esc(cacheFrom(env).slice(0, 16).replace('T', ' '))}（UTC）以后判的，较真改过以后要重新判。</p>`);
   out.push(`<h2>最近 ${rows.length} 次</h2><div class="wrap"><table><thead><tr><th>时间（UTC）</th><th>玩家</th><th>写的理由</th><th>较真判</th><th>用时</th><th>花费</th><th>备注</th></tr></thead><tbody>`);
   for (const r of rows) {
     const cls = r.kind === 'pass' ? 'pass' : r.state === 'error' || r.state === 'cut' ? 'err' : r.cached ? 'cache' : '';
