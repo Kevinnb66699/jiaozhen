@@ -1,5 +1,6 @@
-// 在无头 Chrome 里玩 AI 关样品页：演示版（双击打开的文件）的 7 种写法、提示、Lean 写法、手机尺寸，
+// 在无头 Chrome 里玩 AI 关的网页：演示版（双击打开的文件）的几种写法、提示、Lean 写法、成绩记录、跳过、手机尺寸，
 // 以及放在模拟模式服务器上（--ai-mock，判定是真 Lean）时自己写理由、出错时的面板。
+// 第 25 关接 AI 关、AI 关玩完回主游戏结束页的整条路由 test/play-full.mjs 检查。
 // 用法：node build/build-ai.mjs 以后，CHROME=/path/to/chrome LEAN=/path/to/lean node test/play-ai.mjs   （需要 npm i puppeteer-core）
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
@@ -55,15 +56,24 @@ async function clickText(page, text) {
 try {
   // ---------- 演示版 ----------
   const page = await open(pathToFileURL(FILE).href);
-  const demo = await page.evaluate(() => window.JZ_AI.demo.map((d) => ({ id: d.id, label: d.label, text: d.text, kind: d.kind })));
+  const LV = await page.evaluate(() => window.JZ_AI.levels.map((L) => ({ id: L.id, no: L.no, name: L.name })));
+  const demo = await page.evaluate(() => window.JZ_AI.levels[0].demo.map((d) => ({ id: d.id, label: d.label, text: d.text, kind: d.kind })));
+  const rec = (p, id = LV[0].id) => p.evaluate((id) => { const r = JSON.parse(localStorage.getItem('jiaozhen_ai_rec') || 'null'); return r && r.levels[id]; }, id);
   ok(await page.evaluate(() => window.JZAI.demo), '双击打开的文件是演示版');
+  ok(await page.evaluate(() => window.JZAI.level) === LV[0].id && (await page.title()).includes(`第 ${LV[0].no} 关：${LV[0].name}`), `先打开第一关（第 ${LV[0].no} 关 ${LV[0].name}），网页标题写着第几关`);
+  const top = await page.evaluate(() => ({ back: !!document.querySelector('.jz-back'), dots: document.querySelectorAll('.jz-prog .jz-pd').length, cur: (document.querySelector('.jz-pd.is-cur') || {}).textContent }));
+  ok(!top.back && top.dots === LV.length && top.cur === String(LV[0].no), `双击打开的文件没有“回到开始页”；右上角 ${LV.length} 个进度点，这一关红底写着 ${LV[0].no}`, top);
   ok(await page.evaluate(() => document.querySelectorAll('.jz-chip').length) === demo.length && demo.length === 7, '有 7 种写法可以试');
   ok(await page.evaluate(() => document.querySelector('.a-main').disabled), '没写字时“说服较真”是灰的');
   await page.click('.jz-chip');
   ok(await page.evaluate(() => document.querySelector('textarea').value) === demo[0].text, '点一种写法，框里就填上那句话');
   ok(!(await page.evaluate(() => document.querySelector('.a-main').disabled)), '有字了就能点“说服较真”');
   const TITLE = { outside: '场景里没这回事！', derived: '这条场景里没说！', gap: '这一步推不出来！', short: '理由还不够！', pass: '说服了！', false: '这条不对！', circular: '这就是你要我信的话呀！' };
+  let tries = 0;
   for (const d of demo) {
+    if (tries === 3 && d.kind !== 'pass') ok(await page.evaluate(() => !document.querySelector('.jz-skip').hidden), '交了三次还没说服：出现“卡住了？跳过这一关”');
+    if (tries < 3) ok(await page.evaluate(() => document.querySelector('.jz-skip').hidden), `交了 ${tries} 次：还没有“跳过”`);
+    tries += 1;
     await page.evaluate((t) => window.JZAI.setText(t), d.text);
     await page.click('.a-main');
     await wait(300);
@@ -86,13 +96,23 @@ try {
       await page.evaluate(() => { const b = [...document.querySelectorAll('.jz-sheet button')].find((x) => /看看较真翻成的 Lean/.test(x.textContent)); b.click(); });
       const leanRows2 = await page.evaluate(() => [...document.querySelectorAll('.jz-row code')].filter((c) => !c.hidden).length);
       ok(leanRows === 0 && leanRows2 === 6, '每句话翻成的 Lean 默认收着，点一下才显示');
-      ok(await clickText(page, '好的'), '说服了以后点“好的”关掉');
-      ok(await page.evaluate(() => document.querySelector('.jz-no').textContent === '✓'), '这一关标成过了');
+      ok(LV.length > 1 || s.buttons.includes('好的'), '只有一关、又没接主游戏：说服了以后的按钮是“好的”', s.buttons);
+      if (LV.length > 1) ok(s.buttons.includes('下一关'), '后面还有 AI 关：说服了以后的按钮是“下一关”', s.buttons);
+      else ok(await clickText(page, '好的'), '点“好的”关掉面板');
+      const r = await rec(page);
+      ok(await page.evaluate(() => /is-done/.test(document.querySelector('.jz-pd.is-cur').className)) && r && r.passed && r.tEnd >= r.t0 && r.t0 > 0,
+        '这一关标成过了：进度点打勾，成绩里记了通过和用时', r);
+      ok(await page.evaluate(() => document.querySelector('.jz-skip').hidden), '过了以后不再有“跳过”');
+      if (LV.length > 1) await page.evaluate((id) => window.JZAI.show(id), LV[0].id);
     } else {
       ok(s.buttons.includes('再改改') && await clickText(page, '再改改'), '没说服时点“再改改”回去改');
     }
     await wait(200);
   }
+  const r7 = await rec(page);
+  const want = demo.map((d) => d.kind === 'pass' ? '✓' : '✗' + TITLE[d.kind].replace(/！$/, ''));
+  ok(r7 && r7.attempts === 7 && r7.log.length === 7 && r7.log.every((x, i) => x.endsWith(want[i])) && r7.log[0].startsWith(demo[0].text.slice(0, 8)),
+    '成绩里记了 7 次提交，每次写了什么（截短）、判成什么', r7 && r7.log);
   await page.evaluate(() => window.JZAI.setText('我觉得就是小刚'));
   await page.click('.a-main');
   await wait(200);
@@ -100,9 +120,63 @@ try {
   for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelectorAll('.jz-bar .a-btn')[1].click());
   const hints = await page.evaluate(() => ({ n: document.querySelectorAll('.jz-hints p').length, dis: document.querySelectorAll('.jz-bar .a-btn')[1].disabled, label: document.querySelectorAll('.jz-bar .a-btn')[1].textContent }));
   ok(hints.n === 3 && hints.dis && hints.label === '提示（0）', '三条提示一条条出来，用完按钮变灰', hints);
+  ok((await rec(page)).hints === 3, '成绩里记了看过 3 条提示');
   await page.reload();
   await page.waitForFunction(() => window.JZAI);
+  if (LV.length > 1) {
+    ok(await page.evaluate(() => window.JZAI.level) === LV[1].id, `第 ${LV[0].no} 关过了：刷新以后打开还没过的第 ${LV[1].no} 关`);
+    await page.evaluate((id) => window.JZAI.show(id), LV[0].id);
+  }
   ok(await page.evaluate(() => document.querySelector('textarea').value) === '我觉得就是小刚', '刷新以后框里写的字还在');
+
+  // 后面几关：每种写法都判成预想的结果，情况图上的小图标都画出来了；“下一关”一关关往后走
+  if (LV.length > 1) {
+    const K = await page.evaluate(() => window.JZ_AI.text.kinds);
+    await page.evaluate((id) => window.JZAI.show(id), LV[1].id);
+    for (const [k, L] of LV.entries()) {
+      if (k === 0) continue;
+      await wait(800); // 换关时整页从下面升上来，等它停稳再点
+      const info = await page.evaluate(() => ({ level: window.JZAI.level, title: document.title, cur: (document.querySelector('.jz-pd.is-cur') || {}).textContent,
+        done: [...document.querySelectorAll('.jz-prog .jz-pd')].map((d) => /is-done/.test(d.className)),
+        folk: document.querySelectorAll('.jz-folk > *').length, people: window.JZ_AI.levels.find((x) => x.id === window.JZAI.level).people.length,
+        chips: document.querySelectorAll('.jz-chip').length, text: document.querySelector('textarea').value }));
+      const LD = await page.evaluate((id) => window.JZ_AI.levels.find((x) => x.id === id).demo.map((d) => ({ label: d.label, text: d.text, kind: d.kind })), L.id);
+      ok(info.level === L.id && info.title.includes(`第 ${L.no} 关：${L.name}`) && info.cur === String(L.no) && info.done.slice(0, k).every(Boolean),
+        `第 ${L.no} 关（${L.name}）：标题、进度点对，前面的关打了勾`, info);
+      ok(info.folk === info.people + 1 && info.chips === LD.length && LD.length >= 5 && !info.text, `第 ${L.no} 关：场景卡片上有小图，${LD.length} 种写法可以试，框是空的`, info);
+      for (const d of LD) {
+        await page.evaluate((t) => window.JZAI.setText(t), d.text);
+        await page.click('.a-main');
+        await done(page);
+        await wait(400);
+        const s = await sheet(page);
+        const icons = await page.evaluate(() => [...document.querySelectorAll('.jz-sheet:not(.is-out) .jz-tag')].map((t) => !!t.querySelector('svg')));
+        const boardWant = ['gap', 'short', 'unsure', 'false', 'stepfalse'].includes(d.kind);
+        ok(s && s.title === K[d.kind].title && (!boardWant || (s.board && icons.length && icons.every(Boolean))),
+          `第 ${L.no} 关 ${d.label}：“${K[d.kind].title}”${boardWant ? '，情况图的每个标签都有小图标' : ''}`, s && { title: s.title, board: s.board, icons });
+        if (d.kind === 'pass') {
+          const last = k === LV.length - 1;
+          ok(s.stamp && s.marks.every((m) => m.startsWith('✓')) && s.buttons.includes(last ? '好的' : '下一关'), `第 ${L.no} 关说服了：盖章，按钮是“${last ? '好的' : '下一关'}”`, s.buttons);
+          const r = await rec(page, L.id);
+          ok(r && r.passed && r.attempts === LD.findIndex((x) => x.kind === 'pass') + 1, `第 ${L.no} 关的成绩：通过，提交 ${LD.findIndex((x) => x.kind === 'pass') + 1} 次`, r);
+          if (!last) { await page.evaluate((id) => window.JZAI.show(id), L.id); await wait(800); } // 先把剩下的写法试完，再点“下一关”
+          else ok(await clickText(page, '好的'), '最后一关、又没接主游戏：点“好的”关掉面板');
+        } else {
+          await clickText(page, '再改改');
+        }
+        await wait(150);
+      }
+      if (k < LV.length - 1) {
+        // 再交一次能过的话，点“下一关”
+        await page.evaluate((t) => window.JZAI.setText(t), LD.find((d) => d.kind === 'pass').text);
+        await page.click('.a-main');
+        await done(page);
+        await wait(300);
+        ok(await clickText(page, '下一关') && await page.evaluate(() => window.JZAI.level) === LV[k + 1].id, `点“下一关”到第 ${LV[k + 1].no} 关`);
+        await wait(300);
+      }
+    }
+  }
 
   // 手机小屏
   const small = await open(pathToFileURL(FILE).href, 360, 640);
@@ -127,6 +201,7 @@ try {
   try {
     const live = await open(`http://127.0.0.1:${PORT}/ai`);
     ok(!(await live.evaluate(() => window.JZAI.demo)), '服务器上的页面不是演示版');
+    ok(await live.evaluate(() => { const a = document.querySelector('.jz-back'); return !!a && a.getAttribute('href') === '/'; }), '和主游戏放在一起：左上角有“回到开始页”，链到 /');
     await live.waitForFunction(() => !document.querySelectorAll('.jz-note')[1].hidden, { timeout: 5000 }).catch(() => {});
     ok(/模拟模式/.test(await live.evaluate(() => document.body.innerText)) && !(await live.evaluate(() => document.querySelector('.jz-chip'))), '写着现在是模拟模式，没有“试试这些写法”');
     const own = '小明和小红手上都没有口子，打碎花瓶的人手上都有口子，所以不是小明，也不是小红，那就是小刚。';
@@ -143,7 +218,8 @@ try {
     await wait(300);
     s = await sheet(live);
     ok(s && s.stamp && /较真照你的话写了证明/.test(s.text), '补上以后说服了较真');
-    await clickText(live, '好的');
+    ok(s && s.buttons.includes(LV.length > 1 ? '下一关' : '看看成绩'), LV.length > 1 ? '说服了以后的按钮是“下一关”' : '最后一个 AI 关说服了以后的按钮是“看看成绩”（回主游戏的结束页）', s && s.buttons);
+    await live.evaluate((id) => window.JZAI.show(id), LV[0].id);
     await live.evaluate(() => window.JZAI.setText('小刚最调皮'));
     await live.click('.a-main');
     await done(live);

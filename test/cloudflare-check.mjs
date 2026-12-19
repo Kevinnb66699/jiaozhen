@@ -86,6 +86,7 @@ try {
   const html = await home.text();
   ok(home.status === 200 && html.includes('<meta name="jz-log" content="/jiaozhen/api/log">') && html.includes('完整版（三章 25 关）'), '/jiaozhen/ 是完整版游戏，网页里带着收记录的地址 /jiaozhen/api/log');
   ok(html.includes(`var KEY = "${KEY}", OLD = "${OLD_KEY}"`), `网页存记录用 ${KEY}，会把旧键名 ${OLD_KEY} 的存档搬过来`);
+  ok(html.includes('<meta name="jz-ai-page" content="/jiaozhen/ai">') && html.includes('window.JZNEXT'), '游戏接上了 AI 关：第 25 关之后去 /jiaozhen/ai');
   const slash = await goes(J);
   ok(slash.status >= 301 && slash.status <= 308 && slash.to === J + '/', `/jiaozhen 跳到 /jiaozhen/（${slash.status}）`, slash);
   ok((await (await r('/robots.txt')).text()).includes('Disallow: /'), 'robots.txt 不让搜索引擎收录');
@@ -148,6 +149,7 @@ try {
   const aiHtml = await aiPage.text();
   const aiHead = aiHtml.slice(0, aiHtml.indexOf('</head>'));
   ok(aiPage.status === 200 && aiHead.includes('<meta name="jz-ai" content="/jiaozhen/api/ai">') && aiHtml.includes('window.JZ_AI'), 'GET /jiaozhen/ai：AI 关的网页从 Cloudflare 发，接上了 AI，网页里加了接口地址 /jiaozhen/api/ai');
+  ok(aiHead.includes('<meta name="jz-home" content="/jiaozhen/">'), 'AI 关的网页知道主游戏在 /jiaozhen/（左上角回开始页，最后一关玩完回结束页）');
   ok(aiSeen.length === 0, '网页不用问 Vercel');
   ok((await r(J + '/ai/')).status === 200, '/jiaozhen/ai/ 也能打开');
   const aiHtmlFile = await goes(J + '/ai.html');
@@ -197,9 +199,10 @@ try {
     await P.reload({ waitUntil: 'load' });
     await P.waitForFunction(() => window.JZAI && window.JZAI.state.status);
     ok(await P.evaluate(() => !window.JZAI.demo && window.JZAI.state.status.ai === 'on'), '浏览器里打开 /jiaozhen/ai：不是演示版，状态是接上了');
-    const mig = await P.evaluate(() => ({ keys: Object.keys(localStorage).sort().join(), sid: localStorage.getItem('jiaozhen_ai_sid'), draft: document.getElementById('jz-text').value, no: document.querySelector('.jz-no').textContent }));
-    ok(mig.keys === 'jiaozhen_ai_draft_A1,jiaozhen_ai_passed_A1,jiaozhen_ai_sid' && mig.sid === 'aoldsid0001x' && mig.draft === '旧草稿' && mig.no === '✓',
-      'AI 关的旧键名搬到 jiaozhen_ai_ 开头的新键名，旧的删了；编号、草稿、过关记号都还在', mig);
+    const mig = await P.evaluate(() => ({ keys: Object.keys(localStorage).sort().join(), sid: localStorage.getItem('jiaozhen_ai_sid'), draft: document.getElementById('jz-text').value,
+      rec: JSON.parse(localStorage.getItem('jiaozhen_ai_rec') || 'null'), dot: document.querySelector('.jz-pd.is-cur').className }));
+    ok(mig.keys === 'jiaozhen_ai_draft_A1,jiaozhen_ai_rec,jiaozhen_ai_sid' && mig.sid === 'aoldsid0001x' && mig.draft === '旧草稿' && mig.rec && mig.rec.levels.A1.passed && /is-done/.test(mig.dot),
+      'AI 关的旧键名搬到 jiaozhen_ai_ 开头的新键名，旧的删了；编号、草稿还在，过关记号搬进成绩记录 jiaozhen_ai_rec', mig);
     await P.evaluate(() => window.JZAI.setText('小刚手上有口子，所以是他打碎的。'));
     await P.evaluate(() => window.JZAI.submit());
     await P.waitForFunction(() => !window.JZAI.state.busy, { timeout: 60000 });

@@ -8,8 +8,9 @@
 //   GET  /api/summary    汇总报告（Markdown，见 server/summarize.mjs）。要先设环境变量 JZ_ADMIN_TOKEN，
 //                        访问时带上 ?token=同样的值；没设就不开这个地址。
 //   GET  /health         回 ok，给监控用。
-//   GET  /ai             AI 关样品（第 26 关“花瓶”，dist/jiaozhen-ai.html）。玩家用自己的话写理由，
-//                        较真（Claude）翻成 Lean，Lean 当裁判（见 server/ai/）。
+//   GET  /ai             AI 关（第四章，第 26 关起，dist/jiaozhen-ai.html）。玩家用自己的话写理由，
+//                        较真（Claude）翻成 Lean，Lean 当裁判（见 server/ai/）。有这个网页时，游戏网页里再加
+//                        <meta name="jz-ai-page" content="/ai">：完整版第 25 关过了接着玩 AI 关，玩完回 / 的结束页。
 //   GET  /api/ai/status  AI 关能不能用：{ ai: on | mock | off, model, lean, today }
 //   POST /api/ai/persuade  { level, text, sid } → 一行一个 JSON 的事件流（server/ai/persuade.mjs）
 // 不用 cookie，不记 IP（IP 只在内存里用来限速）。玩家在结束页填的名字或代号会跟着记录发过来（可不填）。
@@ -54,7 +55,8 @@ function gameHtml() {
     if (!/<head>/i.test(html)) throw new Error(`${GAME} 里没有 <head>`);
     page = { mtime: m, html: html.replace(/<head>/i, '<head>\n<meta name="jz-log" content="/api/log">') };
   }
-  return page.html;
+  // 有 AI 关的网页时告诉游戏：第 25 关过了接着去 /ai（完整版才认这个 meta，见 build/build-d.mjs 的 JZNEXT）
+  return existsSync(AI_PAGE) ? page.html.replace('<meta name="jz-log"', '<meta name="jz-ai-page" content="/ai">\n<meta name="jz-log"') : page.html;
 }
 
 // ---------- AI 关 ----------
@@ -72,7 +74,8 @@ function aiHtml() {
   if (m !== aiPage.mtime) {
     const html = readFileSync(AI_PAGE, 'utf8');
     if (!/<head>/i.test(html)) throw new Error(`${AI_PAGE} 里没有 <head>`);
-    aiPage = { mtime: m, html: html.replace(/<head>/i, '<head>\n<meta name="jz-ai" content="/api/ai">') };
+    // jz-ai：作答发到哪；jz-home：左上角回到游戏、AI 关玩完回游戏的结束页（见 src/ai/page.js）
+    aiPage = { mtime: m, html: html.replace(/<head>/i, '<head>\n<meta name="jz-ai" content="/api/ai">\n<meta name="jz-home" content="/">') };
   }
   return aiPage.html;
 }

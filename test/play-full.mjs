@@ -1,12 +1,20 @@
 // 用无头 Chrome 检查完整版（三章 25 关）里和章节有关的地方：开始页、二十关的旧记录接着玩第 21 关、
 // 第二章最后一关接第三章、第三章的关能过、进度圆点按章画、结束页（二十五关、问卷多一个“说服较真”）和“复制结果”。
-// 每一关本身怎么玩由 test/play-design.mjs（前两章）和 test/play-ch3.mjs（第三章）检查，这里不重复。
-// 用法：npm i puppeteer-core，然后 CHROME=/path/to/chrome node test/play-full.mjs dist/jiaozhen-full.html [截图目录]
+// 最后在模拟模式的服务器上（server/server.mjs --ai-mock，主游戏在 /，AI 关在 /ai）走一遍接上 AI 关以后的路：
+// 第 25 关“下一关”进 AI 关，AI 关玩完“看看成绩”回主游戏的结束页（关数、进度点、问卷、复制结果都算上 AI 关），
+// 开始页“继续第 26 关”、AI 页“回到开始页”、AI 关跳过、换下一位试玩者清掉 AI 关的成绩。
+// 每一关本身怎么玩由 test/play-design.mjs（前两章）、test/play-ch3.mjs（第三章）和 test/play-ai.mjs（AI 关）检查，这里不重复。
+// 用法：npm i puppeteer-core，然后 CHROME=/path/to/chrome LEAN=/path/to/lean node test/play-full.mjs dist/jiaozhen-full.html [截图目录]
+//      （先 node build/build-ai.mjs 打好 AI 关的网页；没有 Lean 时跳过最后一段）
 import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CH3_LEVELS } from '../src/levels-ch3.mjs';
+import { AI_LEVELS, AI_TEXT } from '../src/levels-ai.mjs';
+import { parseText } from '../server/summarize.mjs';
 import { api as pageApi, findFrame, wait, squash } from './lib-page.mjs';
 
 if (!process.argv[2]) { console.error('用法：node test/play-full.mjs <完整版 html> [截图目录]'); process.exit(2); }
@@ -35,8 +43,8 @@ async function newPage(w, h, url) {
   return P;
 }
 // 打开完整版；seed 给了就先存一份“前 n 关都过了”的记录再刷新（old 为真时只存前二十关，像二十关试玩版存下的那样）
-async function open(w, h, seed = null) {
-  const P = await newPage(w, h, FILE);
+async function open(w, h, seed = null, url = FILE) {
+  const P = await newPage(w, h, url);
   let F = await findFrame(P);
   await F.evaluate((key, seed) => {
     try {
@@ -156,7 +164,178 @@ for (const [w, h, name] of [[390, 844, 'full-04-end.png'], [375, 667, 'full-05-e
   const A = await openAt('L25-pass');
   await A.waitSheet();
   ok((await A.sheet()).includes('说服了！'), '?s=L25-pass 能直接打开第 25 关的过关面板');
+  ok(await A.has('看看成绩'), '预览（?s=）不接 AI 关：最后一关的按钮还是“看看成绩”');
   await A.P.close();
+}
+
+// ---- 6. 接上 AI 关（服务器上：主游戏在 /，AI 关在 /ai）----
+const LEAN_OK = (() => { try { execFileSync(process.env.LEAN || 'lean', ['--version'], { stdio: 'ignore' }); return true; } catch (e) { return false; } })();
+const AI_FILE = fileURLToPath(new URL('../dist/jiaozhen-ai.html', import.meta.url));
+if (!LEAN_OK || !existsSync(AI_FILE)) {
+  console.log(`（跳过接 AI 关的检查：${LEAN_OK ? '没有 dist/jiaozhen-ai.html，先 node build/build-ai.mjs' : '找不到 Lean，用 LEAN=… 指定'}）`);
+} else {
+  const N = 25 + AI_LEVELS.length; // 一共几关
+  const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const cn = (n) => (n >= 20 ? CN[Math.floor(n / 10)] : '') + '十' + (n % 10 ? CN[n % 10] : '');
+  const PORT = 19000 + Math.floor(Math.random() * 1000);
+  const BASE = `http://127.0.0.1:${PORT}`;
+  const DATA = mkdtempSync(join(tmpdir(), 'jz-play-full-'));
+  const srv = spawn(process.execPath, [fileURLToPath(new URL('../server/server.mjs', import.meta.url)), '--port', String(PORT), '--host', '127.0.0.1',
+    '--game', resolve(process.argv[2]), '--data', DATA, '--ai-mock'], { env: { ...process.env, JZ_AI_PER_MIN: '60' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  srv.stdout.on('data', (x) => { out += x; });
+  srv.stderr.on('data', (x) => { out += x; });
+  for (let i = 0; i < 200 && !/Lean：/.test(out); i++) await wait(50);
+  // 模拟模式认得的话（server/ai/mock.mjs）：每关一句能说服的、一句不够的
+  const PASS = {
+    A1: '小明和小红手上都没有口子，打碎花瓶的人手上都有口子，所以不是小明，也不是小红，那就是小刚。花瓶是他们中的一个人打碎的。',
+    A2: '小明去了公园。小红说小明去她就去，所以小红也去了。小刚说小红去他就去，所以小刚也去了。',
+    A3: '小刚不是坐公交就是骑车来的。坐公交的都迟到了，骑车的也都迟到了，所以小刚肯定迟到了。',
+    A4: '小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。',
+  };
+  const FAIL = { A1: '小刚最调皮', A2: '小刚最喜欢去公园了，他肯定去了', A3: '小刚家离学校最远，他肯定迟到了', A4: '小刚嘴上有奶油，肯定是他吃的' };
+  for (const L of AI_LEVELS) if (!PASS[L.id] || !FAIL[L.id]) throw new Error(`test/play-full.mjs 的 PASS/FAIL 缺第 ${L.no} 关（${L.id}）的话`);
+  const aiRows = () => readdirSync(join(DATA, 'ai')).filter((f) => f.startsWith('attempts-')).flatMap((f) => readFileSync(join(DATA, 'ai', f), 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+  const aiPage = async (P) => {
+    await P.waitForFunction(() => window.JZAI && window.JZAI.state, { timeout: 15000 });
+    return P.evaluate(() => ({ path: location.pathname, level: window.JZAI.level, title: document.title, back: (document.querySelector('.jz-back') || { getAttribute: () => null }).getAttribute('href'),
+      dots: [...document.querySelectorAll('.jz-prog .jz-pd')].map((d) => d.className.replace('jz-pd ', '')) }));
+  };
+  // 在 AI 页交一句话，等较真判完，返回面板上的按钮
+  const answer = async (P, text) => {
+    await P.evaluate((t) => window.JZAI.setText(t), text);
+    await P.evaluate(() => window.JZAI.submit());
+    await P.waitForFunction(() => !window.JZAI.state.busy, { timeout: 60000 });
+    await wait(300);
+    return P.evaluate(() => [...document.querySelectorAll('.jz-sheet:not(.is-out) button')].map((b) => b.textContent));
+  };
+  const clickAndGo = async (P, find) => {
+    const nav = P.waitForNavigation({ waitUntil: 'load' });
+    await P.evaluate(find);
+    await nav;
+  };
+  try {
+    // 6a. 前 24 关过了：第 25 关说服以后“下一关”进 AI 关，一路玩完回结束页
+    const A = await open(390, 844, { n: 24 }, BASE + '/');
+    ok(await A.has('继续第 25 关', true), '服务器上（接了 AI 关）：前 24 关过了，看到“继续第 25 关”');
+    await A.tap('继续第 25 关', true);
+    ok(await A.solve('L25'), '第 25 关说服了较真');
+    ok(await A.has('下一关') && !(await A.has('看看成绩')), '接了 AI 关：第 25 关过关面板的按钮是“下一关”，不是“看看成绩”');
+    await A.shot('full-07-L25-next-ai.png');
+    const mainSid = await A.F.evaluate(() => JSON.parse(localStorage.getItem('jiaozhen_d_v2')).sid);
+    const nav = A.P.waitForNavigation({ waitUntil: 'load' });
+    await A.tapEl(await A.btn('下一关'));
+    await nav;
+    const P = A.P;
+    let ai = await aiPage(P);
+    const L0 = AI_LEVELS[0];
+    ok(ai.path === '/ai' && ai.level === L0.id && ai.title.includes(`第 ${L0.no} 关：${L0.name}`), `“下一关”打开 AI 关的第 ${L0.no} 关（${L0.name}）`, ai);
+    ok(ai.back === '/' && ai.dots.length === AI_LEVELS.length, `AI 页左上角能回开始页，右上角 ${AI_LEVELS.length} 个进度点`, ai);
+    await P.screenshot({ path: SHOTS + 'full-08-ai-first.png' });
+    for (const [k, L] of AI_LEVELS.entries()) {
+      if (k > 0) {
+        ai = await aiPage(P);
+        ok(ai.level === L.id && ai.title.includes(`第 ${L.no} 关`) && ai.dots[k - 1].includes('is-done') && ai.dots[k].includes('is-cur'), `“下一关”到第 ${L.no} 关（${L.name}），前一关的进度点打了勾`, ai);
+      }
+      const bs = await answer(P, PASS[L.id]);
+      const last = k === AI_LEVELS.length - 1;
+      ok(bs.includes(last ? '看看成绩' : '下一关'), `第 ${L.no} 关说服了较真，按钮是“${last ? '看看成绩' : '下一关'}”`, bs);
+      if (!last) await P.evaluate(() => [...document.querySelectorAll('.jz-sheet button')].find((b) => b.textContent === '下一关').click());
+    }
+    const rows = aiRows();
+    ok(rows.length === AI_LEVELS.length && rows.every((r) => r.sid === mainSid), 'AI 关的作答记录用的是主游戏的同一个编号（后台能把一个人的 AI 关和前 25 关对上）', rows.map((r) => r.sid));
+    await clickAndGo(P, () => [...document.querySelectorAll('.jz-sheet button')].find((b) => b.textContent === '看看成绩').click());
+    let F = await findFrame(P);
+    let B = pageApi(P, F, { needs: NEEDS, shots: SHOTS });
+    await B.settle();
+    const t = squash(await B.text());
+    ok(t.includes(`${cn(N)}关都玩完了！`) && t.includes(`通过了${N}关`), `“看看成绩”回主游戏的结束页：“${cn(N)}关都玩完了！”“通过了 ${N} 关”`, t.slice(0, 80));
+    ok(!P.url().includes('#end'), '回来以后地址里的 #end 去掉了（刷新不会又跳到结束页）', P.url());
+    const d = await B.dots();
+    ok(d && d.n === N && d.inside && d.rows === (N > 24 ? 2 : 1), `结束页画全部 ${N} 个进度点，都在框里${N > 24 ? '，分两行' : ''}（${JSON.stringify(d)}）`);
+    const row = AI_LEVELS.every((L) => t.includes(`${L.no}${L.name}${squash(AI_TEXT.tag)}通过提交1次`));
+    ok(row, `成绩表里有 AI 关：${AI_LEVELS.map((L) => `第 ${L.no} 关 ${L.name}`).join('、')}，通过，提交 1 次`);
+    const chips = await B.F.evaluate(() => {
+      const root = document.querySelector('[data-jz]').getBoundingClientRect();
+      const want = ['把话说准', '挑较真的错', '说服较真', 'AI 关', '差不多'];
+      const bs = [...document.querySelectorAll('[data-jz] button')].filter((b) => want.includes(b.innerText.trim()));
+      const rs = bs.map((b) => b.getBoundingClientRect());
+      const overlap = rs.some((a, i) => rs.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1));
+      return { n: bs.length, inside: rs.every((r) => r.left >= root.left - 1 && r.right <= root.right + 1), overlap };
+    });
+    ok(chips.n === 5 && chips.inside && !chips.overlap, `“更喜欢哪种关”多了“AI 关”，五个选项都在框里、不重叠（${JSON.stringify(chips)}）`);
+    await B.shot('full-09-end-with-ai.png');
+    await B.tap('AI 关', true);
+    await B.tap('想', true);
+    await B.F.evaluate(() => {
+      window.__copied = null;
+      try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (s) => { window.__copied = s; return Promise.resolve(); } } }); } catch (e) { /* 看备用文本框 */ }
+    });
+    await B.tap('复制结果');
+    await wait(300);
+    let copied = await B.F.evaluate(() => window.__copied);
+    if (!copied) copied = await B.F.$eval('textarea[readonly], textarea[aria-label="试玩结果文字"]', (el) => el.value).catch(() => '');
+    copied = copied || '';
+    const L1 = AI_LEVELS[0];
+    const want = [`《较真》完整版试玩结果（${N} 关）`, '第25关 握手（说服它）：通过', `第${L1.no}关 ${L1.name}（${AI_TEXT.tag}）：通过｜提交 1 次｜用时 `, '　提交记录：', '更喜欢哪种关：AI 关'];
+    const missing = want.filter((x) => !copied.includes(x));
+    const order = copied.indexOf('第25关') < copied.indexOf(`第${L1.no}关`) && copied.indexOf(`第${L1.no}关`) < copied.indexOf('前 3 关：');
+    ok(!missing.length && order, `“复制结果”算上 AI 关：${N} 关，AI 关接在第 25 关后面、带提交记录${missing.length ? '，缺：' + missing.join(' / ') : ''}`, copied.slice(0, 400));
+    const parsed = parseText(copied)[0];
+    const pl = parsed && parsed.levels.find((x) => x.n === L1.no);
+    ok(parsed && parsed.levels.length === N && pl && pl.status === '通过' && pl.attempts === 1 && pl.log.length === 1 && pl.log[0].ok,
+      `汇总脚本（server/summarize.mjs）读得懂这段文字：${N} 关，AI 关通过、提交 1 次、一条对的提交记录`, parsed && { n: parsed.levels.length, pl });
+
+    // 6b. 刷新开始页：都玩完了，“看看成绩”直接到结束页；换下一位试玩者清掉 AI 关的成绩
+    await P.goto(BASE + '/', { waitUntil: 'load' });
+    B = pageApi(P, await findFrame(P), { needs: NEEDS, shots: SHOTS });
+    await B.settle();
+    ok(await B.has('看看成绩', true), 'AI 关也玩完了：开始页的按钮是“看看成绩”');
+    await B.tap('看看成绩', true);
+    ok(squash(await B.text()).includes(`${cn(N)}关都玩完了！`), '点“看看成绩”到结束页，不再去 AI 关');
+    await B.tap('换下一位试玩者');
+    await B.tap('确定清空？再点一次');
+    const keys = await B.F.evaluate(() => Object.keys(localStorage).filter((k) => /^jiaozhen_ai_/.test(k)));
+    ok(keys.length === 0 && await B.has('开始', true), '换下一位试玩者：AI 关的成绩、草稿、编号都清掉了，回到“开始”', keys);
+    await P.close();
+
+    // 6c. 前 25 关都过了：开始页“继续第 26 关”进 AI 关；AI 页“回到开始页”；交三次没说服就能跳过，跳过的关在结束页写“跳过”
+    const C = await open(390, 844, { n: 25 }, BASE + '/');
+    const nx = AI_LEVELS[0].no;
+    ok(await C.has(`继续第 ${nx} 关`, true), `前 25 关都过了、AI 关还没玩：开始页写“继续第 ${nx} 关”`);
+    let go = C.P.waitForNavigation({ waitUntil: 'load' });
+    await C.tapEl(await C.btn(`继续第 ${nx} 关`, true));
+    await go;
+    ai = await aiPage(C.P);
+    ok(ai.path === '/ai' && ai.level === AI_LEVELS[0].id, `点了就进 AI 关第 ${nx} 关`, ai);
+    await clickAndGo(C.P, () => document.querySelector('.jz-back').click());
+    let G = pageApi(C.P, await findFrame(C.P), { needs: NEEDS, shots: SHOTS });
+    await G.settle();
+    ok(await G.has(`继续第 ${nx} 关`, true), 'AI 页左上角“回到开始页”回主游戏的开始页，还是“继续第 ' + nx + ' 关”');
+    go = C.P.waitForNavigation({ waitUntil: 'load' });
+    await G.tapEl(await G.btn(`继续第 ${nx} 关`, true));
+    await go;
+    await aiPage(C.P);
+    for (const L of AI_LEVELS) {
+      for (let i = 0; i < 3; i++) {
+        const bs = await answer(C.P, FAIL[L.id] + '。'.repeat(i));
+        if (bs.includes('再改改')) await C.P.evaluate(() => [...document.querySelectorAll('.jz-sheet button')].find((b) => b.textContent === '再改改').click());
+        await wait(250);
+      }
+      const sk = await C.P.evaluate(() => !document.querySelector('.jz-skip').hidden);
+      ok(sk, `第 ${L.no} 关交了三次没说服：出现“卡住了？跳过这一关”`);
+      if (L === AI_LEVELS[AI_LEVELS.length - 1]) await clickAndGo(C.P, () => document.querySelector('.jz-skip').click());
+      else { await C.P.evaluate(() => document.querySelector('.jz-skip').click()); await aiPage(C.P); }
+    }
+    G = pageApi(C.P, await findFrame(C.P), { needs: NEEDS, shots: SHOTS });
+    await G.settle();
+    const t2 = squash(await G.text());
+    const d2 = await G.dots();
+    ok(t2.includes('通过了25关') && AI_LEVELS.every((L) => t2.includes(`${L.no}${L.name}${squash(AI_TEXT.tag)}跳过提交3次`)) && d2 && d2.n === N && d2.inside,
+      `AI 关都跳过：回到结束页，“通过了 25 关”，AI 关写“跳过”、提交 3 次，进度点 ${N} 个`, { t: t2.slice(0, 60), d2 });
+    await G.shot('full-10-end-ai-skipped.png');
+    await C.P.close();
+  } finally { srv.kill(); }
 }
 
 await browser.close();

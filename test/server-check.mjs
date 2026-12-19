@@ -3,7 +3,7 @@
 // 用法：node build/build-full.mjs 以后，CHROME=/path/to/chrome node test/server-check.mjs [完整版 html]
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -42,6 +42,11 @@ try {
   const home = await r('/');
   const html = await home.text();
   ok(home.status === 200 && html.includes('<meta name="jz-log" content="/api/log">'), '首页是游戏，服务器在网页里加了收记录的地址');
+  if (existsSync(join(root, 'dist/jiaozhen-ai.html'))) {
+    const aiH = await (await r('/ai')).text();
+    ok(html.includes('<meta name="jz-ai-page" content="/ai">') && aiH.includes('<meta name="jz-home" content="/">'),
+      '游戏和 AI 关接上了：游戏里加了 AI 关的地址 /ai（第 25 关之后去），AI 关里加了主游戏的地址 /（玩完回来）');
+  }
   const pre = await r('/api/log', { method: 'OPTIONS' });
   ok(pre.status === 204 && pre.headers.get('access-control-allow-origin') === '*', 'OPTIONS 允许别的网页发过来（双击打开的文件也能发）');
   const post = (body) => r('/api/log', { method: 'POST', body, headers: { 'Content-Type': 'text/plain' } });

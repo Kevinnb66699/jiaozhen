@@ -1,6 +1,6 @@
 # 《较真》AI 关放在 Vercel 上
 
-AI 关（第 26 关“花瓶”）要做两件 Cloudflare Worker 做不了的事：调 Claude（key 不能放进网页），和跑 Lean 检查。
+AI 关（第 26–29 关）要做两件 Cloudflare Worker 做不了的事：调 Claude（key 不能放进网页），和跑 Lean 检查。
 所以拆成两半：
 
 - **Cloudflare**（`../cloudflare/`，https://play.s2i2.si/jiaozhen/ ）：发 `/jiaozhen/ai` 网页，收玩家的作答，限速、每天上限、同一句话用存下的结果、记进 D1，再转给 Vercel。
@@ -63,7 +63,8 @@ npx vercel deploy --prod --yes                     # 上传、在 Vercel 上下�
 | `JZ_AI_PER_MIN`、`JZ_AI_DAILY`、`JZ_AI_JOBS` | 每个玩家每分钟几次（6）、每天几次（200）、同时几个人（4）。只记在这个函数的内存里，真正的上限在 Cloudflare |
 | `JZ_LEAN_JOBS` | 同时跑几个 Lean，Vercel 上默认 2（免费版一个实例 2 GB 内存） |
 
-改了环境变量要重新部署（`npx vercel deploy --prod --yes`）才生效。
+改了环境变量要重新部署（`npx vercel deploy --prod --yes`）才生效。加了 AI 关、改了 `src/levels-ai.mjs` 或 `server/ai/` 也要重新部署：函数只认打包时有的关。
+加关时先部署这边（网页还没有新关，玩家碰不到），用 `../cloudflare/scripts/ai-live-test.mjs` 试过再部署 Cloudflare 的网页。
 
 ## 出问题时
 

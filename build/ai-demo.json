@@ -1,715 +1,2426 @@
 {
- "level": "A1",
- "made": "2026-12-15T11:59:46.830Z",
- "demo": [
-  {
-   "id": "naughty",
-   "label": "小刚最调皮",
-   "text": "小刚最调皮，肯定是他打碎的。",
-   "kind": "outside",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小刚最调皮",
-       "role": "premise",
-       "reading": "小刚最调皮",
-       "outside": true,
-       "lean": "",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "outside",
-     "at": 0,
-     "title": "场景里没这回事！",
-     "statements": [
-      {
-       "status": "outside",
-       "fact": null,
-       "holds": null
-      }
-     ],
-     "board": null,
-     "conclHolds": null,
-     "missing": null,
-     "theorems": 0,
-     "leanMs": 859
-    },
-    {
-     "stage": "words",
-     "sit": "谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "cut",
-   "label": "小刚手上有口子",
-   "text": "小刚手上有口子，所以是他打碎的。",
-   "kind": "derived",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小刚手上有口子",
-       "role": "premise",
-       "reading": "小刚手上有口子",
-       "outside": false,
-       "lean": "Cut w .xiaogang",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "derived",
-     "at": 0,
-     "title": "这条场景里没说！",
-     "statements": [
-      {
-       "status": "derived",
-       "fact": null,
-       "holds": null
-      }
-     ],
-     "board": null,
-     "conclHolds": null,
-     "missing": null,
-     "theorems": 5,
-     "leanMs": 650
-    },
-    {
-     "stage": "words",
-     "sit": "场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "gap",
-   "label": "只说了没口子",
-   "text": "小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。",
-   "kind": "gap",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小明手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaoming",
-       "confused": false
-      },
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小红手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "所以花瓶不是他们打碎的",
-       "role": "step",
-       "reading": "小明没有打碎花瓶，小红也没有",
-       "outside": false,
-       "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "那就是小刚",
-       "role": "step",
-       "reading": "花瓶是小刚打碎的",
-       "outside": false,
-       "lean": "Broke w .xiaogang",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "gap",
-     "at": 2,
-     "title": "这一步推不出来！",
-     "statements": [
-      {
-       "status": "ok",
-       "fact": "小明手上没有口子",
-       "holds": true
-      },
-      {
-       "status": "ok",
-       "fact": "小红手上没有口子",
-       "holds": true
-      },
-      {
-       "status": "gap",
-       "fact": null,
-       "holds": false
-      },
-      {
-       "status": null,
-       "fact": null,
-       "holds": false
-      }
-     ],
-     "board": {
-      "people": [
-       {
-        "id": "xiaoming",
-        "name": "小明",
-        "hl": true,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": true,
-          "text": "打碎了花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaohong",
-        "name": "小红",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaogang",
-        "name": "小刚",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       }
-      ]
+ "made": "2026-12-19T02:31:56.125Z",
+ "levels": {
+  "A1": [
+   {
+    "id": "naughty",
+    "label": "小刚最调皮",
+    "text": "小刚最调皮，肯定是他打碎的。",
+    "kind": "outside",
+    "events": [
+     {
+      "stage": "read"
      },
-     "conclHolds": false,
-     "missing": "你没说打碎花瓶会划破手",
-     "theorems": 3,
-     "leanMs": 681
-    },
-    {
-     "stage": "words",
-     "sit": "说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "short",
-   "label": "补上打碎会划破手",
-   "text": "小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。",
-   "kind": "short",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小明手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaoming",
-       "confused": false
-      },
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小红手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "谁打碎了花瓶谁手上就会被划出口子",
-       "role": "premise",
-       "reading": "打碎了花瓶的人，手上都有口子",
-       "outside": false,
-       "lean": "∀ p : Person, Broke w p → Cut w p",
-       "confused": false
-      },
-      {
-       "said": "所以不是小明",
-       "role": "step",
-       "reading": "小明没有打碎花瓶",
-       "outside": false,
-       "lean": "¬ Broke w .xiaoming",
-       "confused": false
-      },
-      {
-       "said": "也不是小红",
-       "role": "step",
-       "reading": "小红没有打碎花瓶",
-       "outside": false,
-       "lean": "¬ Broke w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "那就是小刚",
-       "role": "step",
-       "reading": "花瓶是小刚打碎的",
-       "outside": false,
-       "lean": "Broke w .xiaogang",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "short",
-     "at": 5,
-     "title": "理由还不够！",
-     "statements": [
-      {
-       "status": "ok",
-       "fact": "小明手上没有口子",
-       "holds": true
-      },
-      {
-       "status": "ok",
-       "fact": "小红手上没有口子",
-       "holds": true
-      },
-      {
-       "status": "ok",
-       "fact": "谁打碎了花瓶，谁手上就有口子",
-       "holds": true
-      },
-      {
-       "status": "ok",
-       "fact": null,
-       "holds": true
-      },
-      {
-       "status": "ok",
-       "fact": null,
-       "holds": true
-      },
-      {
-       "status": "short",
-       "fact": null,
-       "holds": false
-      }
-     ],
-     "board": {
-      "people": [
+     {
+      "stage": "formal",
+      "statements": [
        {
-        "id": "xiaoming",
-        "name": "小明",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaohong",
-        "name": "小红",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaogang",
-        "name": "小刚",
-        "hl": true,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
+        "said": "小刚最调皮",
+        "role": "premise",
+        "reading": "小刚最调皮",
+        "outside": true,
+        "lean": "",
+        "confused": false
        }
-      ]
+      ],
+      "reply": ""
      },
-     "conclHolds": false,
-     "missing": "你没说花瓶是他们中的人打碎的",
-     "theorems": 6,
-     "leanMs": 696
-    },
-    {
-     "stage": "words",
-     "sit": "说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "pass",
-   "label": "完整的推理",
-   "text": "小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。",
-   "kind": "pass",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小明手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaoming",
-       "confused": false
-      },
-      {
-       "said": "小明和小红手上都没有口子",
-       "role": "premise",
-       "reading": "小红手上没有口子",
-       "outside": false,
-       "lean": "¬ Cut w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "谁打碎了花瓶谁手上就有口子",
-       "role": "premise",
-       "reading": "打碎了花瓶的人，手上都有口子",
-       "outside": false,
-       "lean": "∀ p : Person, Broke w p → Cut w p",
-       "confused": false
-      },
-      {
-       "said": "所以不是小明也不是小红",
-       "role": "step",
-       "reading": "小明没有打碎花瓶，小红也没有",
-       "outside": false,
-       "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
-       "confused": false
-      },
-      {
-       "said": "花瓶是他们中的一个人打碎的",
-       "role": "premise",
-       "reading": "花瓶是他们三个人里的人打碎的",
-       "outside": false,
-       "lean": "∃ p : Person, Broke w p",
-       "confused": false
-      },
-      {
-       "said": "那就只能是小刚",
-       "role": "step",
-       "reading": "花瓶是小刚打碎的",
-       "outside": false,
-       "lean": "Broke w .xiaogang",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "pass",
-     "at": null,
-     "title": "说服了！",
-     "statements": [
-      {
-       "status": "ok",
-       "fact": "小明手上没有口子",
-       "holds": null
-      },
-      {
-       "status": "ok",
-       "fact": "小红手上没有口子",
-       "holds": null
-      },
-      {
-       "status": "ok",
-       "fact": "谁打碎了花瓶，谁手上就有口子",
-       "holds": null
-      },
-      {
-       "status": "ok",
-       "fact": null,
-       "holds": null
-      },
-      {
-       "status": "ok",
-       "fact": "花瓶是他们中的一个人打碎的",
-       "holds": null
-      },
-      {
-       "status": "ok",
-       "fact": null,
-       "holds": null
-      }
-     ],
-     "board": null,
-     "conclHolds": null,
-     "missing": null,
-     "theorems": 7,
-     "leanMs": 714
-    },
-    {
-     "stage": "proof",
-     "by": "ai",
-     "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2",
-     "rounds": 1,
-     "proofText": "较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。",
-     "quip": "好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "false",
-   "label": "是小明打碎的",
-   "text": "小明打碎了花瓶。",
-   "kind": "false",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "小明打碎了花瓶",
-       "role": "premise",
-       "reading": "花瓶是小明打碎的",
-       "outside": false,
-       "lean": "Broke w .xiaoming",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "false",
-     "at": 0,
-     "title": "这条不对！",
-     "statements": [
-      {
-       "status": "false",
-       "fact": null,
-       "holds": false
-      }
-     ],
-     "board": {
-      "people": [
+     {
+      "stage": "verdict",
+      "kind": "outside",
+      "at": 0,
+      "title": "场景里没这回事！",
+      "statements": [
        {
-        "id": "xiaoming",
-        "name": "小明",
-        "hl": true,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaohong",
-        "name": "小红",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": false,
-          "text": "没打碎花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": false,
-          "text": "手上没口子",
-          "icon": "hand"
-         }
-        ]
-       },
-       {
-        "id": "xiaogang",
-        "name": "小刚",
-        "hl": false,
-        "tags": [
-         {
-          "attr": "broke",
-          "on": true,
-          "text": "打碎了花瓶",
-          "icon": "vase"
-         },
-         {
-          "attr": "cut",
-          "on": true,
-          "text": "手上有口子",
-          "icon": "hand"
-         }
-        ]
+        "status": "outside",
+        "fact": null,
+        "holds": null
        }
-      ]
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 0,
+      "leanMs": 859
      },
-     "conclHolds": true,
-     "missing": null,
-     "theorems": 2,
-     "leanMs": 772
-    },
-    {
-     "stage": "words",
-     "sit": "小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  },
-  {
-   "id": "circular",
-   "label": "直接说是小刚",
-   "text": "花瓶就是小刚打碎的。",
-   "kind": "circular",
-   "events": [
-    {
-     "stage": "read"
-    },
-    {
-     "stage": "formal",
-     "statements": [
-      {
-       "said": "花瓶就是小刚打碎的",
-       "role": "premise",
-       "reading": "花瓶是小刚打碎的",
-       "outside": false,
-       "lean": "Broke w .xiaogang",
-       "confused": false
-      }
-     ],
-     "reply": ""
-    },
-    {
-     "stage": "verdict",
-     "kind": "circular",
-     "at": 0,
-     "title": "这就是你要我信的话呀！",
-     "statements": [
-      {
-       "status": "circular",
-       "fact": null,
-       "holds": null
-      }
-     ],
-     "board": null,
-     "conclHolds": null,
-     "missing": null,
-     "theorems": 6,
-     "leanMs": 655
-    },
-    {
-     "stage": "words",
-     "sit": "“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。",
-     "by": "ai"
-    },
-    {
-     "stage": "done"
-    }
-   ]
-  }
- ]
+     {
+      "stage": "words",
+      "sit": "谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "cut",
+    "label": "小刚手上有口子",
+    "text": "小刚手上有口子，所以是他打碎的。",
+    "kind": "derived",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚手上有口子",
+        "role": "premise",
+        "reading": "小刚手上有口子",
+        "outside": false,
+        "lean": "Cut w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "derived",
+      "at": 0,
+      "title": "这条场景里没说！",
+      "statements": [
+       {
+        "status": "derived",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 5,
+      "leanMs": 650
+     },
+     {
+      "stage": "words",
+      "sit": "场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "gap",
+    "label": "只说了没口子",
+    "text": "小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。",
+    "kind": "gap",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小明手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小红手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以花瓶不是他们打碎的",
+        "role": "step",
+        "reading": "小明没有打碎花瓶，小红也没有",
+        "outside": false,
+        "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "那就是小刚",
+        "role": "step",
+        "reading": "花瓶是小刚打碎的",
+        "outside": false,
+        "lean": "Broke w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "gap",
+      "at": 2,
+      "title": "这一步推不出来！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明手上没有口子",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": "小红手上没有口子",
+        "holds": true
+       },
+       {
+        "status": "gap",
+        "fact": null,
+        "holds": false
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": true,
+           "text": "打碎了花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说打碎花瓶会划破手",
+      "theorems": 3,
+      "leanMs": 681
+     },
+     {
+      "stage": "words",
+      "sit": "说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "short",
+    "label": "补上打碎会划破手",
+    "text": "小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。",
+    "kind": "short",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小明手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小红手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "谁打碎了花瓶谁手上就会被划出口子",
+        "role": "premise",
+        "reading": "打碎了花瓶的人，手上都有口子",
+        "outside": false,
+        "lean": "∀ p : Person, Broke w p → Cut w p",
+        "confused": false
+       },
+       {
+        "said": "所以不是小明",
+        "role": "step",
+        "reading": "小明没有打碎花瓶",
+        "outside": false,
+        "lean": "¬ Broke w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "也不是小红",
+        "role": "step",
+        "reading": "小红没有打碎花瓶",
+        "outside": false,
+        "lean": "¬ Broke w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "那就是小刚",
+        "role": "step",
+        "reading": "花瓶是小刚打碎的",
+        "outside": false,
+        "lean": "Broke w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "short",
+      "at": 5,
+      "title": "理由还不够！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明手上没有口子",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": "小红手上没有口子",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": "谁打碎了花瓶，谁手上就有口子",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": true
+       },
+       {
+        "status": "short",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说花瓶是他们中的人打碎的",
+      "theorems": 6,
+      "leanMs": 696
+     },
+     {
+      "stage": "words",
+      "sit": "说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "完整的推理",
+    "text": "小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。",
+    "kind": "pass",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小明手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "小明和小红手上都没有口子",
+        "role": "premise",
+        "reading": "小红手上没有口子",
+        "outside": false,
+        "lean": "¬ Cut w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "谁打碎了花瓶谁手上就有口子",
+        "role": "premise",
+        "reading": "打碎了花瓶的人，手上都有口子",
+        "outside": false,
+        "lean": "∀ p : Person, Broke w p → Cut w p",
+        "confused": false
+       },
+       {
+        "said": "所以不是小明也不是小红",
+        "role": "step",
+        "reading": "小明没有打碎花瓶，小红也没有",
+        "outside": false,
+        "lean": "¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "花瓶是他们中的一个人打碎的",
+        "role": "premise",
+        "reading": "花瓶是他们三个人里的人打碎的",
+        "outside": false,
+        "lean": "∃ p : Person, Broke w p",
+        "confused": false
+       },
+       {
+        "said": "那就只能是小刚",
+        "role": "step",
+        "reading": "花瓶是小刚打碎的",
+        "outside": false,
+        "lean": "Broke w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "pass",
+      "at": null,
+      "title": "说服了！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明手上没有口子",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "小红手上没有口子",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "谁打碎了花瓶，谁手上就有口子",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "花瓶是他们中的一个人打碎的",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 7,
+      "leanMs": 714
+     },
+     {
+      "stage": "proof",
+      "by": "ai",
+      "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2",
+      "rounds": 1,
+      "proofText": "较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。",
+      "quip": "好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "false",
+    "label": "是小明打碎的",
+    "text": "小明打碎了花瓶。",
+    "kind": "false",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明打碎了花瓶",
+        "role": "premise",
+        "reading": "花瓶是小明打碎的",
+        "outside": false,
+        "lean": "Broke w .xiaoming",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "false",
+      "at": 0,
+      "title": "这条不对！",
+      "statements": [
+       {
+        "status": "false",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": false,
+           "text": "没打碎花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": false,
+           "text": "手上没口子",
+           "icon": "hand"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "broke",
+           "on": true,
+           "text": "打碎了花瓶",
+           "icon": "vase"
+          },
+          {
+           "attr": "cut",
+           "on": true,
+           "text": "手上有口子",
+           "icon": "hand"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": true,
+      "missing": null,
+      "theorems": 2,
+      "leanMs": 772
+     },
+     {
+      "stage": "words",
+      "sit": "小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "circular",
+    "label": "直接说是小刚",
+    "text": "花瓶就是小刚打碎的。",
+    "kind": "circular",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "花瓶就是小刚打碎的",
+        "role": "premise",
+        "reading": "花瓶是小刚打碎的",
+        "outside": false,
+        "lean": "Broke w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "circular",
+      "at": 0,
+      "title": "这就是你要我信的话呀！",
+      "statements": [
+       {
+        "status": "circular",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 6,
+      "leanMs": 655
+     },
+     {
+      "stage": "words",
+      "sit": "“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   }
+  ],
+  "A2": [
+   {
+    "id": "like",
+    "label": "小刚最爱公园",
+    "text": "小刚最喜欢去公园了，他肯定去了。",
+    "kind": "outside",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚最喜欢去公园了",
+        "role": "premise",
+        "reading": "小刚最喜欢去公园了",
+        "outside": true,
+        "lean": "",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "outside",
+      "at": 0,
+      "title": "场景里没这回事！",
+      "statements": [
+       {
+        "status": "outside",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 0,
+      "leanMs": 294
+     },
+     {
+      "stage": "words",
+      "sit": "谁喜欢公园，场景里一个字都没提。再说，喜欢去也不一定真去了呀。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "red",
+    "label": "小红去了",
+    "text": "小红去了公园，所以小刚也去了。",
+    "kind": "derived",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小红去了公园",
+        "role": "premise",
+        "reading": "小红去了公园",
+        "outside": false,
+        "lean": "Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以小刚也去了",
+        "role": "step",
+        "reading": "小刚去了公园",
+        "outside": false,
+        "lean": "Went w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "derived",
+      "at": 0,
+      "title": "这条场景里没说！",
+      "statements": [
+       {
+        "status": "derived",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 4,
+      "leanMs": 596
+     },
+     {
+      "stage": "words",
+      "sit": "场景里可没直接说小红去了公园。你是怎么知道她去了的？",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "gap",
+    "label": "跳过小红的话",
+    "text": "小明去了公园，所以小红也去了，那么小刚也去了。",
+    "kind": "gap",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明去了公园",
+        "role": "premise",
+        "reading": "小明去了公园",
+        "outside": false,
+        "lean": "Went w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "所以小红也去了",
+        "role": "step",
+        "reading": "小红去了公园",
+        "outside": false,
+        "lean": "Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "那么小刚也去了",
+        "role": "step",
+        "reading": "小刚去了公园",
+        "outside": false,
+        "lean": "Went w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "gap",
+      "at": 1,
+      "title": "这一步推不出来！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明去了公园",
+        "holds": true
+       },
+       {
+        "status": "gap",
+        "fact": null,
+        "holds": false
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "went",
+           "on": false,
+           "text": "没去公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": false,
+           "text": "没去公园",
+           "icon": "tree"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说小明去小红就去",
+      "theorems": 2,
+      "leanMs": 592
+     },
+     {
+      "stage": "words",
+      "sit": "说不定小明去了，小红却临时有事，待在家里没去。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "short",
+    "label": "补上小红的话",
+    "text": "小明去了公园。小红说小明去她就去，所以小红也去了。所以小刚也去了。",
+    "kind": "short",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明去了公园",
+        "role": "premise",
+        "reading": "小明去了公园",
+        "outside": false,
+        "lean": "Went w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "小红说小明去她就去",
+        "role": "premise",
+        "reading": "小明去，小红就去",
+        "outside": false,
+        "lean": "Went w .xiaoming → Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以小红也去了",
+        "role": "step",
+        "reading": "小红去了公园",
+        "outside": false,
+        "lean": "Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以小刚也去了",
+        "role": "step",
+        "reading": "小刚去了公园",
+        "outside": false,
+        "lean": "Went w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "short",
+      "at": 3,
+      "title": "理由还不够！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明去了公园",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": "小明去，小红就去",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": true
+       },
+       {
+        "status": "short",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "went",
+           "on": false,
+           "text": "没去公园",
+           "icon": "tree"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说小红去小刚就去",
+      "theorems": 4,
+      "leanMs": 591
+     },
+     {
+      "stage": "words",
+      "sit": "说不定小红去了，小刚却临时变卦，一个人在家看电视。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "完整的推理",
+    "text": "小明去了公园。小红说小明去她就去，所以小红也去了。小刚说小红去他就去，所以小刚也去了。",
+    "kind": "pass",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明去了公园",
+        "role": "premise",
+        "reading": "小明去了公园",
+        "outside": false,
+        "lean": "Went w .xiaoming",
+        "confused": false
+       },
+       {
+        "said": "小红说小明去她就去",
+        "role": "premise",
+        "reading": "小明去，小红就去",
+        "outside": false,
+        "lean": "Went w .xiaoming → Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以小红也去了",
+        "role": "step",
+        "reading": "小红去了公园",
+        "outside": false,
+        "lean": "Went w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "小刚说小红去他就去",
+        "role": "premise",
+        "reading": "小红去，小刚就去",
+        "outside": false,
+        "lean": "Went w .xiaohong → Went w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "所以小刚也去了",
+        "role": "step",
+        "reading": "小刚去了公园",
+        "outside": false,
+        "lean": "Went w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "pass",
+      "at": null,
+      "title": "说服了！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明去了公园",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "小明去，小红就去",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "小红去，小刚就去",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 6,
+      "leanMs": 616
+     },
+     {
+      "stage": "proof",
+      "by": "ai",
+      "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明去了公园\n    (h1 : Went w .xiaoming)\n    -- 你说：小红说小明去她就去\n    (h2 : Went w .xiaoming → Went w .xiaohong)\n    -- 你说：小刚说小红去他就去\n    (h3 : Went w .xiaohong → Went w .xiaogang)\n    : Went w .xiaogang := by\n  -- 你说：所以小红也去了\n  have s1 : Went w .xiaohong := by\n    exact h2 h1\n  -- 你说：所以小刚也去了\n  have s2 : Went w .xiaogang := by\n    exact h3 s1\n  -- 所以：小刚去了公园\n  exact s2",
+      "rounds": 1,
+      "proofText": "较真照你的话写了证明：小明去了；小明去，小红就去，所以小红去了；小红去，小刚就去，所以小刚也去了。",
+      "quip": "好吧，一个跟着一个，小刚跑不掉了。我服了。"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "false",
+    "label": "小明没去",
+    "text": "小明没去公园。",
+    "kind": "false",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明没去公园",
+        "role": "premise",
+        "reading": "小明没去公园",
+        "outside": false,
+        "lean": "¬ Went w .xiaoming",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "false",
+      "at": 0,
+      "title": "这条不对！",
+      "statements": [
+       {
+        "status": "false",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "went",
+           "on": true,
+           "text": "去了公园",
+           "icon": "tree"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": true,
+      "missing": null,
+      "theorems": 2,
+      "leanMs": 617
+     },
+     {
+      "stage": "words",
+      "sit": "场景里说得清清楚楚：后来小明去了公园。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   }
+  ],
+  "A3": [
+   {
+    "id": "far",
+    "label": "小刚家最远",
+    "text": "小刚家离学校最远，他肯定迟到了。",
+    "kind": "outside",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚家离学校最远",
+        "role": "premise",
+        "reading": "小刚家离学校最远",
+        "outside": true,
+        "lean": "",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "outside",
+      "at": 0,
+      "title": "场景里没这回事！",
+      "statements": [
+       {
+        "status": "outside",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 0,
+      "leanMs": 811
+     },
+     {
+      "stage": "words",
+      "sit": "谁家远谁家近，场景里没说。再说家远的人早点出门，也不一定迟到呀。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "bus",
+    "label": "小刚坐公交",
+    "text": "小刚是坐公交来的，坐公交的都迟到了，所以小刚迟到了。",
+    "kind": "unsure",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚是坐公交来的",
+        "role": "premise",
+        "reading": "小刚是坐公交来的",
+        "outside": false,
+        "lean": "Bus w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "坐公交的都迟到了",
+        "role": "premise",
+        "reading": "坐公交的人都迟到了",
+        "outside": false,
+        "lean": "∀ p : Person, Bus w p → Late w p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚迟到了",
+        "role": "step",
+        "reading": "小刚迟到了",
+        "outside": false,
+        "lean": "Late w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "unsure",
+      "at": 0,
+      "title": "这条不一定！",
+      "statements": [
+       {
+        "status": "unsure",
+        "fact": null,
+        "holds": false
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": true
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": true
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": true,
+      "missing": null,
+      "theorems": 2,
+      "leanMs": 672
+     },
+     {
+      "stage": "words",
+      "sit": "你怎么知道小刚坐的是公交？说不定他是骑车来的。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "short",
+    "label": "只说了公交",
+    "text": "坐公交的人都迟到了，所以小刚迟到了。",
+    "kind": "short",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "坐公交的人都迟到了",
+        "role": "premise",
+        "reading": "坐公交的人都迟到了",
+        "outside": false,
+        "lean": "∀ p : Person, Bus w p → Late w p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚迟到了",
+        "role": "step",
+        "reading": "小刚迟到了",
+        "outside": false,
+        "lean": "Late w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "short",
+      "at": 1,
+      "title": "理由还不够！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "坐公交的人都迟到了",
+        "holds": true
+       },
+       {
+        "status": "short",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": false,
+           "text": "没迟到",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": false,
+           "text": "没迟到",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": false,
+           "text": "没迟到",
+           "icon": "clock"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说骑车的也迟到了",
+      "theorems": 2,
+      "leanMs": 707
+     },
+     {
+      "stage": "words",
+      "sit": "说不定小刚是骑车来的，雨再大他也骑得飞快，一点没迟到。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "all",
+    "label": "大家都迟到了",
+    "text": "大家都迟到了，所以小刚也迟到了。",
+    "kind": "circular",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "大家都迟到了",
+        "role": "premise",
+        "reading": "三个人都迟到了",
+        "outside": false,
+        "lean": "∀ p : Person, Late w p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚也迟到了",
+        "role": "step",
+        "reading": "小刚迟到了",
+        "outside": false,
+        "lean": "Late w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "circular",
+      "at": 0,
+      "title": "这就是你要我信的话呀！",
+      "statements": [
+       {
+        "status": "circular",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 5,
+      "leanMs": 745
+     },
+     {
+      "stage": "words",
+      "sit": "“大家都迟到了”，那不就包括小刚吗？这正是你要我信的话，换个说法而已。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "两种都迟到",
+    "text": "小刚不是坐公交就是骑车来的。坐公交的都迟到了，骑车的也都迟到了，所以小刚肯定迟到了。",
+    "kind": "pass",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚不是坐公交就是骑车来的",
+        "role": "premise",
+        "reading": "小刚不是坐公交，就是骑车",
+        "outside": false,
+        "lean": "Bus w .xiaogang ∨ ¬ Bus w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "坐公交的都迟到了",
+        "role": "premise",
+        "reading": "坐公交的人都迟到了",
+        "outside": false,
+        "lean": "∀ p : Person, Bus w p → Late w p",
+        "confused": false
+       },
+       {
+        "said": "骑车的也都迟到了",
+        "role": "premise",
+        "reading": "骑车的人都迟到了",
+        "outside": false,
+        "lean": "∀ p : Person, ¬ Bus w p → Late w p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚肯定迟到了",
+        "role": "step",
+        "reading": "小刚迟到了",
+        "outside": false,
+        "lean": "Late w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "pass",
+      "at": null,
+      "title": "说服了！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "每个人不是坐公交，就是骑车",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "坐公交的人都迟到了",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "骑车的人也都迟到了",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 5,
+      "leanMs": 779
+     },
+     {
+      "stage": "proof",
+      "by": "ai",
+      "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小刚不是坐公交就是骑车来的\n    (h1 : Bus w .xiaogang ∨ ¬ Bus w .xiaogang)\n    -- 你说：坐公交的都迟到了\n    (h2 : ∀ p : Person, Bus w p → Late w p)\n    -- 你说：骑车的也都迟到了\n    (h3 : ∀ p : Person, ¬ Bus w p → Late w p)\n    : Late w .xiaogang := by\n  -- 你说：所以小刚肯定迟到了\n  have s1 : Late w .xiaogang := by\n    rcases h1 with hb | hb\n    · exact h2 _ hb\n    · exact h3 _ hb\n  -- 所以：小刚迟到了\n  exact s1",
+      "rounds": 1,
+      "proofText": "较真照你的话写了证明：小刚要么坐公交，要么骑车。坐公交的都迟到了，骑车的也都迟到了，两种情况小刚都迟到了。",
+      "quip": "好吧，不管小刚怎么来，都躲不过这场雨。我服了。"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "false",
+    "label": "小刚没迟到",
+    "text": "小刚没有迟到。",
+    "kind": "false",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚没有迟到",
+        "role": "premise",
+        "reading": "小刚没迟到",
+        "outside": false,
+        "lean": "¬ Late w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "false",
+      "at": 0,
+      "title": "这条不对！",
+      "statements": [
+       {
+        "status": "false",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "bus",
+           "on": false,
+           "text": "骑车",
+           "icon": "bike"
+          },
+          {
+           "attr": "late",
+           "on": true,
+           "text": "迟到了",
+           "icon": "clock"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": true,
+      "missing": null,
+      "theorems": 2,
+      "leanMs": 718
+     },
+     {
+      "stage": "words",
+      "sit": "场景里说了，坐公交的迟到了，骑车的也迟到了。小刚怎么来都得迟到。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   }
+  ],
+  "A4": [
+   {
+    "id": "cream",
+    "label": "小刚嘴上有奶油",
+    "text": "小刚嘴上有奶油，肯定是他吃的。",
+    "kind": "outside",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚嘴上有奶油",
+        "role": "premise",
+        "reading": "小刚嘴上有奶油",
+        "outside": true,
+        "lean": "",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "outside",
+      "at": 0,
+      "title": "场景里没这回事！",
+      "statements": [
+       {
+        "status": "outside",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 0,
+      "leanMs": 313
+     },
+     {
+      "stage": "words",
+      "sit": "谁嘴上有奶油，场景里可没说。你是不是自己想象的？",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "trust",
+    "label": "信了小刚的话",
+    "text": "小刚说不是他吃的，所以不是小刚。",
+    "kind": "stepfalse",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚说不是他吃的",
+        "role": "premise",
+        "reading": "小刚说：“不是我吃的。”",
+        "outside": false,
+        "lean": "Honest w .xiaogang ↔ ¬ Ate w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "所以不是小刚",
+        "role": "step",
+        "reading": "蛋糕不是小刚偷吃的",
+        "outside": false,
+        "lean": "¬ Ate w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "stepfalse",
+      "at": 1,
+      "title": "这一步不对！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小刚说：“不是我吃的。”",
+        "holds": true
+       },
+       {
+        "status": "stepfalse",
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": false,
+           "text": "没偷吃",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": false,
+           "text": "说了假话",
+           "icon": "say"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": false,
+           "text": "没偷吃",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": true,
+           "text": "说了真话",
+           "icon": "say"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": true,
+           "text": "偷吃了蛋糕",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": false,
+           "text": "说了假话",
+           "icon": "say"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": true,
+      "missing": null,
+      "theorems": 2,
+      "leanMs": 661
+     },
+     {
+      "stage": "words",
+      "sit": "三个人里只有一个人说了真话，小刚说的偏偏是假话。他的话可不能全信。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "lie",
+    "label": "小刚说了假话",
+    "text": "小刚说的是假话，所以是他吃的。",
+    "kind": "derived",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚说的是假话",
+        "role": "premise",
+        "reading": "小刚说的是假话",
+        "outside": false,
+        "lean": "¬ Honest w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "derived",
+      "at": 0,
+      "title": "这条场景里没说！",
+      "statements": [
+       {
+        "status": "derived",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 6,
+      "leanMs": 695
+     },
+     {
+      "stage": "words",
+      "sit": "场景里可没直接说小刚说的是假话。你是怎么知道的？",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "gap",
+    "label": "只看小刚的话",
+    "text": "小刚说不是他吃的。只有一个人说了真话，所以小刚说的是假话，所以是小刚吃的。",
+    "kind": "gap",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小刚说不是他吃的",
+        "role": "premise",
+        "reading": "小刚说：“不是我吃的。”",
+        "outside": false,
+        "lean": "Honest w .xiaogang ↔ ¬ Ate w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "只有一个人说了真话",
+        "role": "premise",
+        "reading": "只有一个人说了真话",
+        "outside": false,
+        "lean": "∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚说的是假话",
+        "role": "step",
+        "reading": "小刚说的是假话",
+        "outside": false,
+        "lean": "¬ Honest w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "所以是小刚吃的",
+        "role": "step",
+        "reading": "蛋糕是小刚偷吃的",
+        "outside": false,
+        "lean": "Ate w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "gap",
+      "at": 2,
+      "title": "这一步推不出来！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小刚说：“不是我吃的。”",
+        "holds": true
+       },
+       {
+        "status": "ok",
+        "fact": "三个人里只有一个人说了真话",
+        "holds": true
+       },
+       {
+        "status": "gap",
+        "fact": null,
+        "holds": false
+       },
+       {
+        "status": null,
+        "fact": null,
+        "holds": false
+       }
+      ],
+      "board": {
+       "people": [
+        {
+         "id": "xiaoming",
+         "name": "小明",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": true,
+           "text": "偷吃了蛋糕",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": false,
+           "text": "说了假话",
+           "icon": "say"
+          }
+         ]
+        },
+        {
+         "id": "xiaohong",
+         "name": "小红",
+         "hl": false,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": false,
+           "text": "没偷吃",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": false,
+           "text": "说了假话",
+           "icon": "say"
+          }
+         ]
+        },
+        {
+         "id": "xiaogang",
+         "name": "小刚",
+         "hl": true,
+         "tags": [
+          {
+           "attr": "ate",
+           "on": false,
+           "text": "没偷吃",
+           "icon": "cake"
+          },
+          {
+           "attr": "honest",
+           "on": true,
+           "text": "说了真话",
+           "icon": "say"
+          }
+         ]
+        }
+       ]
+      },
+      "conclHolds": false,
+      "missing": "你没说小红说了什么",
+      "theorems": 3,
+      "leanMs": 680
+     },
+     {
+      "stage": "words",
+      "sit": "说不定是小明吃的。那小刚说“不是我吃的”就是真话，他就是那个唯一说真话的人。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "pass",
+    "label": "完整的推理",
+    "text": "小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。",
+    "kind": "pass",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "小明说是小红吃的",
+        "role": "premise",
+        "reading": "小明说：“是小红吃的。”",
+        "outside": false,
+        "lean": "Honest w .xiaoming ↔ Ate w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "小红说不是她吃的",
+        "role": "premise",
+        "reading": "小红说：“不是我吃的。”",
+        "outside": false,
+        "lean": "Honest w .xiaohong ↔ ¬ Ate w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "所以他俩里正好有一个人说了真话",
+        "role": "step",
+        "reading": "小明和小红正好一个说了真话",
+        "outside": false,
+        "lean": "Honest w .xiaoming ↔ ¬ Honest w .xiaohong",
+        "confused": false
+       },
+       {
+        "said": "只有一个人说了真话",
+        "role": "premise",
+        "reading": "只有一个人说了真话",
+        "outside": false,
+        "lean": "∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p",
+        "confused": false
+       },
+       {
+        "said": "所以小刚说的是假话",
+        "role": "step",
+        "reading": "小刚说的是假话",
+        "outside": false,
+        "lean": "¬ Honest w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "小刚说不是他吃的",
+        "role": "premise",
+        "reading": "小刚说：“不是我吃的。”",
+        "outside": false,
+        "lean": "Honest w .xiaogang ↔ ¬ Ate w .xiaogang",
+        "confused": false
+       },
+       {
+        "said": "所以就是小刚吃的",
+        "role": "step",
+        "reading": "蛋糕是小刚偷吃的",
+        "outside": false,
+        "lean": "Ate w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "pass",
+      "at": null,
+      "title": "说服了！",
+      "statements": [
+       {
+        "status": "ok",
+        "fact": "小明说：“是小红吃的。”",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "小红说：“不是我吃的。”",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "三个人里只有一个人说了真话",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": "小刚说：“不是我吃的。”",
+        "holds": null
+       },
+       {
+        "status": "ok",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 8,
+      "leanMs": 800
+     },
+     {
+      "stage": "proof",
+      "by": "ai",
+      "lean": "/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明说是小红吃的\n    (h1 : Honest w .xiaoming ↔ Ate w .xiaohong)\n    -- 你说：小红说不是她吃的\n    (h2 : Honest w .xiaohong ↔ ¬ Ate w .xiaohong)\n    -- 你说：只有一个人说了真话\n    (h3 : ∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p)\n    -- 你说：小刚说不是他吃的\n    (h4 : Honest w .xiaogang ↔ ¬ Ate w .xiaogang)\n    : Ate w .xiaogang := by\n  -- 你说：所以他俩里正好有一个人说了真话\n  have s1 : Honest w .xiaoming ↔ ¬ Honest w .xiaohong := by\n    rw [h1, h2]\n    exact ⟨fun ha hn => hn ha, fun hn => Classical.byContradiction hn⟩\n  -- 你说：所以小刚说的是假话\n  have s2 : ¬ Honest w .xiaogang := by\n    intro hg\n    obtain ⟨p, hp, hu⟩ := h3\n    have hpg := hu _ hg\n    subst hpg\n    by_cases hm : Honest w .xiaoming\n    · exact absurd (hu _ hm) (by decide)\n    · exact absurd (hu _ (Classical.byContradiction fun hh => hm (s1.mpr hh))) (by decide)\n  -- 你说：所以就是小刚吃的\n  have s3 : Ate w .xiaogang := by\n    exact Classical.byContradiction fun ha => s2 (h4.mpr ha)\n  -- 所以：蛋糕是小刚偷吃的\n  exact s3",
+      "rounds": 1,
+      "proofText": "较真照你的话写了证明：小明和小红的话正好相反，一定一真一假；只有一个人说真话，所以小刚说的是假话；他说“不是我吃的”是假话，那就是他吃的。",
+      "quip": "好吧，小刚这句“不是我吃的”，偏偏是句假话。我服了。"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   },
+   {
+    "id": "circular",
+    "label": "直接说是小刚",
+    "text": "就是小刚偷吃的。",
+    "kind": "circular",
+    "events": [
+     {
+      "stage": "read"
+     },
+     {
+      "stage": "formal",
+      "statements": [
+       {
+        "said": "就是小刚偷吃的",
+        "role": "premise",
+        "reading": "蛋糕是小刚偷吃的",
+        "outside": false,
+        "lean": "Ate w .xiaogang",
+        "confused": false
+       }
+      ],
+      "reply": ""
+     },
+     {
+      "stage": "verdict",
+      "kind": "circular",
+      "at": 0,
+      "title": "这就是你要我信的话呀！",
+      "statements": [
+       {
+        "status": "circular",
+        "fact": null,
+        "holds": null
+       }
+      ],
+      "board": null,
+      "conclHolds": null,
+      "missing": null,
+      "theorems": 7,
+      "leanMs": 694
+     },
+     {
+      "stage": "words",
+      "sit": "“是小刚偷吃的”，这不就是你要我信的话吗？拿它当理由可不行。",
+      "by": "ai"
+     },
+     {
+      "stage": "done"
+     }
+    ]
+   }
+  ]
+ }
 }

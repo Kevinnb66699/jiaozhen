@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F4EF">
-<title>较真 · 第 26 关：花瓶（AI 关）</title>
+<title>较真 · AI 关（第 26–29 关）</title>
 <meta name="claude:search" content="《较真》AI 关样品：手机竖屏的中文逻辑解谜小游戏。玩家读“花瓶碎了”的场景，用自己的话写理由，说服一个爱较真的小机器人，对错由 Lean 检查。这一页是不联网的演示，点几段写好的理由就能看到较真的各种反应。黑白灰加朱红的简洁界面。">
 <style>
 /* 《较真》AI 关样品页。样子照 D 版设计稿（黑白灰加朱红），手机竖屏优先，宽屏时居中一栏。 */
@@ -23,8 +23,18 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-top .jz-ttl{flex:1;min-width:0}
 .jz-tag-s{font-size:14px;font-weight:700;color:#55534E}
 .jz-top h1{margin:0;font-size:24px;line-height:1.2;font-weight:900}
-.jz-no{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:#D23F24;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.jz-no.is-done{background:#1E1E1E}
+/* 回到开始页（和主游戏关卡页左上角一样） */
+.jz-back{flex:none;width:44px;height:44px;border-radius:14px;border:2px solid #1E1E1E;background:#fff;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.jz-back:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
+/* 这一章的进度点（和主游戏的 .jz-dot 一样：过了黑底 ✓，跳过灰底 –，正在玩的红底写第几关） */
+.jz-prog{flex:none;display:flex;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.jz-pd{width:12px;height:12px;border-radius:50%;border:2px solid #A8A49B;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff}
+.jz-pd.is-done{background:#1E1E1E;border-color:#1E1E1E}
+.jz-pd.is-skip{background:#C9C5BC;border-color:#C9C5BC;color:#1E1E1E}
+.jz-pd.is-cur{width:26px;height:26px;background:#D23F24;border-color:#D23F24;font-size:13px}
+.jz-skip{align-self:flex-start}
+/* 进关时内容依次升上来 */
+.jz-rise{animation:jzIn .3s ease-out both}
 .jz-card{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fff;border:2px solid #1E1E1E;border-radius:16px}
 .jz-card p{margin:0;font-size:16px;line-height:1.5}
 .jz-folk{flex:none;display:flex;align-items:flex-end;gap:2px}
@@ -121,20 +131,27 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 </head>
 <body>
 <div id="app"></div>
-<script>window.JZ_AI = {"level":{"id":"A1","no":26,"name":"花瓶","scene":"客厅的花瓶碎了。家里只有小明、小红、小刚三个人，花瓶是他们中的一个人打碎的。碎片很锋利，谁打碎了花瓶，谁手上就会被划出口子。妈妈看了看：小明和小红手上都没有口子。","original":"花瓶一定是小刚打碎的。","conclusion":"花瓶是小刚打碎的","aiSays":"我不信。小刚的手我又没看过。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["较真只认场景里说过的事。小刚手上有没有口子，场景里可没说。","换个思路：先说明为什么不是小明，也不是小红，再说剩下的是谁。","要说清三件事：花瓶是他们中的一个人打碎的；谁打碎了花瓶谁手上就有口子；小明和小红手上都没有口子。"],"quipDefault":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}]},"text":{"tag":"AI 关","origLabel":"你说","checkLabel":"说服较真","readingTitle":"较真是这么理解你的话的：","kinds":{"nothing":{"title":"较真没听懂","summary":"用你自己的话写理由：先说场景里说过的事，再用“所以”一步步推。"},"noreason":{"title":"理由呢？","summary":"你只说了结论，没说为什么。用“因为……所以……”把理由写出来。"},"outside":{"title":"场景里没这回事！","summary":"较真只认场景里说过的事。把这句换掉再试试。"},"false":{"title":"这条不对！","lead":"可是实际上：","summary":"理由得是真的，较真才认。把这句改掉再试试。"},"unsure":{"title":"这条不一定！","lead":"说不定是这样：","summary":"场景里没说过这件事，它可能成立，也可能不成立。理由得是确实知道的事。"},"derived":{"title":"这条场景里没说！","summary":"理由得是场景里直接说过的事。这句要是你推出来的，就把怎么推的也写出来，用“所以”连起来。"},"circular":{"title":"这就是你要我信的话呀！","summary":"拿结论当理由可不行。要从场景里说过的事一步步推到它。"},"stepfalse":{"title":"这一步不对！","lead":"可是实际上：","summary":"这一步推出来的话和场景对不上。看看是哪里想岔了。"},"gap":{"title":"这一步推不出来！","then":"那就可能是这样：","summary":"这种情况下，这一步前面的话全都成立，这一步却不成立。把没说的那件事补上再试试。"},"short":{"title":"理由还不够！","then":"那就可能是这样：","summary":"这种情况下，你说的话全都成立，结论却不成立。把没说的那件事补上再试试。"},"confused":{"title":"较真没看懂这句","summary":"换个说法再试试：一句只说一件事，说得越直白越好。"},"pass":{"title":"说服了！"}},"leanLegend":"∀ 读作“每一个”，∃ 读作“有一个”，¬ 读作“不”，∧ 读作“并且”，∨ 读作“或者”，→ 读作“如果……就……”。"},"demo":[{"id":"naughty","label":"小刚最调皮","text":"小刚最调皮，肯定是他打碎的。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚最调皮","role":"premise","reading":"小刚最调皮","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":859},{"stage":"words","sit":"谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。","by":"ai"},{"stage":"done"}]},{"id":"cut","label":"小刚手上有口子","text":"小刚手上有口子，所以是他打碎的。","kind":"derived","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚手上有口子","role":"premise","reading":"小刚手上有口子","outside":false,"lean":"Cut w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"derived","at":0,"title":"这条场景里没说！","statements":[{"status":"derived","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":5,"leanMs":650},{"stage":"words","sit":"场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？","by":"ai"},{"stage":"done"}]},{"id":"gap","label":"只说了没口子","text":"小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。","kind":"gap","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"所以花瓶不是他们打碎的","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"gap","at":2,"title":"这一步推不出来！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"gap","fact":null,"holds":false},{"status":null,"fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说打碎花瓶会划破手","theorems":3,"leanMs":681},{"stage":"words","sit":"说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。","by":"ai"},{"stage":"done"}]},{"id":"short","label":"补上打碎会划破手","text":"小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。","kind":"short","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就会被划出口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明","role":"step","reading":"小明没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaoming","confused":false},{"said":"也不是小红","role":"step","reading":"小红没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"short","at":5,"title":"理由还不够！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":true},{"status":"ok","fact":null,"holds":true},{"status":"ok","fact":null,"holds":true},{"status":"short","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说花瓶是他们中的人打碎的","theorems":6,"leanMs":696},{"stage":"words","sit":"说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"完整的推理","text":"小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就有口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明也不是小红","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"花瓶是他们中的一个人打碎的","role":"premise","reading":"花瓶是他们三个人里的人打碎的","outside":false,"lean":"∃ p : Person, Broke w p","confused":false},{"said":"那就只能是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":null},{"status":"ok","fact":"小红手上没有口子","holds":null},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"花瓶是他们中的一个人打碎的","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":7,"leanMs":714},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2","rounds":1,"proofText":"较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。","quip":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"},{"stage":"done"}]},{"id":"false","label":"是小明打碎的","text":"小明打碎了花瓶。","kind":"false","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明打碎了花瓶","role":"premise","reading":"花瓶是小明打碎的","outside":false,"lean":"Broke w .xiaoming","confused":false}],"reply":""},{"stage":"verdict","kind":"false","at":0,"title":"这条不对！","statements":[{"status":"false","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":true,"text":"手上有口子","icon":"hand"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":772},{"stage":"words","sit":"小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。","by":"ai"},{"stage":"done"}]},{"id":"circular","label":"直接说是小刚","text":"花瓶就是小刚打碎的。","kind":"circular","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"花瓶就是小刚打碎的","role":"premise","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"circular","at":0,"title":"这就是你要我信的话呀！","statements":[{"status":"circular","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":6,"leanMs":655},{"stage":"words","sit":"“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。","by":"ai"},{"stage":"done"}]}],"worlds":64};</script>
+<script>window.JZ_AI = {"levels":[{"id":"A1","no":26,"name":"花瓶","art":"vase","scene":"客厅的花瓶碎了。家里只有小明、小红、小刚三个人，花瓶是他们中的一个人打碎的。碎片很锋利，谁打碎了花瓶，谁手上就会被划出口子。妈妈看了看：小明和小红手上都没有口子。","original":"花瓶一定是小刚打碎的。","conclusion":"花瓶是小刚打碎的","aiSays":"我不信。小刚的手我又没看过。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["较真只认场景里说过的事。小刚手上有没有口子，场景里可没说。","换个思路：先说明为什么不是小明，也不是小红，再说剩下的是谁。","要说清三件事：花瓶是他们中的一个人打碎的；谁打碎了花瓶谁手上就有口子；小明和小红手上都没有口子。"],"quipDefault":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}],"worlds":64,"demo":[{"id":"naughty","label":"小刚最调皮","text":"小刚最调皮，肯定是他打碎的。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚最调皮","role":"premise","reading":"小刚最调皮","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":859},{"stage":"words","sit":"谁调皮谁不调皮，场景里一个字都没提。再说，调皮的人也不一定打碎花瓶呀。","by":"ai"},{"stage":"done"}]},{"id":"cut","label":"小刚手上有口子","text":"小刚手上有口子，所以是他打碎的。","kind":"derived","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚手上有口子","role":"premise","reading":"小刚手上有口子","outside":false,"lean":"Cut w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"derived","at":0,"title":"这条场景里没说！","statements":[{"status":"derived","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":5,"leanMs":650},{"stage":"words","sit":"场景里可没说小刚手上有口子。妈妈只看了小明和小红的手，你是怎么知道的？","by":"ai"},{"stage":"done"}]},{"id":"gap","label":"只说了没口子","text":"小明和小红手上都没有口子，所以花瓶不是他们打碎的，那就是小刚。","kind":"gap","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"所以花瓶不是他们打碎的","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"gap","at":2,"title":"这一步推不出来！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"gap","fact":null,"holds":false},{"status":null,"fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说打碎花瓶会划破手","theorems":3,"leanMs":681},{"stage":"words","sit":"说不定就是小明打碎的。他捡碎片的时候特别小心，手上一点口子都没有。","by":"ai"},{"stage":"done"}]},{"id":"short","label":"补上打碎会划破手","text":"小明和小红手上都没有口子。谁打碎了花瓶，谁手上就会被划出口子。所以不是小明，也不是小红，那就是小刚。","kind":"short","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就会被划出口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明","role":"step","reading":"小明没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaoming","confused":false},{"said":"也不是小红","role":"step","reading":"小红没有打碎花瓶","outside":false,"lean":"¬ Broke w .xiaohong","confused":false},{"said":"那就是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"short","at":5,"title":"理由还不够！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":true},{"status":"ok","fact":"小红手上没有口子","holds":true},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":true},{"status":"ok","fact":null,"holds":true},{"status":"ok","fact":null,"holds":true},{"status":"short","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]}]},"conclHolds":false,"missing":"你没说花瓶是他们中的人打碎的","theorems":6,"leanMs":696},{"stage":"words","sit":"说不定是窗外的风把花瓶吹倒的，三个人谁都没碰过它。那小刚也是清白的。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"完整的推理","text":"小明和小红手上都没有口子，谁打碎了花瓶谁手上就有口子，所以不是小明也不是小红。花瓶是他们中的一个人打碎的，那就只能是小刚。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明和小红手上都没有口子","role":"premise","reading":"小明手上没有口子","outside":false,"lean":"¬ Cut w .xiaoming","confused":false},{"said":"小明和小红手上都没有口子","role":"premise","reading":"小红手上没有口子","outside":false,"lean":"¬ Cut w .xiaohong","confused":false},{"said":"谁打碎了花瓶谁手上就有口子","role":"premise","reading":"打碎了花瓶的人，手上都有口子","outside":false,"lean":"∀ p : Person, Broke w p → Cut w p","confused":false},{"said":"所以不是小明也不是小红","role":"step","reading":"小明没有打碎花瓶，小红也没有","outside":false,"lean":"¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong","confused":false},{"said":"花瓶是他们中的一个人打碎的","role":"premise","reading":"花瓶是他们三个人里的人打碎的","outside":false,"lean":"∃ p : Person, Broke w p","confused":false},{"said":"那就只能是小刚","role":"step","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"小明手上没有口子","holds":null},{"status":"ok","fact":"小红手上没有口子","holds":null},{"status":"ok","fact":"谁打碎了花瓶，谁手上就有口子","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"花瓶是他们中的一个人打碎的","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":7,"leanMs":714},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明和小红手上都没有口子\n    (h1 : ¬ Cut w .xiaoming)\n    -- 你说：小明和小红手上都没有口子\n    (h2 : ¬ Cut w .xiaohong)\n    -- 你说：谁打碎了花瓶谁手上就有口子\n    (h3 : ∀ p : Person, Broke w p → Cut w p)\n    -- 你说：花瓶是他们中的一个人打碎的\n    (h4 : ∃ p : Person, Broke w p)\n    : Broke w .xiaogang := by\n  -- 你说：所以不是小明也不是小红\n  have s1 : ¬ Broke w .xiaoming ∧ ¬ Broke w .xiaohong := by\n    exact ⟨fun hb => h1 (h3 _ hb), fun hb => h2 (h3 _ hb)⟩\n  -- 你说：那就只能是小刚\n  have s2 : Broke w .xiaogang := by\n    obtain ⟨p, hp⟩ := h4\n    cases p with\n    | xiaoming => exact absurd hp s1.1\n    | xiaohong => exact absurd hp s1.2\n    | xiaogang => exact hp\n  -- 所以：花瓶是小刚打碎的\n  exact s2","rounds":1,"proofText":"较真照你的话写了证明：谁打碎花瓶谁手上就有口子，小明手上没有口子，所以不是小明；小红也一样。花瓶是他们三个里的一个人打碎的，不是小明、不是小红，那就只能是小刚。","quip":"好吧，小明、小红的手都好好的，不是他们，那就只能是小刚。我服了。"},{"stage":"done"}]},{"id":"false","label":"是小明打碎的","text":"小明打碎了花瓶。","kind":"false","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明打碎了花瓶","role":"premise","reading":"花瓶是小明打碎的","outside":false,"lean":"Broke w .xiaoming","confused":false}],"reply":""},{"stage":"verdict","kind":"false","at":0,"title":"这条不对！","statements":[{"status":"false","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"broke","on":false,"text":"没打碎花瓶","icon":"vase"},{"attr":"cut","on":false,"text":"手上没口子","icon":"hand"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"broke","on":true,"text":"打碎了花瓶","icon":"vase"},{"attr":"cut","on":true,"text":"手上有口子","icon":"hand"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":772},{"stage":"words","sit":"小明手上一点口子都没有，可谁打碎了花瓶谁手上就有口子，所以不是他。","by":"ai"},{"stage":"done"}]},{"id":"circular","label":"直接说是小刚","text":"花瓶就是小刚打碎的。","kind":"circular","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"花瓶就是小刚打碎的","role":"premise","reading":"花瓶是小刚打碎的","outside":false,"lean":"Broke w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"circular","at":0,"title":"这就是你要我信的话呀！","statements":[{"status":"circular","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":6,"leanMs":655},{"stage":"words","sit":"“花瓶是小刚打碎的”，这不就是你要我信的话吗？拿它当理由，等于什么也没说。","by":"ai"},{"stage":"done"}]}]},{"id":"A2","no":27,"name":"公园","art":"park","scene":"星期天，小明、小红、小刚商量去公园。小红说：“小明去，我就去。”小刚说：“小红去，我就去。”他俩都说到做到。后来，小明去了公园。","original":"小刚一定去了公园。","conclusion":"小刚去了公园","aiSays":"我不信。小刚只说小红去他就去，又没提小明。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["小刚去不去，要看小红去没去。先想想：小红去了吗？","小红说“小明去，我就去”，小明又去了。那小红呢？","要说清三件事：小明去了；小明去，小红就去；小红去，小刚就去。再一步步推到小刚。"],"quipDefault":"好吧，小明去了，小红就去了；小红去了，小刚也就去了。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}],"worlds":8,"demo":[{"id":"like","label":"小刚最爱公园","text":"小刚最喜欢去公园了，他肯定去了。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚最喜欢去公园了","role":"premise","reading":"小刚最喜欢去公园了","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":294},{"stage":"words","sit":"谁喜欢公园，场景里一个字都没提。再说，喜欢去也不一定真去了呀。","by":"ai"},{"stage":"done"}]},{"id":"red","label":"小红去了","text":"小红去了公园，所以小刚也去了。","kind":"derived","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小红去了公园","role":"premise","reading":"小红去了公园","outside":false,"lean":"Went w .xiaohong","confused":false},{"said":"所以小刚也去了","role":"step","reading":"小刚去了公园","outside":false,"lean":"Went w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"derived","at":0,"title":"这条场景里没说！","statements":[{"status":"derived","fact":null,"holds":null},{"status":null,"fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":4,"leanMs":596},{"stage":"words","sit":"场景里可没直接说小红去了公园。你是怎么知道她去了的？","by":"ai"},{"stage":"done"}]},{"id":"gap","label":"跳过小红的话","text":"小明去了公园，所以小红也去了，那么小刚也去了。","kind":"gap","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明去了公园","role":"premise","reading":"小明去了公园","outside":false,"lean":"Went w .xiaoming","confused":false},{"said":"所以小红也去了","role":"step","reading":"小红去了公园","outside":false,"lean":"Went w .xiaohong","confused":false},{"said":"那么小刚也去了","role":"step","reading":"小刚去了公园","outside":false,"lean":"Went w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"gap","at":1,"title":"这一步推不出来！","statements":[{"status":"ok","fact":"小明去了公园","holds":true},{"status":"gap","fact":null,"holds":false},{"status":null,"fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]},{"id":"xiaohong","name":"小红","hl":true,"tags":[{"attr":"went","on":false,"text":"没去公园","icon":"tree"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"went","on":false,"text":"没去公园","icon":"tree"}]}]},"conclHolds":false,"missing":"你没说小明去小红就去","theorems":2,"leanMs":592},{"stage":"words","sit":"说不定小明去了，小红却临时有事，待在家里没去。","by":"ai"},{"stage":"done"}]},{"id":"short","label":"补上小红的话","text":"小明去了公园。小红说小明去她就去，所以小红也去了。所以小刚也去了。","kind":"short","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明去了公园","role":"premise","reading":"小明去了公园","outside":false,"lean":"Went w .xiaoming","confused":false},{"said":"小红说小明去她就去","role":"premise","reading":"小明去，小红就去","outside":false,"lean":"Went w .xiaoming → Went w .xiaohong","confused":false},{"said":"所以小红也去了","role":"step","reading":"小红去了公园","outside":false,"lean":"Went w .xiaohong","confused":false},{"said":"所以小刚也去了","role":"step","reading":"小刚去了公园","outside":false,"lean":"Went w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"short","at":3,"title":"理由还不够！","statements":[{"status":"ok","fact":"小明去了公园","holds":true},{"status":"ok","fact":"小明去，小红就去","holds":true},{"status":"ok","fact":null,"holds":true},{"status":"short","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"went","on":false,"text":"没去公园","icon":"tree"}]}]},"conclHolds":false,"missing":"你没说小红去小刚就去","theorems":4,"leanMs":591},{"stage":"words","sit":"说不定小红去了，小刚却临时变卦，一个人在家看电视。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"完整的推理","text":"小明去了公园。小红说小明去她就去，所以小红也去了。小刚说小红去他就去，所以小刚也去了。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明去了公园","role":"premise","reading":"小明去了公园","outside":false,"lean":"Went w .xiaoming","confused":false},{"said":"小红说小明去她就去","role":"premise","reading":"小明去，小红就去","outside":false,"lean":"Went w .xiaoming → Went w .xiaohong","confused":false},{"said":"所以小红也去了","role":"step","reading":"小红去了公园","outside":false,"lean":"Went w .xiaohong","confused":false},{"said":"小刚说小红去他就去","role":"premise","reading":"小红去，小刚就去","outside":false,"lean":"Went w .xiaohong → Went w .xiaogang","confused":false},{"said":"所以小刚也去了","role":"step","reading":"小刚去了公园","outside":false,"lean":"Went w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"小明去了公园","holds":null},{"status":"ok","fact":"小明去，小红就去","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"小红去，小刚就去","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":6,"leanMs":616},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明去了公园\n    (h1 : Went w .xiaoming)\n    -- 你说：小红说小明去她就去\n    (h2 : Went w .xiaoming → Went w .xiaohong)\n    -- 你说：小刚说小红去他就去\n    (h3 : Went w .xiaohong → Went w .xiaogang)\n    : Went w .xiaogang := by\n  -- 你说：所以小红也去了\n  have s1 : Went w .xiaohong := by\n    exact h2 h1\n  -- 你说：所以小刚也去了\n  have s2 : Went w .xiaogang := by\n    exact h3 s1\n  -- 所以：小刚去了公园\n  exact s2","rounds":1,"proofText":"较真照你的话写了证明：小明去了；小明去，小红就去，所以小红去了；小红去，小刚就去，所以小刚也去了。","quip":"好吧，一个跟着一个，小刚跑不掉了。我服了。"},{"stage":"done"}]},{"id":"false","label":"小明没去","text":"小明没去公园。","kind":"false","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明没去公园","role":"premise","reading":"小明没去公园","outside":false,"lean":"¬ Went w .xiaoming","confused":false}],"reply":""},{"stage":"verdict","kind":"false","at":0,"title":"这条不对！","statements":[{"status":"false","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":true,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]},{"id":"xiaogang","name":"小刚","hl":false,"tags":[{"attr":"went","on":true,"text":"去了公园","icon":"tree"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":617},{"stage":"words","sit":"场景里说得清清楚楚：后来小明去了公园。","by":"ai"},{"stage":"done"}]}]},{"id":"A3","no":28,"name":"上学路上","art":"bus","scene":"早上下大雨。小明、小红、小刚去上学，每个人不是坐公交，就是骑车。公交在路上堵了半个小时，坐公交的人都迟到了；雨太大，骑车骑不快，骑车的人也都迟到了。","original":"小刚今天肯定迟到了。","conclusion":"小刚迟到了","aiSays":"我不信。你又不知道小刚是怎么来的。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["小刚是坐公交还是骑车，场景里确实没说。不知道也没关系。","换个思路：小刚要是坐公交，会怎么样？要是骑车呢？","要说清三件事：小刚不是坐公交就是骑车；坐公交的都迟到了；骑车的也都迟到了。"],"quipDefault":"好吧，不管小刚怎么来，都躲不过这场雨。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}],"worlds":64,"demo":[{"id":"far","label":"小刚家最远","text":"小刚家离学校最远，他肯定迟到了。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚家离学校最远","role":"premise","reading":"小刚家离学校最远","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":811},{"stage":"words","sit":"谁家远谁家近，场景里没说。再说家远的人早点出门，也不一定迟到呀。","by":"ai"},{"stage":"done"}]},{"id":"bus","label":"小刚坐公交","text":"小刚是坐公交来的，坐公交的都迟到了，所以小刚迟到了。","kind":"unsure","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚是坐公交来的","role":"premise","reading":"小刚是坐公交来的","outside":false,"lean":"Bus w .xiaogang","confused":false},{"said":"坐公交的都迟到了","role":"premise","reading":"坐公交的人都迟到了","outside":false,"lean":"∀ p : Person, Bus w p → Late w p","confused":false},{"said":"所以小刚迟到了","role":"step","reading":"小刚迟到了","outside":false,"lean":"Late w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"unsure","at":0,"title":"这条不一定！","statements":[{"status":"unsure","fact":null,"holds":false},{"status":null,"fact":null,"holds":true},{"status":null,"fact":null,"holds":true}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":672},{"stage":"words","sit":"你怎么知道小刚坐的是公交？说不定他是骑车来的。","by":"ai"},{"stage":"done"}]},{"id":"short","label":"只说了公交","text":"坐公交的人都迟到了，所以小刚迟到了。","kind":"short","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"坐公交的人都迟到了","role":"premise","reading":"坐公交的人都迟到了","outside":false,"lean":"∀ p : Person, Bus w p → Late w p","confused":false},{"said":"所以小刚迟到了","role":"step","reading":"小刚迟到了","outside":false,"lean":"Late w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"short","at":1,"title":"理由还不够！","statements":[{"status":"ok","fact":"坐公交的人都迟到了","holds":true},{"status":"short","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":false,"text":"没迟到","icon":"clock"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":false,"text":"没迟到","icon":"clock"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":false,"text":"没迟到","icon":"clock"}]}]},"conclHolds":false,"missing":"你没说骑车的也迟到了","theorems":2,"leanMs":707},{"stage":"words","sit":"说不定小刚是骑车来的，雨再大他也骑得飞快，一点没迟到。","by":"ai"},{"stage":"done"}]},{"id":"all","label":"大家都迟到了","text":"大家都迟到了，所以小刚也迟到了。","kind":"circular","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"大家都迟到了","role":"premise","reading":"三个人都迟到了","outside":false,"lean":"∀ p : Person, Late w p","confused":false},{"said":"所以小刚也迟到了","role":"step","reading":"小刚迟到了","outside":false,"lean":"Late w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"circular","at":0,"title":"这就是你要我信的话呀！","statements":[{"status":"circular","fact":null,"holds":null},{"status":null,"fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":5,"leanMs":745},{"stage":"words","sit":"“大家都迟到了”，那不就包括小刚吗？这正是你要我信的话，换个说法而已。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"两种都迟到","text":"小刚不是坐公交就是骑车来的。坐公交的都迟到了，骑车的也都迟到了，所以小刚肯定迟到了。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚不是坐公交就是骑车来的","role":"premise","reading":"小刚不是坐公交，就是骑车","outside":false,"lean":"Bus w .xiaogang ∨ ¬ Bus w .xiaogang","confused":false},{"said":"坐公交的都迟到了","role":"premise","reading":"坐公交的人都迟到了","outside":false,"lean":"∀ p : Person, Bus w p → Late w p","confused":false},{"said":"骑车的也都迟到了","role":"premise","reading":"骑车的人都迟到了","outside":false,"lean":"∀ p : Person, ¬ Bus w p → Late w p","confused":false},{"said":"所以小刚肯定迟到了","role":"step","reading":"小刚迟到了","outside":false,"lean":"Late w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"每个人不是坐公交，就是骑车","holds":null},{"status":"ok","fact":"坐公交的人都迟到了","holds":null},{"status":"ok","fact":"骑车的人也都迟到了","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":5,"leanMs":779},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小刚不是坐公交就是骑车来的\n    (h1 : Bus w .xiaogang ∨ ¬ Bus w .xiaogang)\n    -- 你说：坐公交的都迟到了\n    (h2 : ∀ p : Person, Bus w p → Late w p)\n    -- 你说：骑车的也都迟到了\n    (h3 : ∀ p : Person, ¬ Bus w p → Late w p)\n    : Late w .xiaogang := by\n  -- 你说：所以小刚肯定迟到了\n  have s1 : Late w .xiaogang := by\n    rcases h1 with hb | hb\n    · exact h2 _ hb\n    · exact h3 _ hb\n  -- 所以：小刚迟到了\n  exact s1","rounds":1,"proofText":"较真照你的话写了证明：小刚要么坐公交，要么骑车。坐公交的都迟到了，骑车的也都迟到了，两种情况小刚都迟到了。","quip":"好吧，不管小刚怎么来，都躲不过这场雨。我服了。"},{"stage":"done"}]},{"id":"false","label":"小刚没迟到","text":"小刚没有迟到。","kind":"false","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚没有迟到","role":"premise","reading":"小刚没迟到","outside":false,"lean":"¬ Late w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"false","at":0,"title":"这条不对！","statements":[{"status":"false","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"bus","on":false,"text":"骑车","icon":"bike"},{"attr":"late","on":true,"text":"迟到了","icon":"clock"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":718},{"stage":"words","sit":"场景里说了，坐公交的迟到了，骑车的也迟到了。小刚怎么来都得迟到。","by":"ai"},{"stage":"done"}]}]},{"id":"A4","no":29,"name":"蛋糕","art":"cake","scene":"桌上的蛋糕少了一块，是小明、小红、小刚里的一个人偷吃的。妈妈问是谁吃的。小明说：“是小红吃的。”小红说：“不是我吃的。”小刚说：“不是我吃的。”后来发现，三个人里只有一个人说了真话。","original":"蛋糕是小刚偷吃的。","conclusion":"蛋糕是小刚偷吃的","aiSays":"我不信。小刚自己都说不是他吃的。","task":"用你自己的话写理由，说服较真。可以一步一步推，用“所以”连起来。","placeholder":"写下你的理由，可以一步步推：……，所以……","maxLen":200,"hints":["小刚说不是他吃的，可三个人里只有一个人说了真话，他说的不一定是真话。","看小明和小红的话：一个说是小红吃的，一个说不是小红吃的。这两句话里，一定正好一句真、一句假。","那唯一说真话的人在小明和小红里，小刚说的就是假话。小刚说“不是我吃的”是假话，说明什么？"],"quipDefault":"好吧，小刚这句“不是我吃的”，偏偏是句假话。我服了。","people":[{"id":"xiaoming","name":"小明"},{"id":"xiaohong","name":"小红"},{"id":"xiaogang","name":"小刚"}],"worlds":64,"demo":[{"id":"cream","label":"小刚嘴上有奶油","text":"小刚嘴上有奶油，肯定是他吃的。","kind":"outside","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚嘴上有奶油","role":"premise","reading":"小刚嘴上有奶油","outside":true,"lean":"","confused":false}],"reply":""},{"stage":"verdict","kind":"outside","at":0,"title":"场景里没这回事！","statements":[{"status":"outside","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":0,"leanMs":313},{"stage":"words","sit":"谁嘴上有奶油，场景里可没说。你是不是自己想象的？","by":"ai"},{"stage":"done"}]},{"id":"trust","label":"信了小刚的话","text":"小刚说不是他吃的，所以不是小刚。","kind":"stepfalse","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚说不是他吃的","role":"premise","reading":"小刚说：“不是我吃的。”","outside":false,"lean":"Honest w .xiaogang ↔ ¬ Ate w .xiaogang","confused":false},{"said":"所以不是小刚","role":"step","reading":"蛋糕不是小刚偷吃的","outside":false,"lean":"¬ Ate w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"stepfalse","at":1,"title":"这一步不对！","statements":[{"status":"ok","fact":"小刚说：“不是我吃的。”","holds":true},{"status":"stepfalse","fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"ate","on":false,"text":"没偷吃","icon":"cake"},{"attr":"honest","on":false,"text":"说了假话","icon":"say"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"ate","on":false,"text":"没偷吃","icon":"cake"},{"attr":"honest","on":true,"text":"说了真话","icon":"say"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"ate","on":true,"text":"偷吃了蛋糕","icon":"cake"},{"attr":"honest","on":false,"text":"说了假话","icon":"say"}]}]},"conclHolds":true,"missing":null,"theorems":2,"leanMs":661},{"stage":"words","sit":"三个人里只有一个人说了真话，小刚说的偏偏是假话。他的话可不能全信。","by":"ai"},{"stage":"done"}]},{"id":"lie","label":"小刚说了假话","text":"小刚说的是假话，所以是他吃的。","kind":"derived","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚说的是假话","role":"premise","reading":"小刚说的是假话","outside":false,"lean":"¬ Honest w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"derived","at":0,"title":"这条场景里没说！","statements":[{"status":"derived","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":6,"leanMs":695},{"stage":"words","sit":"场景里可没直接说小刚说的是假话。你是怎么知道的？","by":"ai"},{"stage":"done"}]},{"id":"gap","label":"只看小刚的话","text":"小刚说不是他吃的。只有一个人说了真话，所以小刚说的是假话，所以是小刚吃的。","kind":"gap","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小刚说不是他吃的","role":"premise","reading":"小刚说：“不是我吃的。”","outside":false,"lean":"Honest w .xiaogang ↔ ¬ Ate w .xiaogang","confused":false},{"said":"只有一个人说了真话","role":"premise","reading":"只有一个人说了真话","outside":false,"lean":"∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p","confused":false},{"said":"所以小刚说的是假话","role":"step","reading":"小刚说的是假话","outside":false,"lean":"¬ Honest w .xiaogang","confused":false},{"said":"所以是小刚吃的","role":"step","reading":"蛋糕是小刚偷吃的","outside":false,"lean":"Ate w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"gap","at":2,"title":"这一步推不出来！","statements":[{"status":"ok","fact":"小刚说：“不是我吃的。”","holds":true},{"status":"ok","fact":"三个人里只有一个人说了真话","holds":true},{"status":"gap","fact":null,"holds":false},{"status":null,"fact":null,"holds":false}],"board":{"people":[{"id":"xiaoming","name":"小明","hl":false,"tags":[{"attr":"ate","on":true,"text":"偷吃了蛋糕","icon":"cake"},{"attr":"honest","on":false,"text":"说了假话","icon":"say"}]},{"id":"xiaohong","name":"小红","hl":false,"tags":[{"attr":"ate","on":false,"text":"没偷吃","icon":"cake"},{"attr":"honest","on":false,"text":"说了假话","icon":"say"}]},{"id":"xiaogang","name":"小刚","hl":true,"tags":[{"attr":"ate","on":false,"text":"没偷吃","icon":"cake"},{"attr":"honest","on":true,"text":"说了真话","icon":"say"}]}]},"conclHolds":false,"missing":"你没说小红说了什么","theorems":3,"leanMs":680},{"stage":"words","sit":"说不定是小明吃的。那小刚说“不是我吃的”就是真话，他就是那个唯一说真话的人。","by":"ai"},{"stage":"done"}]},{"id":"pass","label":"完整的推理","text":"小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。","kind":"pass","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"小明说是小红吃的","role":"premise","reading":"小明说：“是小红吃的。”","outside":false,"lean":"Honest w .xiaoming ↔ Ate w .xiaohong","confused":false},{"said":"小红说不是她吃的","role":"premise","reading":"小红说：“不是我吃的。”","outside":false,"lean":"Honest w .xiaohong ↔ ¬ Ate w .xiaohong","confused":false},{"said":"所以他俩里正好有一个人说了真话","role":"step","reading":"小明和小红正好一个说了真话","outside":false,"lean":"Honest w .xiaoming ↔ ¬ Honest w .xiaohong","confused":false},{"said":"只有一个人说了真话","role":"premise","reading":"只有一个人说了真话","outside":false,"lean":"∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p","confused":false},{"said":"所以小刚说的是假话","role":"step","reading":"小刚说的是假话","outside":false,"lean":"¬ Honest w .xiaogang","confused":false},{"said":"小刚说不是他吃的","role":"premise","reading":"小刚说：“不是我吃的。”","outside":false,"lean":"Honest w .xiaogang ↔ ¬ Ate w .xiaogang","confused":false},{"said":"所以就是小刚吃的","role":"step","reading":"蛋糕是小刚偷吃的","outside":false,"lean":"Ate w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"pass","at":null,"title":"说服了！","statements":[{"status":"ok","fact":"小明说：“是小红吃的。”","holds":null},{"status":"ok","fact":"小红说：“不是我吃的。”","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"三个人里只有一个人说了真话","holds":null},{"status":"ok","fact":null,"holds":null},{"status":"ok","fact":"小刚说：“不是我吃的。”","holds":null},{"status":"ok","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":8,"leanMs":800},{"stage":"proof","by":"ai","lean":"/-- 较真照你的话写的证明 -/\ntheorem persuade (w : W)\n    -- 你说：小明说是小红吃的\n    (h1 : Honest w .xiaoming ↔ Ate w .xiaohong)\n    -- 你说：小红说不是她吃的\n    (h2 : Honest w .xiaohong ↔ ¬ Ate w .xiaohong)\n    -- 你说：只有一个人说了真话\n    (h3 : ∃ p : Person, Honest w p ∧ ∀ q : Person, Honest w q → q = p)\n    -- 你说：小刚说不是他吃的\n    (h4 : Honest w .xiaogang ↔ ¬ Ate w .xiaogang)\n    : Ate w .xiaogang := by\n  -- 你说：所以他俩里正好有一个人说了真话\n  have s1 : Honest w .xiaoming ↔ ¬ Honest w .xiaohong := by\n    rw [h1, h2]\n    exact ⟨fun ha hn => hn ha, fun hn => Classical.byContradiction hn⟩\n  -- 你说：所以小刚说的是假话\n  have s2 : ¬ Honest w .xiaogang := by\n    intro hg\n    obtain ⟨p, hp, hu⟩ := h3\n    have hpg := hu _ hg\n    subst hpg\n    by_cases hm : Honest w .xiaoming\n    · exact absurd (hu _ hm) (by decide)\n    · exact absurd (hu _ (Classical.byContradiction fun hh => hm (s1.mpr hh))) (by decide)\n  -- 你说：所以就是小刚吃的\n  have s3 : Ate w .xiaogang := by\n    exact Classical.byContradiction fun ha => s2 (h4.mpr ha)\n  -- 所以：蛋糕是小刚偷吃的\n  exact s3","rounds":1,"proofText":"较真照你的话写了证明：小明和小红的话正好相反，一定一真一假；只有一个人说真话，所以小刚说的是假话；他说“不是我吃的”是假话，那就是他吃的。","quip":"好吧，小刚这句“不是我吃的”，偏偏是句假话。我服了。"},{"stage":"done"}]},{"id":"circular","label":"直接说是小刚","text":"就是小刚偷吃的。","kind":"circular","events":[{"stage":"read"},{"stage":"formal","statements":[{"said":"就是小刚偷吃的","role":"premise","reading":"蛋糕是小刚偷吃的","outside":false,"lean":"Ate w .xiaogang","confused":false}],"reply":""},{"stage":"verdict","kind":"circular","at":0,"title":"这就是你要我信的话呀！","statements":[{"status":"circular","fact":null,"holds":null}],"board":null,"conclHolds":null,"missing":null,"theorems":7,"leanMs":694},{"stage":"words","sit":"“是小刚偷吃的”，这不就是你要我信的话吗？拿它当理由可不行。","by":"ai"},{"stage":"done"}]}]}],"text":{"tag":"AI 关","origLabel":"你说","checkLabel":"说服较真","readingTitle":"较真是这么理解你的话的：","kinds":{"nothing":{"title":"较真没听懂","summary":"用你自己的话写理由：先说场景里说过的事，再用“所以”一步步推。"},"noreason":{"title":"理由呢？","summary":"你只说了结论，没说为什么。用“因为……所以……”把理由写出来。"},"outside":{"title":"场景里没这回事！","summary":"较真只认场景里说过的事。把这句换掉再试试。"},"false":{"title":"这条不对！","lead":"可是实际上：","summary":"理由得是真的，较真才认。把这句改掉再试试。"},"unsure":{"title":"这条不一定！","lead":"说不定是这样：","summary":"场景里没说过这件事，它可能成立，也可能不成立。理由得是确实知道的事。"},"derived":{"title":"这条场景里没说！","summary":"理由得是场景里直接说过的事。这句要是你推出来的，就把怎么推的也写出来，用“所以”连起来。"},"circular":{"title":"这就是你要我信的话呀！","summary":"拿结论当理由可不行。要从场景里说过的事一步步推到它。"},"stepfalse":{"title":"这一步不对！","lead":"可是实际上：","summary":"这一步推出来的话和场景对不上。看看是哪里想岔了。"},"gap":{"title":"这一步推不出来！","then":"那就可能是这样：","summary":"这种情况下，这一步前面的话全都成立，这一步却不成立。把没说的那件事补上再试试。"},"short":{"title":"理由还不够！","then":"那就可能是这样：","summary":"这种情况下，你说的话全都成立，结论却不成立。把没说的那件事补上再试试。"},"confused":{"title":"较真没看懂这句","summary":"换个说法再试试：一句只说一件事，说得越直白越好。"},"pass":{"title":"说服了！"}},"leanLegend":"∀ 读作“每一个”，∃ 读作“有一个”，¬ 读作“不”，∧ 读作“并且”，∨ 读作“或者”，→ 读作“如果……就……”。"}};</script>
 <script>
-// 《较真》AI 关样品页的界面（不用框架）。数据在 window.JZ_AI，打包时由 build/build-ai.mjs 写进来。
+// 《较真》AI 关的界面（第四章，第 26 关起，不用框架）。数据在 window.JZ_AI，打包时由 build/build-ai.mjs 写进来：
+//   levels（每关的场景、提示、演示的几句话……）、text（判定的标题和说明）。
 // 网页里有 <meta name="jz-ai" content="接口地址"> 时（服务器放这个页面时自动加上：本机的 server/server.mjs 加 /api/ai，
 // play.s2i2.si 上加 /jiaozhen/api/ai），玩家写的理由发给服务器：
 //   较真（Claude）翻成 Lean，Lean 判定、复查，结果一段段流回来（NDJSON，见 server/ai/persuade.mjs），这里边收边画。
 // 没有这个 meta 时（双击打开的文件、claude.ai 上的页面）是演示版：只能试几句事先跑好的话，较真的话也是事先写好的。
+// 网页里有 <meta name="jz-home" content="主游戏的地址"> 时（和主游戏放在一起时加，play.s2i2.si 上是 /jiaozhen/），
+// 左上角有回到开始页的按钮，最后一关过了点“看看成绩”回主游戏的结束页（地址后面加 #end）。没有就只在这一页里玩。
+// 打开哪一关：地址里有 ?l=关卡 id 就开那一关，不然开第一个还没过、也没跳过的关（都玩完了就开第一关）。
+// 成绩记在浏览器里（jiaozhen_ai_rec，格式见下面的 newLevel），主游戏的结束页读它，把 AI 关也列进成绩和“复制结果”。
 // 玩家写的字一律用 textContent 放进页面，不当 HTML。
 (function () {
   'use strict';
-  var D = window.JZ_AI, L = D.level, T = D.text, K = T.kinds;
+  var D = window.JZ_AI, T = D.text, K = T.kinds, LEVELS = D.levels;
   var meta = document.querySelector('meta[name="jz-ai"]');
   var API = meta && meta.getAttribute('content');
   var DEMO = !API;
+  var homeMeta = document.querySelector('meta[name="jz-home"]');
+  var HOME = (homeMeta && homeMeta.getAttribute('content')) || '';
 
   // ---------- 小工具 ----------
   function h(tag, attrs, kids) {
@@ -172,6 +189,46 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     } catch (e) { /* 不让存就算了，旧的留着 */ }
   })();
   var norm = function (s) { return String(s || '').replace(/\s+/g, ''); };
+  var still = function () { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); };
+
+  // ---------- 成绩（jiaozhen_ai_rec）----------
+  // { v: 1, levels: { 关卡 id: { t0 第一次进关, tEnd 过关或跳过的时间（毫秒）, attempts 交了几次（判出结果的才算）, hints 看了几条提示,
+  //   passed, skipped, log: ['玩家写的话（截短）✓' 或 '……✗理由还不够'] } } }
+  // 主游戏（build/build-d.mjs 的 JZNEXT）只读它，“换下一位试玩者”时连同 jiaozhen_ai_ 开头的别的键一起删掉。
+  var RKEY = 'jiaozhen_ai_rec';
+  function newLevel() { return { t0: null, tEnd: null, attempts: 0, hints: 0, passed: false, skipped: false, log: [] }; }
+  function readRec() {
+    var r = null;
+    try { r = JSON.parse(load(RKEY) || 'null'); } catch (e) { r = null; }
+    if (!r || typeof r !== 'object' || !r.levels || typeof r.levels !== 'object') r = { v: 1, levels: {} };
+    // 2026-12-19 以前只记了过没过（jiaozhen_ai_passed_<关> = '1'）：搬进来，再删掉
+    LEVELS.forEach(function (L) {
+      var k = 'jiaozhen_ai_passed_' + L.id;
+      if (load(k) === '1') { lvOf(r, L.id).passed = true; store(k, null); store(RKEY, JSON.stringify(r)); }
+    });
+    return r;
+  }
+  function lvOf(r, id) {
+    var x = r.levels[id];
+    if (!x || typeof x !== 'object') x = r.levels[id] = newLevel();
+    if (!Array.isArray(x.log)) x.log = [];
+    return x;
+  }
+  function rec(id) { return lvOf(readRec(), id); }
+  // 改一关的成绩：每次都重新读一遍（主游戏在别的标签页里可能清掉了），改完存回去
+  function upd(id, fn) { var r = readRec(); fn(lvOf(r, id)); store(RKEY, JSON.stringify(r)); }
+  function isDone(id) { var x = rec(id); return !!(x.passed || x.skipped); }
+  function clip(s, n) { var t = String(s || '').replace(/[\s；;]+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+  // 匿名编号：和主游戏用同一个（主游戏的记录 jiaozhen_d_v2 里的 sid），后台就能把一个人的 AI 关作答和前 25 关对上；
+  // 主游戏还没有编号时（比如直接打开这一页）用自己的 jiaozhen_ai_sid
+  var SID_OK = /^[A-Za-z0-9_-]{8,80}$/;
+  function sid() {
+    try { var m = JSON.parse(load('jiaozhen_d_v2') || 'null'); if (m && typeof m.sid === 'string' && SID_OK.test(m.sid)) return m.sid; } catch (e) { /* 读不出来就用自己的 */ }
+    var s = load('jiaozhen_ai_sid');
+    if (!s || !SID_OK.test(s)) { s = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('jiaozhen_ai_sid', s); }
+    return s;
+  }
 
   // ---------- 图 ----------
   var FACES = {
@@ -201,11 +258,25 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
       '<circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"/><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"/>' +
       '<path d="' + hr.d + '" fill="' + hr.f + '" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>');
   }
+  // 情况图上每件事的小图标（src/levels-ai.mjs 里 attrs 的 icon；不成立时用 iconOff，没写就同一个）
   var ICON = {
     vase: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 1.8 H10.5 M6.3 1.8 V4 C3.8 5 3.2 8.6 4.3 11.2 C5 13 6.2 14.2 8 14.2 C9.8 14.2 11 13 11.7 11.2 C12.8 8.6 12.2 5 9.7 4 V1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     hand: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 14 V6.2 a1.1 1.1 0 0 1 2.2 0 V8.6 V3.6 a1.1 1.1 0 0 1 2.2 0 V8.4 V4.6 a1.1 1.1 0 0 1 2.2 0 V10 Q11.2 14 8.2 14 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    tree: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="6.2" r="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.6 V14.6 M5.2 14.6 H10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    bus: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2.4" y="2.2" width="11.2" height="9.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 7.2 H13.6" stroke="currentColor" stroke-width="1.4"/><circle cx="5.3" cy="13.4" r="1.3" fill="currentColor"/><circle cx="10.7" cy="13.4" r="1.3" fill="currentColor"/></svg>',
+    bike: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="3.8" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12.2" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.8 11 L6.4 5.6 H10.6 L12.2 11 M6.4 5.6 L8.4 11 L10.6 5.6 M5.4 3.8 H7.6 M10.6 5.6 L10 3.6 H11.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.4 V8 L10.6 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cake: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 14 V8.6 L13.8 5.6 V14 Z M2.2 8.6 L9.4 3 L13.8 5.6 M2.2 11.2 L13.8 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    say: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 3 H13.8 V10.6 H7.4 L4.4 13.4 V10.6 H2.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   };
-  var BROKEN_VASE = '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  // 场景卡片上人物旁边的小图（每关的 art）
+  var ART = {
+    park: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M15 26 V17" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/><path d="M15 3 C21 3 24 7.5 23.2 11.5 C25.5 13.5 24 18 19.5 17.6 H10.5 C6 18 4.5 13.5 6.8 11.5 C6 7.5 9 3 15 3 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3 26.5 H27" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/></svg>',
+    bus: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M8 1.5 L6.8 4.5 M15 1 L13.8 4 M22 1.5 L20.8 4.5" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/><rect x="4" y="8" width="22" height="14" rx="3" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><path d="M4 14.5 H26 M11.3 8 V14.5 M18.6 8 V14.5" stroke="#1E1E1E" stroke-width="1.6"/><circle cx="9.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/></svg>',
+    cake: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M3.5 25 V15.5 L26.5 10 V25 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 20 L26.5 16" stroke="#1E1E1E" stroke-width="1.6"/><path d="M3.5 15.5 L17.5 5 L26.5 10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><circle cx="17.8" cy="4" r="2.3" fill="#D23F24" stroke="#1E1E1E" stroke-width="1.6"/></svg>',
+    vase: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+  var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var STAMP = '<div class="jz-stamp"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"/><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 60) scale(.86) translate(-60 -60)"><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></g></svg></div>';
   function dots() { return h('span', { class: 'jz-dots', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]); }
   function wait(text) { return h('div', { class: 'jz-wait jz-fade' }, [text, dots()]); }
@@ -219,92 +290,150 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     gap: ['✗ 推不出来', 'is-no'], short: ['✗ 推不出来', 'is-no'], confused: ['？没看懂', 'is-q'],
   };
 
-  // ---------- 状态 ----------
-  var S = { hints: 0, busy: false, passed: load('jiaozhen_ai_passed_' + L.id) === '1', sheet: null, timers: [], showLean: false, status: null };
-  var sid = load('jiaozhen_ai_sid');
-  if (!sid) { sid = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('jiaozhen_ai_sid', sid); }
-
-  // ---------- 关卡页 ----------
+  // ---------- 页面 ----------
   var app = h('div', { class: 'jz-app' });
-  var main = h('div', { class: 'jz-main' });
-  var noEl = h('div', { class: 'jz-no', title: '第 ' + L.no + ' 关' });
-  function paintNo() { noEl.textContent = S.passed ? '✓' : String(L.no); noEl.className = 'jz-no' + (S.passed ? ' is-done' : ''); noEl.setAttribute('aria-label', S.passed ? '这一关过了' : '第 ' + L.no + ' 关'); }
-  paintNo();
-  main.appendChild(h('div', { class: 'jz-top' }, [
-    h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), noEl]));
-  var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
-  folk.appendChild(art(BROKEN_VASE));
-  main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
-  main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
-  main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
-  main.appendChild(h('p', { class: 'jz-task', text: L.task }));
-
-  var ta = h('textarea', { id: 'jz-text', rows: '4', maxlength: String(L.maxLen), placeholder: L.placeholder, 'aria-label': '你的理由', spellcheck: 'false' });
-  ta.value = load('jiaozhen_ai_draft_' + L.id) || '';
-  var cnt = h('span', { class: 'cnt' });
-  var msg = h('p', { class: 'jz-msg', role: 'status', hidden: true });
-  main.appendChild(h('div', { class: 'jz-write' }, [
-    h('label', { class: 'lbl', for: 'jz-text', text: '因为' }), ta,
-    h('div', { class: 'tail' }, [h('span', { class: 't', text: '所以，' + L.conclusion + '。' }), cnt]), msg]));
-
-  var hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
-  main.appendChild(hintBox);
-
-  var chips = [];
-  if (DEMO) {
-    chips = D.demo.map(function (d) {
-      return h('button', { type: 'button', class: 'jz-chip', text: d.label, onclick: function () { ta.value = d.text; onText(); ta.focus(); } });
-    });
-    main.appendChild(h('div', { class: 'jz-try' }, [h('div', { class: 'h', text: '试试这些写法：' }), h('div', { class: 'jz-chips' }, chips)]));
-    main.appendChild(h('p', { class: 'jz-note', text: '这是演示版：只能试上面几种写法，较真的话是事先写好的，判定是事先用 Lean 算好、查过的。放到服务器上，较真（Claude）会现场读你自己写的话，Lean 现场检查。' }));
-  } else {
-    main.appendChild(h('p', { class: 'jz-note', text: '你写的理由会发给 Claude（Anthropic 的 AI）来读，也会记下来用来改进游戏。对错由 Lean 检查。' }));
-  }
-  var modeNote = h('p', { class: 'jz-note', hidden: true });
-  main.appendChild(modeNote);
-
-  var goBtn = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1', text: T.checkLabel, onclick: submit });
-  var hintBtn = h('button', { type: 'button', class: 'a-btn', onclick: hint });
-  var clearBtn = h('button', { type: 'button', class: 'a-btn', text: '清空', onclick: function () { ta.value = ''; onText(); ta.focus(); } });
-  app.appendChild(main);
-  app.appendChild(h('div', { class: 'jz-bar' }, [goBtn, hintBtn, clearBtn]));
   document.getElementById('app').appendChild(app);
+  var showLean = false; // “看看较真翻成的 Lean”展开过就一直展开
+  var status = null;    // 服务器那边能不能用（/status）
+  var modeNote = null;  // 模拟模式、没接好时的说明（每关都放）
+  var S = null;         // 这一关的状态
+  var ui = null;        // 这一关的界面元素
+  var idx = function (L) { return LEVELS.indexOf(L); };
+  var byId = function (id) { return LEVELS.filter(function (L) { return L.id === id; })[0] || null; };
+  var nextOf = function (L) { return LEVELS[idx(L) + 1] || null; };
+  var firstOpen = function () { return LEVELS.filter(function (L) { return !isDone(L.id); })[0] || null; };
 
-  function grow() { ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
+  function show(L) {
+    if (S) quit();
+    var R = rec(L.id);
+    S = { L: L, hints: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status };
+    upd(L.id, function (x) { if (!x.t0) x.t0 = Date.now(); });
+    document.title = '较真 · 第 ' + L.no + ' 关：' + L.name + '（' + T.tag + '）';
+    if (/^https?:$/.test(location.protocol) && LEVELS.length > 1) {
+      try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(L.id)); } catch (e) { /* 改不了地址就算了 */ }
+    }
+    empty(app);
+    var main = h('div', { class: 'jz-main' });
+    ui = { main: main };
+
+    // 标题行：回到开始页、第几关、这一章的进度点
+    var back = HOME ? h('a', { class: 'jz-back', href: HOME, 'aria-label': '回到开始页' }, [art(BACK)]) : null;
+    ui.prog = h('ol', { class: 'jz-prog', 'aria-label': '关卡进度：第 ' + L.no + ' 关，' + T.tag + '共 ' + LEVELS.length + ' 关' });
+    paintProg();
+    main.appendChild(h('div', { class: 'jz-top' }, [back,
+      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), ui.prog]));
+
+    var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
+    if (ART[L.art]) folk.appendChild(art(ART[L.art]));
+    main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
+    main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
+    main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
+    main.appendChild(h('p', { class: 'jz-task', text: L.task }));
+
+    var ta = ui.ta = h('textarea', { id: 'jz-text', rows: '4', maxlength: String(L.maxLen), placeholder: L.placeholder, 'aria-label': '你的理由', spellcheck: 'false' });
+    ta.value = load('jiaozhen_ai_draft_' + L.id) || '';
+    ui.cnt = h('span', { class: 'cnt' });
+    ui.msg = h('p', { class: 'jz-msg', role: 'status', hidden: true });
+    main.appendChild(h('div', { class: 'jz-write' }, [
+      h('label', { class: 'lbl', for: 'jz-text', text: '因为' }), ta,
+      h('div', { class: 'tail' }, [h('span', { class: 't', text: '所以，' + L.conclusion + '。' }), ui.cnt]), ui.msg]));
+
+    ui.hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
+    main.appendChild(ui.hintBox);
+    // 交了三次还没说服：可以跳过（和前三章一样）
+    ui.skip = h('button', { type: 'button', class: 'a-link jz-skip jz-fade', text: '卡住了？跳过这一关', hidden: true, onclick: skip });
+    main.appendChild(ui.skip);
+
+    ui.chips = [];
+    if (DEMO) {
+      ui.chips = L.demo.map(function (d) {
+        return h('button', { type: 'button', class: 'jz-chip', text: d.label, onclick: function () { ta.value = d.text; onText(); ta.focus(); } });
+      });
+      main.appendChild(h('div', { class: 'jz-try' }, [h('div', { class: 'h', text: '试试这些写法：' }), h('div', { class: 'jz-chips' }, ui.chips)]));
+      main.appendChild(h('p', { class: 'jz-note', text: '这是演示版：只能试上面几种写法，较真的话是事先写好的，判定是事先用 Lean 算好、查过的。放到服务器上，较真（Claude）会现场读你自己写的话，Lean 现场检查。' }));
+    } else {
+      main.appendChild(h('p', { class: 'jz-note', text: '你写的理由会发给 Claude（Anthropic 的 AI）来读，也会记下来用来改进游戏。对错由 Lean 检查。' }));
+    }
+    if (!modeNote) modeNote = h('p', { class: 'jz-note', hidden: true });
+    main.appendChild(modeNote);
+
+    ui.go = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1', text: T.checkLabel, onclick: submit });
+    ui.hint = h('button', { type: 'button', class: 'a-btn', onclick: hint });
+    ui.clear = h('button', { type: 'button', class: 'a-btn', text: '清空', onclick: function () { ta.value = ''; onText(); ta.focus(); } });
+    app.appendChild(main);
+    app.appendChild(h('div', { class: 'jz-bar' }, [ui.go, ui.hint, ui.clear]));
+    ta.addEventListener('input', onText);
+    onText();
+    paintSkip();
+    // 进关：内容依次升上来（和前三章换关一样，简单一点）
+    if (!still()) [].forEach.call(main.children, function (el, k) { el.classList.add('jz-rise'); el.style.animationDelay = Math.min(k, 6) * 45 + 'ms'; });
+    main.scrollTop = 0;
+  }
+
+  // 这一章的进度点：过了 ✓，跳过 –，正在玩的这关红底写第几关（和主游戏关卡页右上角一样）
+  function paintProg() {
+    empty(ui.prog);
+    LEVELS.forEach(function (Q) {
+      var x = rec(Q.id), here = Q === S.L, st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo';
+      ui.prog.appendChild(h('li', { class: 'jz-pd is-' + st + (here ? ' is-cur' : ''), 'aria-hidden': 'true', text: here ? String(Q.no) : st === 'done' ? '✓' : st === 'skip' ? '–' : '' }));
+    });
+  }
+  function paintSkip() {
+    var x = rec(S.L.id);
+    ui.skip.hidden = !!(x.passed || x.skipped) || x.attempts < 3;
+  }
+
+  function grow() { var ta = ui.ta; ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
   function onText() {
-    var n = ta.value.length;
-    cnt.textContent = n + '/' + L.maxLen;
-    cnt.className = 'cnt' + (n >= L.maxLen ? ' is-full' : '');
+    var ta = ui.ta, L = S.L, n = ta.value.length;
+    ui.cnt.textContent = n + '/' + L.maxLen;
+    ui.cnt.className = 'cnt' + (n >= L.maxLen ? ' is-full' : '');
     ta.className = ta.value.trim() ? 'has' : '';
-    chips.forEach(function (c, i) { c.className = 'jz-chip' + (norm(D.demo[i].text) === norm(ta.value) ? ' is-on' : ''); });
+    ui.chips.forEach(function (c, i) { c.className = 'jz-chip' + (norm(L.demo[i].text) === norm(ta.value) ? ' is-on' : ''); });
     say('');
     store('jiaozhen_ai_draft_' + L.id, ta.value || null);
     grow();
     paintBar();
   }
   function paintBar() {
-    goBtn.disabled = S.busy || !ta.value.trim();
-    var left = L.hints.length - S.hints;
-    hintBtn.textContent = '提示（' + left + '）';
-    hintBtn.disabled = left <= 0;
-    clearBtn.disabled = S.busy || !ta.value;
+    if (!ui) return;
+    ui.go.disabled = S.busy || !ui.ta.value.trim();
+    var left = S.L.hints.length - S.hints;
+    ui.hint.textContent = '提示（' + left + '）';
+    ui.hint.disabled = left <= 0;
+    ui.clear.disabled = S.busy || !ui.ta.value;
   }
-  function say(t) { msg.textContent = t; msg.hidden = !t; }
+  function say(t) { ui.msg.textContent = t; ui.msg.hidden = !t; }
   function hint() {
+    var L = S.L;
     if (S.hints >= L.hints.length) return;
     S.hints += 1;
-    empty(hintBox);
-    L.hints.slice(0, S.hints).forEach(function (t) { hintBox.appendChild(h('p', { text: t })); });
-    hintBox.hidden = false;
+    upd(L.id, function (x) { x.hints += 1; });
+    empty(ui.hintBox);
+    L.hints.slice(0, S.hints).forEach(function (t) { ui.hintBox.appendChild(h('p', { text: t })); });
+    ui.hintBox.hidden = false;
     paintBar();
-    hintBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    ui.hintBox.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   }
-  ta.addEventListener('input', onText);
-  onText();
+
+  // 这关玩完以后去哪：下一关；最后一关回主游戏的结束页；没有主游戏（双击打开的文件）就只关上面板
+  function nextLabel() { return nextOf(S.L) ? '下一关' : HOME ? '看看成绩' : '好的'; }
+  function goNext() {
+    var n = nextOf(S.L);
+    if (n) { show(n); return; }
+    if (HOME) { location.href = HOME + '#end'; return; }
+    close();
+  }
+  function skip() {
+    var L = S.L;
+    upd(L.id, function (x) { if (!x.passed && !x.skipped) { x.skipped = true; x.tEnd = Date.now(); } });
+    goNext();
+  }
 
   if (!DEMO) {
     fetch(API + '/status').then(function (r) { return r.json(); }).then(function (j) {
-      S.status = j;
+      status = j;
+      if (S) S.status = j;
       if (j.ai === 'mock') { modeNote.textContent = '现在是模拟模式：较真不调 Claude，只认几种固定说法（判定照样是 Lean 现场查的）。'; modeNote.hidden = false; }
       else if (j.ai === 'off') { modeNote.textContent = '服务器上的较真还没接好：' + (j.reason || ''); modeNote.hidden = false; }
     }).catch(function () {});
@@ -312,10 +441,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 
   // ---------- 说服较真 ----------
   function submit() {
-    var text = ta.value.trim();
+    var L = S.L, text = ui.ta.value.trim();
     if (!text || S.busy) return;
     if (DEMO) {
-      var d = D.demo.filter(function (x) { return norm(x.text) === norm(text); })[0];
+      var d = L.demo.filter(function (x) { return norm(x.text) === norm(text); })[0];
       if (!d) { say('演示版只认上面那几种写法。放到服务器上就能写你自己的话了。'); return; }
       begin(text);
       var delay = { read: 0, formal: 1300, verdict: 900, words: 1000, proof: 1500, done: 100, error: 500 }, t = 0;
@@ -330,7 +459,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     var end = function () { if (buf.trim()) line(buf); buf = ''; if (S.sheet === sh && !sh.ended) onEvent({ stage: 'error', code: 'NET', message: '和服务器的连接断了，再试一次吧。' }); };
     fetch(API + '/persuade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ level: L.id, text: text, sid: sid }), signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ level: L.id, text: text, sid: sid() }), signal: ctl ? ctl.signal : undefined,
     }).then(function (res) {
       if (!res.body || !res.body.getReader) return res.text().then(function (t) { buf = t; end(); });
       var rd = res.body.getReader(), dec = new TextDecoder();
@@ -353,7 +482,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     S.busy = true;
     paintBar();
     say('');
-    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && S.sheet.ended) close(); } });
+    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && S.sheet.ended && !S.sheet.won) close(); } });
     var col = h('div', { class: 'jz-col' });
     var sheet = h('div', { class: 'jz-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '较真的回答' }, [h('div', { class: 'jz-grip' }), col]);
     var sh = S.sheet = { scrim: scrim, sheet: sheet, col: col, text: text, stmts: [], rows: [], ended: false };
@@ -366,6 +495,19 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     col.appendChild(sh.rest);
     app.appendChild(scrim);
     app.appendChild(sheet);
+  }
+
+  // 换关时：停掉还在跑的作答和计时，面板直接拿掉
+  function quit() {
+    var sh = S.sheet;
+    S.timers.forEach(clearTimeout);
+    S.timers = [];
+    if (sh) {
+      if (sh.abort && !sh.ended) try { sh.abort.abort(); } catch (e) { /* 已经停了 */ }
+      sh.sheet.remove(); sh.scrim.remove();
+    }
+    S.sheet = null;
+    S.busy = false;
   }
 
   function close(after) {
@@ -418,7 +560,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
       var box = h('div', { class: 'jz-rows' });
       sh.rows = sh.stmts.map(function (s, k) {
         var slot = h('span');
-        var code = s.lean ? h('code', { text: s.lean, hidden: !S.showLean }) : null;
+        var code = s.lean ? h('code', { text: s.lean, hidden: !showLean }) : null;
         if (code) codes.push(code);
         var row = h('div', { class: 'jz-row jz-fade', style: 'animation-delay:' + (k * 70) + 'ms' }, [
           h('div', { class: 'l1' }, [h('span', { class: 'rl', text: s.role === 'step' ? '所以' : '因为' }), h('span', { class: 'rd', text: s.reading }), slot]),
@@ -428,9 +570,9 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
       });
       sh.readBox.appendChild(box);
       if (codes.length) {
-        var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:flex-start;font-size:15px', 'aria-expanded': String(S.showLean) });
-        var paint = function () { tog.textContent = S.showLean ? '收起 Lean 写法' : '看看较真翻成的 Lean'; tog.setAttribute('aria-expanded', String(S.showLean)); codes.forEach(function (c) { c.hidden = !S.showLean; }); };
-        tog.addEventListener('click', function () { S.showLean = !S.showLean; paint(); });
+        var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:flex-start;font-size:15px', 'aria-expanded': String(showLean) });
+        var paint = function () { tog.textContent = showLean ? '收起 Lean 写法' : '看看较真翻成的 Lean'; tog.setAttribute('aria-expanded', String(showLean)); codes.forEach(function (c) { c.hidden = !showLean; }); };
+        tog.addEventListener('click', function () { showLean = !showLean; paint(); });
         paint();
         sh.readBox.appendChild(tog);
       }
@@ -439,9 +581,25 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     sh.readBox.appendChild(sh.leanWait);
   }
 
+  // 记一次作答（判出结果的才算）：交了几次、每次写了什么、判成什么；说服了就算过关
+  function note(sh, ev) {
+    var L = S.L, pass = ev.kind === 'pass';
+    var title = (K[ev.kind] && K[ev.kind].title) || ev.title || ev.kind;
+    upd(L.id, function (x) {
+      x.attempts += 1;
+      x.log.push(clip(sh.text, 40) + (pass ? '✓' : '✗' + String(title).replace(/[！!]$/, '')));
+      if (x.log.length > 30) x.log = x.log.slice(-30);
+      if (pass && !x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); }
+    });
+    if (pass) { S.passed = true; sh.won = true; }
+    paintProg();
+    paintSkip();
+  }
+
   function onVerdict(sh, ev) {
     if (sh.leanWait) { sh.leanWait.remove(); sh.leanWait = null; }
     if (!sh.readBox.firstChild) sh.readBox.hidden = true;
+    note(sh, ev);
     var pass = ev.kind === 'pass';
     if (pass) {
       var top = h('div', { class: 'jz-col' }, [art(STAMP), h('h2', { class: 'jz-big', text: ev.title })]);
@@ -472,14 +630,14 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
         if (st.holds == null || (ev.at != null && k > ev.at)) return;
         wrows.push(holdRow(sh.stmts[k].reading, st.holds));
       });
-      if (ev.kind === 'short' && ev.at == null && ev.conclHolds != null) wrows.push(holdRow('结论：' + L.conclusion, ev.conclHolds));
+      if (ev.kind === 'short' && ev.at == null && ev.conclHolds != null) wrows.push(holdRow('结论：' + S.L.conclusion, ev.conclHolds));
       if (wrows.length) {
         rest.appendChild(h('div', { class: 'jz-sec', text: '这种情况下：' }));
         rest.appendChild(h('div', { class: 'jz-rows' }, wrows));
       }
       setTimeout(function () {
         var top = leadEl.offsetTop - 70;
-        if (top > sh.sheet.scrollTop + sh.sheet.clientHeight * 0.5) sh.sheet.scrollTo({ top: top, behavior: 'smooth' });
+        if (top > sh.sheet.scrollTop + sh.sheet.clientHeight * 0.5) sh.sheet.scrollTo({ top: top, behavior: still() ? 'auto' : 'smooth' });
       }, 60);
     } else if (!pass) {
       sh.sitEl = h('div', { class: 'jz-bub' }, [wait('较真在想怎么说')]);
@@ -488,7 +646,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     if (!pass) {
       if (K[ev.kind].summary) rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: K[ev.kind].summary }));
       if (ev.theorems) rest.appendChild(h('p', { class: 'jz-small', text: '这个判定用 Lean 复查过：' + ev.theorems + ' 条定理，全部通过。' }));
-      rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ta.focus(); }); } }));
+      rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ui.ta.focus(); }); } }));
     } else {
       sh.proofWait = wait('较真在照你的话写 Lean 证明');
       rest.appendChild(sh.proofWait);
@@ -510,13 +668,20 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     return h('div', { class: 'jz-row' + (holds ? '' : ' is-bad') }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: text }), mark(holds ? '✓ 成立' : '✗ 不成立', holds ? 'is-ok' : 'is-no')])]);
   }
 
+  // 过关以后的按钮：下一关 / 看看成绩（回主游戏的结束页）/ 好的（这一页里没有下一关了）
+  function nextButton() {
+    return h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: nextLabel(), onclick: function () {
+      if (nextOf(S.L) || HOME) goNext(); else close();
+    } });
+  }
+
   function onProof(sh, ev) {
     if (sh.proofWait) { sh.proofWait.remove(); sh.proofWait = null; }
     var rest = sh.rest;
     rest.appendChild(h('p', { class: 'jz-text jz-fade', text: ev.proofText }));
     rest.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: ev.quip })]));
     var code = h('div', { class: 'jz-code', hidden: true }, [
-      h('div', { class: 'lb', text: ev.by === 'ai' ? '较真照你的话写的证明，Lean 检查通过：' : '较真没能照你的话一步步写出来，就把 ' + (D.worlds || 64) + ' 种情况一种种查了一遍，Lean 检查通过：' }),
+      h('div', { class: 'lb', text: ev.by === 'ai' ? '较真照你的话写的证明，Lean 检查通过：' : '较真没能照你的话一步步写出来，就把 ' + (S.L.worlds || 64) + ' 种情况一种种查了一遍，Lean 检查通过：' }),
       h('pre', { text: ev.lean }),
       h('div', { class: 'lb', text: '-- 后面是注释，写着这几行对应你说的哪句话。' }),
       h('div', { class: 'lb', text: T.leanLegend }),
@@ -524,7 +689,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:center', 'aria-expanded': 'false', text: '想看看 Lean 里怎么写？', onclick: function () { code.hidden = !code.hidden; tog.setAttribute('aria-expanded', String(!code.hidden)); } });
     rest.appendChild(tog);
     rest.appendChild(code);
-    rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '好的', onclick: function () { S.passed = true; store('jiaozhen_ai_passed_' + L.id, '1'); paintNo(); close(); } }));
+    rest.appendChild(nextButton());
   }
 
   function onError(sh, ev) {
@@ -532,12 +697,26 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
     if (sh.readBox.querySelector('.jz-wait')) empty(sh.readBox);
     setPill('出岔子了', 'meh');
     sh.rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: ev.message || '出了点问题，过一会儿再试试。' }));
-    sh.rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '知道了', onclick: function () { close(); } }));
+    // 已经说服了（Lean 判过了），只是后面写证明时出了岔子：照样能往下走
+    sh.rest.appendChild(sh.won ? nextButton() : h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '知道了', onclick: function () { close(); } }));
     finish(sh);
   }
 
+  // 打开哪一关
+  var want = null;
+  try { want = byId(new URLSearchParams(location.search).get('l')); } catch (e) { want = null; }
+  show(want || firstOpen() || LEVELS[0]);
+
   // 给自动测试用
-  window.JZAI = { state: S, submit: submit, setText: function (t) { ta.value = t; onText(); }, demo: DEMO };
+  window.JZAI = {
+    get state() { return S; },
+    get level() { return S.L.id; },
+    submit: function () { submit(); },
+    setText: function (t) { ui.ta.value = t; onText(); },
+    show: function (id) { show(byId(id)); },
+    get status() { return status; },
+    demo: DEMO,
+  };
 })();
 
 </script>

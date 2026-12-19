@@ -2,7 +2,7 @@
 
 放游戏网页，自动收试玩记录，出汇总报告。只用 Node.js 自带的模块，不用装别的包。
 
-AI 关（`/ai`，第 26 关“花瓶”的样品）另外要装 Claude 的 SDK 和 Lean，还要 Claude 的 key，见下文“AI 关”。不开 AI 关时什么都不用装。
+AI 关（`/ai`，第 26–29 关）另外要装 Claude 的 SDK 和 Lean，还要 Claude 的 key，见下文“AI 关”。不开 AI 关时什么都不用装。
 
 ## 要准备什么
 
@@ -94,9 +94,9 @@ JZ_LOG_URL=https://服务器地址/api/log JZ_OUT=dist/jiaozhen-full-online.html
 - 删掉 `data/sessions/` 里的文件，就删掉了那位玩家的记录。
 - 发不出去时（没联网、服务器没开）照常玩，结束页的“复制结果”照旧能用。
 
-## AI 关（样品：第 26 关“花瓶”）
+## AI 关（第 26–29 关）
 
-`/ai` 是 AI 关的样品。玩家不再挑积木或理由卡，而是用自己的话写理由；较真（Claude）把每句话翻成 Lean，Lean 当裁判：哪句和场景不符、哪句场景里没说过、理由够不够、哪一步推不出来，都由 Lean 算。说服了较真，Claude 照玩家的思路写出 Lean 证明，也要 Lean 检查通过。Claude 只管翻译和讲话，不判对错。
+`/ai` 是 AI 关（2026-12-15 先做了第 26 关“花瓶”，2026-12-19 加了第 27–29 关“公园”“上学路上”“蛋糕”）。有 AI 页时，服务器给主游戏加 `<meta name="jz-ai-page" content="/ai">`、给 AI 页加 `<meta name="jz-home" content="/">`：第 25 关之后接 AI 关，AI 关玩完回主游戏的结束页。玩家不再挑积木或理由卡，而是用自己的话写理由；较真（Claude）把每句话翻成 Lean，Lean 当裁判：哪句和场景不符、哪句场景里没说过、理由够不够、哪一步推不出来，都由 Lean 算。说服了较真，Claude 照玩家的思路写出 Lean 证明，也要 Lean 检查通过。Claude 只管翻译和讲话，不判对错。
 
 ### 要准备什么
 
@@ -200,8 +200,8 @@ Claude 的 key 只放在跑判定的那台机器（或 Vercel）上，不放进 
 
 ```
 node test/summarize-check.mjs                                  # 汇总脚本，19 项
-CHROME=/path/to/chrome node test/server-check.mjs              # 服务器和网页的自动收集，25 项（要先 node build/build-full.mjs）
-LEAN=/path/to/lean node test/ai-check.mjs                      # AI 关：白名单、各种判定、出错时怎么办、发给 Claude 的请求格式、服务器（含放在 Cloudflare Worker 后面），97 项（用假的 Claude，不花钱）
-LEAN=/path/to/lean CHROME=/path/to/chrome node test/play-ai.mjs   # AI 关的网页：演示、模拟模式下真跑一遍、手机屏幕，44 项
-node vercel/build.mjs && node test/vercel-check.mjs             # Vercel 上的接口（ai/web.mjs）：暗号、限速、缓存、流式回传、精简过的 Lean，32 项
+CHROME=/path/to/chrome node test/server-check.mjs              # 服务器和网页的自动收集，26 项（要先 node build/build-full.mjs）
+LEAN=/path/to/lean node test/ai-check.mjs                      # AI 关：白名单、各种判定、出错时怎么办、发给 Claude 的请求格式、服务器（含放在 Cloudflare Worker 后面）、每关的几种写法，147 项（用假的 Claude，不花钱）
+LEAN=/path/to/lean CHROME=/path/to/chrome node test/play-ai.mjs   # AI 关的网页：每关的演示、成绩、跳过、下一关、模拟模式下真跑一遍、手机屏幕，90 项
+node vercel/build.mjs && node test/vercel-check.mjs             # Vercel 上的接口（ai/web.mjs）：暗号、限速、缓存、流式回传、精简过的 Lean、每关都认，35 项
 ```

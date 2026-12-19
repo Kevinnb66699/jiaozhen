@@ -59,14 +59,15 @@ export function api(P, F, { needs = {}, shots = './' } = {}) {
       await wait(100);
       await A.settle();
     },
-    // 进度圆点：几个，都在游戏框里没有
+    // 进度圆点：几个，都在游戏框里没有，排成几行（结束页关多时在第 20 关后面换行，换行用的 .jz-dot-br 不算）
     async dots() {
       return F.evaluate(() => {
         const ol = document.querySelector('[data-jz] ol.jz-dots'), root = document.querySelector('[data-jz]');
         if (!ol) return null;
         const b = root.getBoundingClientRect();
-        const inside = [...ol.children].every((li) => { const r = li.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; });
-        return { n: ol.children.length, inside };
+        const lis = [...ol.children].filter((li) => !li.classList.contains('jz-dot-br'));
+        const inside = lis.every((li) => { const r = li.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1; });
+        return { n: lis.length, inside, rows: new Set(lis.map((li) => Math.round(li.getBoundingClientRect().top))).size };
       });
     },
     // 关卡页左上角的“第 N 关 · ……”

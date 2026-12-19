@@ -1,9 +1,11 @@
 // 部署以后检查线上的《较真》（play.s2i2.si/jiaozhen）。在 cloudflare/ 文件夹里跑，要先 wrangler login：
 //   CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node scripts/live-check.mjs
 // 要 puppeteer-core（没有就在这个文件夹里 npm i --no-save puppeteer-core）；没有 Chrome 时加 --no-browser，只查地址和 D1。
-//   1. 用 curl 查地址：根路径和旧地址怎么跳、/jiaozhen/ 的网页和接口、后台要密码、robots.txt、Worker 在哪个机房跑
-//   2. 用无头 Chrome 打开根路径：跳到 /jiaozhen/、没有报错；放一份旧键名（jiaozhen-d-v2）的存档，刷新后搬到新键名，
-//      点“继续第 21 关”，网页把记录发到 /jiaozhen/api/log。AI 关看旧键名搬家和状态，不交作答（不花钱）
+//   1. 用 curl 查地址：/jiaozhen/ 的网页和接口、后台要密码、旧地址怎么跳、robots.txt、Worker 在哪个机房跑。
+//      根路径从 2026-12-16 起归另一个项目的目录页（不是 jiaozhen 也不是 play-home），只看它不归 jiaozhen 管、打印它回了什么
+//   2. 用无头 Chrome 打开 /jiaozhen/：没有报错；放一份旧键名（jiaozhen-d-v2）的存档，刷新后搬到新键名，
+//      点“继续第 21 关”，网页把记录发到 /jiaozhen/api/log。AI 关看旧键名搬家和状态，不交作答（不花钱）；
+//      前 25 关都过了的记录（没有编号，不上报）在开始页写“继续第 26 关”，点了到 AI 关
 //   3. 用 wrangler 在 D1 里查到这份记录（编号 livecheck- 开头），查完删掉。别的数据不碰，最后列出三张表各有几行。
 // 本机试这个脚本：JZ_SITE=http://127.0.0.1:端口 JZ_D1="--local --persist-to 目录" node scripts/live-check.mjs
 import { execFileSync } from 'node:child_process';
@@ -47,15 +49,17 @@ const placed = header(health, 'cf-placement');
 ok(health.code === 200 && health.body === 'ok', `${J}/health 回 ok${placed ? `（Worker 在 ${placed} 跑）` : ''}`, [health.code, health.body.slice(0, 80)]);
 if (SITE.startsWith('https://')) ok(placed && /HKG/i.test(placed), 'jiaozhen 照旧在香港的机房跑（cf-placement）', placed);
 const root = curl('/');
-ok(root.code === 302 && root.to === `${SITE}${J}/`, `/ 302 到 ${J}/`, [root.code, root.to]);
-if (placed) ok(!header(root, 'cf-placement'), '根路径已经归 play-home（它的回应没有 cf-placement，jiaozhen 的有）', root.head);
+console.log(`  （根路径 / 回 ${root.code}${root.to ? '，跳到 ' + root.to : ''}：那是目录页的事，这里不管）`);
+if (placed) ok(!header(root, 'cf-placement'), '根路径不归 jiaozhen 管（它的回应没有 cf-placement，jiaozhen 的有）', root.head);
 const page = curl(J + '/');
 ok(page.code === 200 && page.body.includes(`<meta name="jz-log" content="${J}/api/log">`), `${J}/ 是游戏网页，上报地址 ${J}/api/log`, page.code);
 ok(page.body.includes('var KEY = "jiaozhen_d_v2", OLD = "jiaozhen-d-v2"'), '网页存记录用 jiaozhen_d_v2，会把旧键名的存档搬过来');
+ok(page.body.includes(`<meta name="jz-ai-page" content="${J}/ai">`) && page.body.includes('window.JZNEXT'), `游戏接上了 AI 关：第 25 关之后去 ${J}/ai`);
 const noSlash = curl(J);
 ok(noSlash.code >= 301 && noSlash.code <= 308 && noSlash.to === `${SITE}${J}/`, `${J} 跳到 ${J}/（${noSlash.code}）`, [noSlash.code, noSlash.to]);
 const aiPage = curl(J + '/ai');
 ok(aiPage.code === 200 && aiPage.body.includes(`<meta name="jz-ai" content="${J}/api/ai">`) && aiPage.body.includes("'jiaozhen_ai_sid'"), `${J}/ai 是 AI 关，接口 ${J}/api/ai，键名 jiaozhen_ai_ 开头`, aiPage.code);
+ok(aiPage.body.includes(`<meta name="jz-home" content="${J}/">`), `AI 关知道主游戏在 ${J}/（回开始页、玩完回结束页）`);
 const st = curl(J + '/api/ai/status');
 let stj = {};
 try { stj = JSON.parse(st.body); } catch (e) { /* 下面报 */ }
@@ -64,7 +68,8 @@ for (const p of ['/admin', '/admin/ai', '/admin/results.csv']) {
   const a = curl(J + p);
   ok(a.code === 401 && /^basic/i.test(header(a, 'www-authenticate') || ''), `${J}${p} 不带密码：401`, a.code);
 }
-for (const [from, to] of [['/?s=L23', '/?s=L23'], ['/admin', '/admin'], ['/admin/results.csv?levels=all', '/admin/results.csv?levels=all'], ['/ai', '/ai'], ['/health', '/health']]) {
+// 旧地址由根路径的 Worker 转过来（/?s=L23 这种从 2026-12-16 起停在目录页，不查）
+for (const [from, to] of [['/admin', '/admin'], ['/admin/results.csv?levels=all', '/admin/results.csv?levels=all'], ['/ai', '/ai'], ['/health', '/health']]) {
   const g = curl(from);
   ok(g.code === 302 && g.to === SITE + J + to, `旧地址 ${from} 302 到 ${J}${to}`, [g.code, g.to]);
 }
@@ -105,8 +110,8 @@ async function inBrowser() {
       if (res.status() >= 400 && !/favicon/.test(u)) bad.push(`${res.status()} ${u}`);
       if (u === `${SITE}${J}/api/log`) logs.push(res.status());
     });
-    await P.goto(SITE + '/', { waitUntil: 'load' });
-    ok(P.url() === `${SITE}${J}/`, `浏览器打开 ${SITE}/，跳到了 ${J}/`, P.url());
+    await P.goto(SITE + J + '/', { waitUntil: 'load' });
+    ok(P.url() === `${SITE}${J}/`, `浏览器打开 ${SITE}${J}/`, P.url());
     let F = await findFrame(P);
     // 搬家前在根路径玩过前二十关的人：存档在旧键名下，里面有匿名编号
     await F.evaluate((sid) => {
@@ -138,7 +143,31 @@ async function inBrowser() {
     await P.reload({ waitUntil: 'load' });
     await P.waitForFunction(() => window.JZAI && window.JZAI.state.status, { timeout: 40000 });
     const ai = await P.evaluate(() => ({ demo: window.JZAI.demo, on: window.JZAI.state.status.ai, keys: Object.keys(localStorage).sort().join(), draft: document.getElementById('jz-text').value }));
-    ok(!ai.demo && ai.on === 'on' && ai.keys === 'jiaozhen_ai_draft_A1,jiaozhen_ai_sid' && ai.draft === '线上检查的草稿', 'AI 关：接上了；旧键名搬到 jiaozhen_ai_ 开头，草稿还在', ai);
+    ok(!ai.demo && ai.on === 'on' && ai.keys === 'jiaozhen_ai_draft_A1,jiaozhen_ai_rec,jiaozhen_ai_sid' && ai.draft === '线上检查的草稿', 'AI 关：接上了；旧键名搬到 jiaozhen_ai_ 开头，草稿还在', ai);
+    await P.evaluate(() => localStorage.clear());
+
+    // 第 25 关之后接 AI 关：放一份前 25 关都过了的记录（没有编号，只看开始页、不进关，不会上报）
+    await P.goto(SITE + J + '/', { waitUntil: 'load' });
+    F = await findFrame(P);
+    await F.evaluate(() => {
+      localStorage.clear();
+      const R = window.Jiaozhen.recorder();
+      const t = Date.now() - 3600e3;
+      window.Jiaozhen.levels.forEach((L, k) => Object.assign(R.data.levels[L.id], { t0: t + k * 60e3, tEnd: t + k * 60e3 + 45e3, attempts: 1, passed: true, log: ['（线上检查）✓'] }));
+      R.data.startedAt = t;
+      localStorage.setItem('jiaozhen_d_v2', JSON.stringify(R.data));
+    });
+    await P.reload({ waitUntil: 'load' });
+    F = await findFrame(P);
+    const B = pageApi(P, F);
+    await B.settle();
+    ok(await B.has('继续第 26 关', true), '前 25 关都过了：开始页写“继续第 26 关”（AI 关）', squash(await B.text()).slice(0, 120));
+    const nav = P.waitForNavigation({ waitUntil: 'load' });
+    await B.tapEl(await B.btn('继续第 26 关', true));
+    await nav;
+    await P.waitForFunction(() => window.JZAI, { timeout: 40000 });
+    const at = await P.evaluate(() => { const a = document.querySelector('.jz-back'); return { path: location.pathname, level: window.JZAI.level, back: a ? a.getAttribute('href') : null }; });
+    ok(at.path === J + '/ai' && at.level === 'A1' && at.back === J + '/', `点了就到 AI 关第 26 关（${J}/ai），左上角能回开始页`, at);
     await P.evaluate(() => localStorage.clear());
     ok(!errs.length && !bad.length, '网页没有报错，请求都成功了', { errs, bad });
   } finally {

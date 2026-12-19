@@ -4,8 +4,9 @@
 游戏本身不用改：网页每次作答后本来就会把整份试玩记录发到 `<meta name="jz-log">` 写的地址（见 `../build/build-d.mjs` 的 JZSTORE），
 这里打包时把这个地址设成 `/jiaozhen/api/log`，再由 Worker 存进 D1。
 
-《较真》的地址都在 `/jiaozhen` 下（2026-12-15 从根路径搬过来，前缀写在 `src/paths.mjs`）。根路径 play.s2i2.si 留给以后的目录页，
-现在归另一个很小的 Worker（名字 `play-home`，在 `root/`）：`/` 302 到 `/jiaozhen/`，搬家前的旧地址也跳到 `/jiaozhen` 下（见下面“地址搬到 /jiaozhen”）。
+《较真》的地址都在 `/jiaozhen` 下（2026-12-15 从根路径搬过来，前缀写在 `src/paths.mjs`）。根路径 play.s2i2.si 留给目录页：
+搬家时先归一个很小的 Worker（名字 `play-home`，在 `root/`）：`/` 302 到 `/jiaozhen/`，搬家前的旧地址也跳到 `/jiaozhen` 下（见下面“地址搬到 /jiaozhen”）；
+2026-12-16 起根路径是另一个项目的目录页（不在这里），`/admin`、`/ai`、`/health`、`POST /api/log` 这些旧地址还跳到 `/jiaozhen` 下，`/?s=L23` 这种停在目录页。
 
 | 地址 | 做什么 |
 | --- | --- |
@@ -16,10 +17,10 @@
 | `/jiaozhen/admin/report.md` | 和 `../server/summarize.mjs` 一样的汇总报告 |
 | `/jiaozhen/admin/sessions.json` | 全部原始记录，备份用 |
 | `/jiaozhen/health` | 回 ok |
-| `/jiaozhen/ai` | AI 关（第 26 关“花瓶”，静态文件 `public/jiaozhen/ai.html`）。接上了 AI 就让网页把作答发到 `/jiaozhen/api/ai`，没接上是演示版 |
+| `/jiaozhen/ai` | AI 关（第 26–29 关，静态文件 `public/jiaozhen/ai.html`；完整版第 25 关之后接到这里，最后一关玩完回 `/jiaozhen/#end` 的结束页）。接上了 AI 就让网页把作答发到 `/jiaozhen/api/ai`，没接上是演示版。`?l=A3` 直接打开某一关 |
 | `/jiaozhen/api/ai/status`、`POST /jiaozhen/api/ai/persuade` | AI 关的接口：限速、每天上限、同一句话用存下的结果，再转给 Vercel 上的函数（见下面“接上 AI 关”） |
 | `/jiaozhen/admin/ai`、`/jiaozhen/admin/ai.csv` | AI 关的作答（要密码）：每次写了什么、较真怎么判的、调了几次 Claude、估算花了多少钱 |
-| `/`（`play-home`） | 302 到 `/jiaozhen/`；`/robots.txt` 不让搜索引擎收录；旧地址跳到 `/jiaozhen` 下，别的地址 404 |
+| `/`（`play-home`，2026-12-16 起换成了另一个项目的目录页） | 302 到 `/jiaozhen/`；`/robots.txt` 不让搜索引擎收录；旧地址跳到 `/jiaozhen` 下，别的地址 404 |
 
 `/jiaozhen/admin` 开头的地址打开时浏览器会弹登录框：用户名随便填，密码是你用 `wrangler secret put` 设的那个。
 
@@ -60,6 +61,7 @@ npx wrangler secret put ADMIN_PASSWORD              # 设 /jiaozhen/admin 的密
 ## 以后更新
 
 - 改了游戏、重新打包以后：`npm run build`（从 `../dist/jiaozhen-full.html` 重新生成 `public/`），再 `npx wrangler deploy`。只动 `jiaozhen`，根路径不受影响。
+- 加了 AI 关以后：先部署 Vercel（`../vercel/README.md`，不然函数不认新关），用 `node scripts/ai-live-test.mjs 新关` 交给线上接口试（见下面），再 `npm run build && npx wrangler deploy` 换上新网页。
 - 换成二十关的试玩版：`JZ_GAME=../dist/jiaozhen-v2-d.html JZ_ENGINE=../dist/jiaozhen-engine.js npm run build`，再部署。两版在浏览器里存记录用同一个键，玩到一半的人接着玩
   （要 2026-12-15 以后打的包，键名才是 `jiaozhen_` 开头；`npm run build` 会查）。
 - 根路径换成目录页：用 `play-home` 这个名字部署目录页（换掉 `root/src/index.mjs`，保留 `root/wrangler.jsonc` 里的自定义域名），`/jiaozhen*` 照旧归《较真》。
@@ -70,8 +72,13 @@ npx wrangler secret put ADMIN_PASSWORD              # 设 /jiaozhen/admin 的密
 ## 部署以后查一遍线上
 
 在这个文件夹里 `node scripts/live-check.mjs`（要 Chrome；先 `npm i --no-save puppeteer-core`）：用 curl 查各个地址怎么跳、后台要不要密码、Worker 在哪跑；
-用无头 Chrome 打开根路径，放一份旧键名的存档看它搬家，进第 21 关让网页发一份记录；再用 wrangler 在 D1 里查到这份记录、删掉（编号 `livecheck-` 开头）。
-AI 关只看状态和旧键名搬家，不交作答，不花钱。
+用无头 Chrome 打开 `/jiaozhen/`，放一份旧键名的存档看它搬家，进第 21 关让网页发一份记录；再用 wrangler 在 D1 里查到这份记录、删掉（编号 `livecheck-` 开头）。
+AI 关只看状态、旧键名搬家、前 25 关都过了的人“继续第 26 关”能进 AI 关，不交作答，不花钱。根路径归目录页，只看它不归 `jiaozhen` 管。
+
+**用真的 Claude 试 AI 关**：`node scripts/ai-live-test.mjs`（或 `node scripts/ai-live-test.mjs A2,A3` 只试这几关）把写好的三十来句话一句句交给线上的
+`/jiaozhen/api/ai/persuade`，看每句判成什么（每句写好了判成哪种算对），结果和较真的原话存成 JSON（默认放在 `较真第2版/AI关真测-时间.json`）。
+每个地址每分钟只能交 6 次，所以要六七分钟；每句真调 Claude，一句约 2–4 美分，算进每天的上限，开始前先看今天还剩多少次。
+作答记录的编号是 `livecheck-ai-` 开头，跑完连同存下的结果一起从 D1 删掉（花费先从那几行读出来写进 JSON）。
 
 ## D1 里存什么
 
@@ -100,7 +107,8 @@ npx wrangler d1 execute jiaozhen --remote --command "DELETE FROM level_results W
 
 不用 cookie，不存 IP（IP 只在限速时用一下：每个地址每分钟最多上报 240 次，/admin 每分钟 30 次，AI 关每分钟交 6 次）。开始页会告诉玩家“你的作答会自动发给主持人，用来改进游戏。”。用 `?s=` 打开的预览画面不发记录。
 AI 关会存玩家写的理由（`ai_attempts.text`），同样不存 IP；理由会发给 Claude（Anthropic）去读。
-浏览器里只用 localStorage，键名都以 `jiaozhen_` 开头：主游戏 `jiaozhen_d_v2`（整份试玩记录，里面有匿名编号），AI 关 `jiaozhen_ai_sid`、`jiaozhen_ai_passed_<关>`、`jiaozhen_ai_draft_<关>`。
+浏览器里只用 localStorage，键名都以 `jiaozhen_` 开头：主游戏 `jiaozhen_d_v2`（整份试玩记录，里面有匿名编号），AI 关 `jiaozhen_ai_rec`（每关的成绩）、`jiaozhen_ai_draft_<关>`（没交的草稿），
+还有 `jiaozhen_ai_sid`（没玩过主游戏时 AI 关自己的匿名编号；玩过的用主游戏那个）。2026-12-19 以前的 `jiaozhen_ai_passed_<关>` 打开时搬进 `jiaozhen_ai_rec`。
 
 ## 地址搬到 /jiaozhen（2026-12-15）
 
@@ -162,4 +170,4 @@ npx wrangler secret put AI_PROXY_SECRET  # 和 Vercel 那边 JZ_PROXY_SECRET 一
 `npm install` 以后回到上一层：`CHROME=/path/to/chrome node test/cloudflare-check.mjs`（要先 `npm i puppeteer-core`；AI 关要 Lean，先 `node vercel/build.mjs`）。
 它用 `wrangler dev` 和本地模拟的 D1 跑一遍：坏请求、/admin 的密码、在网页上玩、记录怎么写进两张表、晚到的旧记录、预览不发、CSV 和汇总报告；
 AI 关接的是本机起的 `../server/ai/web.mjs`（和 Vercel 上的一样，较真是模拟的、Lean 是真的）：网页、转发、一行行流回、记账、存下的结果、每天上限、限速、/admin/ai、
-Vercel 连不上或断了；还有 `/jiaozhen` 前缀、旧地址的 302 和 307、旧键名的存档搬家（主游戏和 AI 关）、`root/` 的 Worker 和两份配置。共 109 项。
+Vercel 连不上或断了；还有 `/jiaozhen` 前缀、旧地址的 302 和 307、旧键名的存档搬家（主游戏和 AI 关）、第 25 关接 AI 关、`root/` 的 Worker 和两份配置。共 111 项。

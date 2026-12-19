@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="jz-ai-page" content="/jiaozhen/ai">
 <meta name="jz-log" content="/jiaozhen/api/log">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -261,6 +262,9 @@ body{margin:0}
 .jd .is-cmd-bank .jz-blk, .jd .jz-ghost.is-wrap { word-break: keep-all; overflow-wrap: anywhere; }
 .jd .jz-bump.is-wrap { transition: width .22s cubic-bezier(.2, .8, .3, 1), height .22s cubic-bezier(.2, .8, .3, 1); }
 
+/* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC）：结束页的进度圆点分两行 ---- */
+.jd .jz-dots.is-two { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+.jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }
 </style>
 </head>
 <body>
@@ -2825,6 +2829,78 @@ window.JZSTORE = (function () {
 })();
 </script>
 <script>
+window.JZNEXT = (function () {
+  var LEVELS = [{"id":"A1","n":26,"name":"花瓶","tag":"AI 关"},{"id":"A2","n":27,"name":"公园","tag":"AI 关"},{"id":"A3","n":28,"name":"上学路上","tag":"AI 关"},{"id":"A4","n":29,"name":"蛋糕","tag":"AI 关"}];
+  var meta = document.querySelector('meta[name="jz-ai-page"]');
+  var PAGE = (meta && meta.getAttribute('content')) || '';
+  var q = null;
+  try { q = new URLSearchParams(location.search).get('s'); } catch (e) { q = null; }
+  var on = !!PAGE && LEVELS.length > 0 && !(q && q !== 'start'); // ?s= 预览时不接
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var dur = function (ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function stat(id) {
+    var r = null;
+    try { r = JSON.parse(get('jiaozhen_ai_rec') || 'null'); } catch (e) { r = null; }
+    var x = (r && r.levels && typeof r.levels === 'object' && r.levels[id]) || {};
+    var passed = !!x.passed || get('jiaozhen_ai_passed_' + id) === '1';
+    return { passed: passed, skipped: !passed && !!x.skipped, attempts: +x.attempts || 0, hints: +x.hints || 0,
+      time: x.t0 && x.tEnd ? dur(x.tEnd - x.t0) : '—', log: Array.isArray(x.log) ? x.log.map(String) : [] };
+  }
+  var all = function () { return on ? LEVELS : []; };
+  var open = function () { var L = all().filter(function (Q) { var x = stat(Q.id); return !x.passed && !x.skipped; })[0]; return L || null; };
+  var word = function (x) { return x.passed ? '通过' : x.skipped ? '跳过' : '未完成'; };
+  return {
+    get on() { return on; },
+    count: function () { return all().length; },
+    open: open,
+    passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
+    // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
+    go: function () { if (!open()) return false; location.href = PAGE; return true; },
+    // 地址带 #end（AI 关玩完了回来）：去掉 #end，AI 关也都玩完了就该打开结束页
+    wantEnd: function () {
+      if (location.hash !== '#end') return false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
+      return on && !open();
+    },
+    dots: function () {
+      return all().map(function (Q) { var x = stat(Q.id), st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo'; return { n: Q.n, cls: 'jz-dot is-' + st, done: st === 'done', skip: st === 'skip', cur: false }; });
+    },
+    rows: function () {
+      return all().map(function (Q) {
+        var x = stat(Q.id);
+        return { n: Q.n, name: Q.name, tag: Q.tag, st: x.passed ? '通过' : x.skipped ? '跳过' : '没玩完', cls: 'jz-st' + (x.passed ? ' is-ok' : ''), meta: '提交 ' + x.attempts + ' 次 · ' + x.time };
+      });
+    },
+    // “复制结果”的文字：AI 关的几行插在“前 3 关：……”前面，第一行的关数也算上 AI 关（格式和前面的关一样，server/summarize.mjs 照样认）
+    text: function (t) {
+      var L = all();
+      if (!L.length) return t;
+      var lines = String(t).split('\n'), at = lines.length;
+      lines.forEach(function (s, k) { if (at === lines.length && /^前 3 关：/.test(s)) at = k; });
+      var add = [];
+      L.forEach(function (Q) {
+        var x = stat(Q.id);
+        add.push('第' + Q.n + '关 ' + Q.name + '（' + Q.tag + '）：' + word(x) + '｜提交 ' + x.attempts + ' 次｜用时 ' + x.time + '｜提示 ' + x.hints + ' 次');
+        if (x.log.length) add.push('　提交记录：' + x.log.join('；'));
+      });
+      lines.splice.apply(lines, [at, 0].concat(add));
+      lines[0] = lines[0].replace(/（(\d+) 关）/, function (m, n) { return '（' + (+n + L.length) + ' 关）'; });
+      return lines.join('\n');
+    },
+    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号都清掉
+    clear: function () {
+      if (!on) return;
+      try {
+        var ks = [];
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_ai_/.test(k)) ks.push(k); }
+        ks.forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) { /* 清不了就算了 */ }
+    },
+  };
+})();
+</script>
+<script>
 /* 较真 · D 版六关的界面逻辑
    关卡内容、句子、对错、反例和试玩记录，全部来自 window.Jiaozhen（jiaozhen-engine.js，Lean 事先算好）。
    这里只管界面：在哪一屏、积木放在哪、拖动、格子和开关、面板开合。行为照着 源码/src/app.js。 */
@@ -2938,6 +3014,7 @@ window.JZSTORE = (function () {
       if (pr.judge) { var h = J.judge(P.id, L.facts); rec.submitHunt(P.id, h); L.sheet = { type: 'hunt', r: h }; L.done = h.caught; L.fails += h.caught ? 0 : 1; }
     }
     if (ini === 'end') { LV.forEach(function (Q, k) { play(rec, g, k); }); g.screen = 'end'; rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }
+    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';
     return g;
   }
 
@@ -3108,7 +3185,7 @@ window.JZSTORE = (function () {
   function goNext(c) {
     var g = S(c);
     if (g.cur < LV.length - 1) enter(c, g.cur + 1);
-    else mut(c, function (g2) { g2.screen = 'end'; g2.code = false; });
+    else if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; g2.code = false; });
   }
   function check(c) {
     var g = S(c), P = LV[g.cur], L = g.lv[g.cur];
@@ -3236,9 +3313,9 @@ window.JZSTORE = (function () {
       host: g.host,
       openHost: function () { mut(c, function (g2) { g2.host = true; }); },
       closeHost: function () { mut(c, function (g2) { g2.host = false; }); },
-      startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',
+      startLabel: !D.startedAt ? '开始' : nx < 0 ? (JZNEXT.open() ? '继续第 ' + JZNEXT.open().n + ' 关' : '看看成绩') : '继续第 ' + (nx + 1) + ' 关',
       logOn: !!(window.JZSTORE && window.JZSTORE.logOn),
-      startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); else enter(c, n); },
+      startGame: function () { var n = nextOpen(c._rec); if (n < 0) { if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); } else enter(c, n); },
       home: function () { mut(c, function (g2) { g2.screen = 'start'; g2.drag = null; }); },
       progress: '关卡进度：第 ' + P.n + ' 关，共 ' + LV.length + ' 关',
       dotsCls: LV.length > 6 ? 'jz-dots is-many' : 'jz-dots',
@@ -3367,7 +3444,7 @@ window.JZSTORE = (function () {
     v.toggleCode = function () { var g2 = S(c); if (!g2.code) c._rec.sawLean(LV[g2.cur].id); mut(c, function (g3) { g3.code = !g3.code; }); };
     v.retry = function () { closeSheet(c, function () { mut(c, function (g2, L2) { if (!L2.done) L2.sheet = null; }); }); };
     v.next = function () { closeSheet(c, function () { goNext(c); }); };
-    v.nextLabel = i === LV.length - 1 ? '看看成绩' : '下一关';
+    v.nextLabel = i === LV.length - 1 && !JZNEXT.open() ? '看看成绩' : '下一关';
 
     v.hasRecord = !!D.startedAt;
     v.restartLabel = g.armed ? '确定清空？再点一次' : '换下一位试玩者';
@@ -3377,28 +3454,31 @@ window.JZSTORE = (function () {
         clearTimeout(c._t2); c._t2 = setTimeout(function () { mut(c, function (g2) { g2.armed = false; }); }, 4000);
         return;
       }
-      clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
+      clearTimeout(c._t2); JZNEXT.clear(); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
     };
     if (g.screen === 'end') {
-      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length;
+      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length + JZNEXT.passed();
+      v.dots = v.dots.concat(JZNEXT.dots());
+      if (v.dots.length > 24) { v.dots.splice(20, 0, { cls: 'jz-dot-br', done: false, skip: false }); v.dotsCls = 'jz-dots is-many is-two'; }
       v.endRows = LV.map(function (Q) {
         var R = D.levels[Q.id];
         return { n: Q.n, name: Q.name, tag: Q.tag, st: R.passed ? '通过' : R.skipped ? '跳过' : '没玩完', cls: 'jz-st' + (R.passed ? ' is-ok' : ''), meta: '提交 ' + R.attempts + ' 次 · ' + rec.time(Q.id) };
       });
-      v.allPassed = passed === LV.length; v.notAll = !v.allPassed;
+      v.endRows = v.endRows.concat(JZNEXT.rows());
+      v.allPassed = passed === LV.length + JZNEXT.count(); v.notAll = !v.allPassed;
       v.passedLine = '通过了 ' + passed + ' 关。最后三个小问题：';
-      v.endTitle = (function (n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n === 2 ? '两' : n < 10 ? d[n] : n < 20 ? '十' + d[n % 10] : n < 100 ? d[Math.floor(n / 10)] + '十' + d[n % 10] : n + ' '; })(LV.length) + '关都玩完了！';
+      v.endTitle = (function (n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n === 2 ? '两' : n < 10 ? d[n] : n < 20 ? '十' + d[n % 10] : n < 100 ? d[Math.floor(n / 10)] + '十' + d[n % 10] : n + ' '; })(LV.length + JZNEXT.count()) + '关都玩完了！';
       v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;
       var opts = function (key, list) {
         return list.map(function (o) { var on = D.survey[key] === o; return { o: o, cls: 'jz-chip' + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', pick: function () { c._rec.setSurvey(key, o); c.forceUpdate(); } }; });
       };
-      v.q1 = opts('prefer', LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']); v.q2 = opts('more', ['想', '看情况', '不想']);
+      v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真', 'AI 关', '差不多'] : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']); v.q2 = opts('more', ['想', '看情况', '不想']);
       v.note = D.survey.note || ''; v.tester = D.tester || '';
       v.onNote = function (e) { c._rec.setSurvey('note', e.target.value); c.forceUpdate(); };
       v.onTester = function (e) { c._rec.setTester(e.target.value); c.forceUpdate(); };
-      v.copyMsg = g.copy; v.hasCopyMsg = !!g.copy; v.copyBox = g.copyBox; v.copyText = g.copyBox ? rec.text() : '';
+      v.copyMsg = g.copy; v.hasCopyMsg = !!g.copy; v.copyBox = g.copyBox; v.copyText = g.copyBox ? JZNEXT.text(rec.text()) : '';
       v.copy = function () {
-        var text = c._rec.text();
+        var text = JZNEXT.text(c._rec.text());
         var ok = function () { mut(c, function (g2) { g2.copy = '已复制，发给主持人就行'; g2.copyBox = false; }); };
         var bad = function () { mut(c, function (g2) { g2.copy = '浏览器没有允许自动复制，请长按或手动复制下面的文字。'; g2.copyBox = true; }); };
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, bad); else bad(); } catch (e) { bad(); }
@@ -3410,7 +3490,7 @@ window.JZSTORE = (function () {
           clearTimeout(c._t2); c._t2 = setTimeout(function () { mut(c, function (g2) { g2.armed = false; }); }, 4000);
           return;
         }
-        clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
+        clearTimeout(c._t2); JZNEXT.clear(); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
       };
     }
     return v;

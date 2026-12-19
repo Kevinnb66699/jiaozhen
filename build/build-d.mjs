@@ -553,8 +553,60 @@ const CH3_LOGIC = [
     "v.q1 = opts('prefer', LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);"],
 ];
 
+// 第四章 AI 关（2026-12-19 接上）：AI 关是另一个网页（play.s2i2.si/jiaozhen/ai，见 src/ai/page.js），完整版第 25 关过了点“下一关”
+// 直接去那里接着玩，AI 关最后一关过了点“看看成绩”回到这里的结束页（地址后面带 #end）。结束页、进度圆点和“复制结果”把 AI 关也算上
+// （AI 关的成绩 AI 页记在浏览器的 jiaozhen_ai_rec 里，这里只读），“换下一位试玩者”连 AI 关的记录一起清掉。
+// 只有打包时给了 JZ_AI_LEVELS（build/build-full.mjs 给：[{ id, n, name, tag }]）才打这几处补丁、加 JZNEXT；
+// 网页里还要有 <meta name="jz-ai-page" content="AI 关网页的地址">（cloudflare/scripts/build-site.mjs、server/server.mjs 放游戏时加）
+// 才接上：双击打开的文件、claude.ai 上的页面、?s= 预览照旧 25 关就到结束页。二十关的试玩版不受影响。
+const AI_LEVELS = process.env.JZ_AI_LEVELS ? JSON.parse(process.env.JZ_AI_LEVELS) : [];
+const AI_LINK_LOGIC = [
+  ['第 25 关之后：有没玩完的 AI 关就去 AI 关的网页，都玩完了才到结束页',
+    "    if (g.cur < LV.length - 1) enter(c, g.cur + 1);\n    else mut(c, function (g2) { g2.screen = 'end'; g2.code = false; });",
+    "    if (g.cur < LV.length - 1) enter(c, g.cur + 1);\n    else if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; g2.code = false; });"],
+  ['第 25 关过关面板的按钮：后面还有 AI 关时写“下一关”',
+    "v.nextLabel = i === LV.length - 1 ? '看看成绩' : '下一关';",
+    "v.nextLabel = i === LV.length - 1 && !JZNEXT.open() ? '看看成绩' : '下一关';"],
+  ['开始页：前 25 关都玩完了、AI 关还没玩完，按钮写“继续第 26 关”',
+    "startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',",
+    "startLabel: !D.startedAt ? '开始' : nx < 0 ? (JZNEXT.open() ? '继续第 ' + JZNEXT.open().n + ' 关' : '看看成绩') : '继续第 ' + (nx + 1) + ' 关',"],
+  ['开始页：点“继续第 26 关”去 AI 关的网页',
+    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); else enter(c, n); },",
+    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) { if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); } else enter(c, n); },"],
+  ['从 AI 关回来（地址带 #end）：都玩完了就直接打开结束页',
+    "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    return g;",
+    "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n    return g;"],
+  ['结束页：通过了几关、进度圆点把 AI 关也算上（一行放不下时分两行：前两章一行，第三、四章一行，样式见下面的 AI_CSS）',
+    "    if (g.screen === 'end') {\n      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length;",
+    "    if (g.screen === 'end') {\n      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length + JZNEXT.passed();\n      v.dots = v.dots.concat(JZNEXT.dots());\n"
+      + "      if (v.dots.length > 24) { v.dots.splice(20, 0, { cls: 'jz-dot-br', done: false, skip: false }); v.dotsCls = 'jz-dots is-many is-two'; }"],
+  ['结束页：成绩表后面接上 AI 关，全过了才盖章',
+    "      v.allPassed = passed === LV.length; v.notAll = !v.allPassed;",
+    "      v.endRows = v.endRows.concat(JZNEXT.rows());\n      v.allPassed = passed === LV.length + JZNEXT.count(); v.notAll = !v.allPassed;"],
+  ['结束页标题的关数算上 AI 关（“二十六关都玩完了！”）',
+    "})(LV.length) + '关都玩完了！';",
+    "})(LV.length + JZNEXT.count()) + '关都玩完了！';"],
+  ['结束页问“哪种关更好玩”：多一个“AI 关”',
+    "v.q1 = opts('prefer', LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);",
+    "v.q1 = opts('prefer', JZNEXT.count() ? ['把话说准', '挑较真的错', '说服较真', 'AI 关', '差不多'] : LV.some(function (Q) { return Q.cmd; }) ? ['把话说准', '挑较真的错', '说服较真', '差不多'] : ['把话说准', '挑较真的错', '差不多']);"],
+  ['“复制结果”接上 AI 关的成绩（复制不了时显示的文字也一样）',
+    "v.copyText = g.copyBox ? rec.text() : '';",
+    "v.copyText = g.copyBox ? JZNEXT.text(rec.text()) : '';"],
+  ['“复制结果”接上 AI 关的成绩',
+    "        var text = c._rec.text();",
+    "        var text = JZNEXT.text(c._rec.text());"],
+  ['“换下一位试玩者”（开始页和结束页）：AI 关的记录一起清掉',
+    "clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });",
+    "clearTimeout(c._t2); JZNEXT.clear(); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });", 2],
+];
+
+// 结束页的进度圆点一行最多放 24 个（框宽 350，左边是返回按钮）：多了就在第 20 关后面换行
+const AI_CSS = `/* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC）：结束页的进度圆点分两行 ---- */
+.jd .jz-dots.is-two { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
+.jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }`;
+
 const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE], 'D-Game.dc.html'));
-const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC], 'jz-game.js');
+const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : [])], 'jz-game.js');
 // 设计稿只列了六关的画面；新加的关卡在这里补上（?s=L9-strict 这样打开）
 const states = [...((dc.props.initial && dc.props.initial.options) || ['start']), 'L2', 'L7', 'L7-loose', 'L8', 'L8-loose', 'L9', 'L9-strict', 'L10', 'L10-loose',
   'L11', 'L11-strict', 'L12', 'L12-strict', 'L13', 'L13-win', 'L14', 'L14-strict', 'L15', 'L15-win', 'L16', 'L16-win',
@@ -634,6 +686,79 @@ const store = `window.JZSTORE = (function () {
   };
 })();`;
 
+// 3b. 第四章 AI 关（见上面的 AI_LINK_LOGIC）：AI 关有哪几关、玩到哪了、怎么过去。AI 关的成绩由 AI 页记在 jiaozhen_ai_rec
+//    （格式见 src/ai/page.js），这里只读；2026-12-19 以前 AI 页只记了 jiaozhen_ai_passed_<关> = '1'，也认。
+const nextJs = `window.JZNEXT = (function () {
+  var LEVELS = ${JSON.stringify(AI_LEVELS)};
+  var meta = document.querySelector('meta[name="jz-ai-page"]');
+  var PAGE = (meta && meta.getAttribute('content')) || '';
+  var q = null;
+  try { q = new URLSearchParams(location.search).get('s'); } catch (e) { q = null; }
+  var on = !!PAGE && LEVELS.length > 0 && !(q && q !== 'start'); // ?s= 预览时不接
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var dur = function (ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + pad(s % 60); };
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function stat(id) {
+    var r = null;
+    try { r = JSON.parse(get('jiaozhen_ai_rec') || 'null'); } catch (e) { r = null; }
+    var x = (r && r.levels && typeof r.levels === 'object' && r.levels[id]) || {};
+    var passed = !!x.passed || get('jiaozhen_ai_passed_' + id) === '1';
+    return { passed: passed, skipped: !passed && !!x.skipped, attempts: +x.attempts || 0, hints: +x.hints || 0,
+      time: x.t0 && x.tEnd ? dur(x.tEnd - x.t0) : '—', log: Array.isArray(x.log) ? x.log.map(String) : [] };
+  }
+  var all = function () { return on ? LEVELS : []; };
+  var open = function () { var L = all().filter(function (Q) { var x = stat(Q.id); return !x.passed && !x.skipped; })[0]; return L || null; };
+  var word = function (x) { return x.passed ? '通过' : x.skipped ? '跳过' : '未完成'; };
+  return {
+    get on() { return on; },
+    count: function () { return all().length; },
+    open: open,
+    passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
+    // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
+    go: function () { if (!open()) return false; location.href = PAGE; return true; },
+    // 地址带 #end（AI 关玩完了回来）：去掉 #end，AI 关也都玩完了就该打开结束页
+    wantEnd: function () {
+      if (location.hash !== '#end') return false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
+      return on && !open();
+    },
+    dots: function () {
+      return all().map(function (Q) { var x = stat(Q.id), st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo'; return { n: Q.n, cls: 'jz-dot is-' + st, done: st === 'done', skip: st === 'skip', cur: false }; });
+    },
+    rows: function () {
+      return all().map(function (Q) {
+        var x = stat(Q.id);
+        return { n: Q.n, name: Q.name, tag: Q.tag, st: x.passed ? '通过' : x.skipped ? '跳过' : '没玩完', cls: 'jz-st' + (x.passed ? ' is-ok' : ''), meta: '提交 ' + x.attempts + ' 次 · ' + x.time };
+      });
+    },
+    // “复制结果”的文字：AI 关的几行插在“前 3 关：……”前面，第一行的关数也算上 AI 关（格式和前面的关一样，server/summarize.mjs 照样认）
+    text: function (t) {
+      var L = all();
+      if (!L.length) return t;
+      var lines = String(t).split('\\n'), at = lines.length;
+      lines.forEach(function (s, k) { if (at === lines.length && /^前 3 关：/.test(s)) at = k; });
+      var add = [];
+      L.forEach(function (Q) {
+        var x = stat(Q.id);
+        add.push('第' + Q.n + '关 ' + Q.name + '（' + Q.tag + '）：' + word(x) + '｜提交 ' + x.attempts + ' 次｜用时 ' + x.time + '｜提示 ' + x.hints + ' 次');
+        if (x.log.length) add.push('　提交记录：' + x.log.join('；'));
+      });
+      lines.splice.apply(lines, [at, 0].concat(add));
+      lines[0] = lines[0].replace(/（(\\d+) 关）/, function (m, n) { return '（' + (+n + L.length) + ' 关）'; });
+      return lines.join('\\n');
+    },
+    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号都清掉
+    clear: function () {
+      if (!on) return;
+      try {
+        var ks = [];
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_ai_/.test(k)) ks.push(k); }
+        ks.forEach(function (k) { localStorage.removeItem(k); });
+      } catch (e) { /* 清不了就算了 */ }
+    },
+  };
+})();`;
+
 // 4. 挂载：Preact 组件照设计稿的 DCLogic 写法，渲染时调用界面逻辑的 vals()；外壳按窗口大小缩放
 const mount = `(function () {
   var P = window.preact;
@@ -703,6 +828,7 @@ const scripts = [
   read('src/d/vendor/htm.umd.js'),
   engine,
   store,
+  ...(AI_LEVELS.length ? [nextJs] : []),
   game,
   mount,
 ].map((js) => `<script>\n${safe(js)}\n</script>`).join('\n');
@@ -710,9 +836,9 @@ let shell = read('src/d/shell.html');
 if (process.env.JZ_TITLE) shell = shell.replace(/<title>[^<]*<\/title>/, () => `<title>${process.env.JZ_TITLE}</title>`);
 if (process.env.JZ_DESC) shell = shell.replace(/<meta name="claude:search" content="[^"]*">/, () => `<meta name="claude:search" content="${process.env.JZ_DESC}">`);
 const html = shell
-  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css'))
+  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css') + (AI_LEVELS.length ? '\n' + AI_CSS : ''))
   .replace('<!--__JS__-->', () => scripts);
 const outPath = OUT.startsWith('/') ? OUT : root + OUT;
 mkdirSync(outPath.replace(/[^/]*$/, ''), { recursive: true });
 writeFileSync(outPath, html);
-console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁都对上了`);
+console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}都对上了`);

@@ -9,7 +9,7 @@ import { mkdtempSync, readdirSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { VASE } from '../src/levels-ai.mjs';
+import { VASE, AI_LEVELS } from '../src/levels-ai.mjs';
 import { unsafeLean, vocabOf, runLean } from '../server/ai/lean.mjs';
 import * as J from '../server/ai/judge.mjs';
 import { persuadeAll, ERRORS } from '../server/ai/persuade.mjs';
@@ -75,6 +75,70 @@ ok(pf && pf.by === 'ai' && /theorem persuade \(w : W\)/.test(pf.lean) && /have s
 ok(get(R.outside, 'words').sit.includes('调皮') && get(R.nothing, 'words').sit, '场景里没有的话、没听懂时，较真都有话说');
 const fm = get(R.pass, 'formal');
 ok(fm.statements.length === 6 && fm.statements.filter((s) => s.role === 'step').length === 2, '“小明和小红都没口子”拆成两句；“所以”后面的是推出来的', fm.statements);
+
+// 第 27 关起的 AI 关：每关几种写法（和演示里的差不多），看判定、反例、证明
+console.log('— 第 27 关起的 AI 关（模拟的较真 + 真 Lean）—');
+const MORE = {
+  A2: {
+    outside: '小刚最喜欢去公园了，他肯定去了。',
+    derived: '小红去了公园，所以小刚也去了。',
+    gap: '小明去了公园，所以小红也去了，那么小刚也去了。',
+    short: '小明去了公园。小红说小明去她就去，所以小红也去了。所以小刚也去了。',
+    pass: '小明去了公园。小红说小明去她就去，所以小红也去了。小刚说小红去他就去，所以小刚也去了。',
+    false: '小明没去公园。',
+    circular: '小刚去了公园。',
+  },
+  A3: {
+    outside: '小刚家离学校最远，他肯定迟到了。',
+    unsure: '小刚是坐公交来的，坐公交的都迟到了，所以小刚迟到了。',
+    short: '坐公交的人都迟到了，所以小刚迟到了。',
+    circular: '大家都迟到了，所以小刚也迟到了。',
+    pass: '小刚不是坐公交就是骑车来的。坐公交的都迟到了，骑车的也都迟到了，所以小刚肯定迟到了。',
+    false: '小刚没有迟到。',
+  },
+  A4: {
+    outside: '小刚嘴上有奶油，肯定是他吃的。',
+    stepfalse: '小刚说不是他吃的，所以不是小刚。',
+    derived: '小刚说的是假话，所以是他吃的。',
+    gap: '小刚说不是他吃的。只有一个人说了真话，所以小刚说的是假话，所以是小刚吃的。',
+    pass: '小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。',
+    circular: '就是小刚偷吃的。',
+  },
+};
+const MR = {};
+for (const L2 of AI_LEVELS.slice(1)) {
+  const T2 = MORE[L2.id];
+  ok(T2, `这个检查里写了第 ${L2.no} 关（${L2.id}）的例句`);
+  if (!T2) continue;
+  const R2 = MR[L2.id] = {};
+  for (const [k, t] of Object.entries(T2)) R2[k] = await persuadeAll(L2, t, { ai: mock });
+  for (const k of Object.keys(T2)) ok(kind2(R2[k]) === k, `第 ${L2.no} 关 ${L2.name}：“${T2[k].slice(0, 14)}…” 判成 ${k}`, R2[k].map((e) => e.stage + ':' + (e.kind || e.code || '')));
+  const p2 = get(R2.pass, 'proof');
+  ok(p2 && p2.by === 'ai' && p2.lean.includes(`theorem persuade (w : W)`), `第 ${L2.no} 关：说服了，照玩家的步骤写的证明 Lean 通过了`, p2 && p2.by);
+  ok(Object.keys(T2).filter((k) => k !== 'outside').every((k) => get(R2[k], 'verdict').theorems > 0), `第 ${L2.no} 关：判了对错的结果都用 Lean 复查过定理`);
+  ok(get(R2.outside, 'words') && get(R2.outside, 'words').sit, `第 ${L2.no} 关：场景里没有的话，较真有话说`);
+  const boards = Object.values(R2).map((evs) => get(evs, 'verdict')).filter((v) => v && v.board);
+  ok(boards.length && boards.every((v) => v.board.people.length === 3 && v.board.people.every((p) => p.tags.length === L2.attrs.length && p.tags.every((t) => t.icon && t.text))), `第 ${L2.no} 关：情况图每人 ${L2.attrs.length} 个标签，都有图标和字`);
+}
+const F = (L2, id) => L2.facts.find((f) => f.id === id).missing;
+const hl = (v) => v.board.people.filter((p) => p.hl).map((p) => p.id).join();
+const tag = (v, who, attr) => v.board.people.find((p) => p.id === who).tags.find((t) => t.attr === attr);
+if (MR.A2) {
+  const [P2, g, sh] = [AI_LEVELS[1], get(MR.A2.gap, 'verdict'), get(MR.A2.short, 'verdict')];
+  ok(g.at === 1 && g.missing === F(P2, 'F1') && hl(g) === 'xiaohong' && tag(g, 'xiaoming', 'went').on && !tag(g, 'xiaohong', 'went').on, '公园 跳步：停在“小红也去了”，缺“小明去小红就去”，反例里小明去了、小红没去', g);
+  ok(sh.missing === F(P2, 'F2') && hl(sh) === 'xiaogang' && sh.conclHolds === false && sh.statements.slice(0, -1).every((x) => x.holds), '公园 理由不够：缺“小红去小刚就去”，反例里前面的话都成立、小刚没去', sh);
+}
+if (MR.A3) {
+  const [P3, u, sh] = [AI_LEVELS[2], get(MR.A3.unsure, 'verdict'), get(MR.A3.short, 'verdict')];
+  const gb = tag(u, 'xiaogang', 'bus');
+  ok(hl(u) === 'xiaogang' && !gb.on && gb.icon === 'bike' && gb.text === '骑车' && tag(u, 'xiaogang', 'late').on, '上学路上 “小刚是坐公交来的”不一定：反例里小刚是骑车来的（图标换成自行车）', u.board);
+  ok(sh.missing === F(P3, 'F3') && sh.board.people.every((p) => !tag(sh, p.id, 'bus').on && !tag(sh, p.id, 'late').on), '上学路上 理由不够：缺“骑车的也迟到了”，反例里大家都骑车、都没迟到', sh.board);
+}
+if (MR.A4) {
+  const [P4, sf, g] = [AI_LEVELS[3], get(MR.A4.stepfalse, 'verdict'), get(MR.A4.gap, 'verdict')];
+  ok(sf.at === 1 && hl(sf) === 'xiaogang' && tag(sf, 'xiaogang', 'ate').on && !tag(sf, 'xiaogang', 'honest').on, '蛋糕 信了小刚的话：这一步不对，实际上是小刚吃的、他说了假话', sf.board);
+  ok(g.at === 2 && g.missing === F(P4, 'F3') && g.statements[0].holds && g.statements[1].holds && !g.statements[2].holds, '蛋糕 跳步：停在“小刚说的是假话”，提示把小红（和小明）的话也用上', g);
+}
 
 console.log('— 较真出错的时候 —');
 const fake = (over) => ({ ...mock, ...over });
@@ -152,7 +216,7 @@ const fakeApi = createServer((req, res) => {
     if (sys.includes('当翻译') && user.includes('你上次翻的这几句')) return reply({ fixes: [] });
     if (sys.includes('当翻译')) {
       const text = (/<player>\n([\s\S]*)\n<\/player>/.exec(user) || [])[1] || '';
-      return reply(await mock.formalize(L, text));
+      return reply(await mock.formalize(AI_LEVELS.find((x) => sys.includes(x.scene)) || L, text));
     }
     if (sys.includes('玩家已经说服了你')) {
       const n = ((user.split('填 final）：\n')[1] || '').match(/\?\?\?/g) || []).length; // 框架里每一步一个 ???，最后一个是 final
@@ -208,6 +272,15 @@ else {
   busyFast = false;
   delete process.env.JZ_AI_EFFORT;
   delete process.env.JZ_AI_SPEED;
+  // 别的关：提示词换成那一关的场景、说法和例子
+  for (const L2 of AI_LEVELS.slice(1)) {
+    n0 = seen.length;
+    evs = await persuadeAll(L2, MORE[L2.id].pass, { ai: claude });
+    mine = seen.slice(n0);
+    const sys2 = mine.map((s) => s.body.system[0].text);
+    ok(kind2(evs) === 'pass' && sys2.length === 2 && sys2.every((t) => t.includes(L2.scene)) && sys2[0].includes(L2.prompt.split) && sys2[0].includes(L2.prompt.outsideReply)
+      && sys2[0].includes(L2.examples[0].text) && !sys2.some((t) => /花瓶|口子/.test(t)), `第 ${L2.no} 关 ${L2.name}：提示词用的是这一关的场景、拆句说法、例子，没有花瓶关的话`, sys2.map((t) => t.slice(0, 80)));
+  }
   const { costUsd } = claude;
   ok(Math.abs(costUsd('claude-sonnet-5-5', { input_tokens: 1e6, output_tokens: 1e6, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 1e6 }) - 14.6) < 1e-9
     && Math.abs(costUsd('claude-opus-5', { input_tokens: 1e6 }) - 5) < 1e-9, '换模型（或拒答时换了模型）按那个模型的价钱算');

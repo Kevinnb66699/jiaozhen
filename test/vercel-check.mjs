@@ -15,6 +15,7 @@ if (!existsSync(LEAN)) {
 }
 process.env.LEAN = LEAN;
 const { createHandler } = await import('../server/ai/web.mjs');
+const { AI_LEVELS } = await import('../src/levels-ai.mjs');
 
 const checks = [];
 const ok = (cond, msg, extra) => { checks.push(!!cond); console.log((cond ? '✓ ' : '✗ ') + msg + (!cond && extra !== undefined ? `\n    ${JSON.stringify(extra).slice(0, 500)}` : '')); };
@@ -108,6 +109,19 @@ const evs2 = await events(r);
 const done2 = evs2.find((e) => e.stage === 'done');
 ok(done2 && done2.cached === true && evs2.find((e) => e.stage === 'verdict').kind === 'pass', '同一句话再交一次：直接用上次的结果（cached: true）');
 ok(Date.now() - t0 < Math.max(200, firstMs / 2), `缓存的快：${Date.now() - t0} ms（第一次 ${firstMs} ms）`);
+
+// 第 27 关起的 AI 关也认（Vercel 上的函数要和网页一起重新部署，才认得新关）
+const MORE = {
+  A2: '小明去了公园。小红说小明去她就去，所以小红也去了。小刚说小红去他就去，所以小刚也去了。',
+  A3: '小刚不是坐公交就是骑车来的。坐公交的都迟到了，骑车的也都迟到了，所以小刚肯定迟到了。',
+  A4: '小明说是小红吃的，小红说不是她吃的，这两句话正好相反，所以他俩里正好有一个人说了真话。只有一个人说了真话，所以小刚说的是假话。小刚说不是他吃的，所以就是小刚吃的。',
+};
+for (const [k, L] of AI_LEVELS.slice(1).entries()) {
+  r = await H(req('/api/ai/persuade', { method: 'POST', ip: `192.0.2.${10 + k}`, body: { level: L.id, text: MORE[L.id] || '所以是小刚。' } }));
+  const e = await events(r);
+  const v = e.find((x) => x.stage === 'verdict');
+  ok(r.status === 200 && MORE[L.id] && v && v.kind === 'pass' && e.some((x) => x.stage === 'proof'), `第 ${L.no} 关（${L.id} ${L.name}）：说服了，证明也写了`, e.map((x) => x.stage + ':' + (x.kind || x.code || '')));
+}
 
 console.log('— 限速和上限 —');
 const H2 = createHandler({ env: { ...env, JZ_AI_PER_MIN: '2' }, log: quiet });

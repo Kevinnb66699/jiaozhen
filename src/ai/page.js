@@ -1,15 +1,22 @@
-// 《较真》AI 关样品页的界面（不用框架）。数据在 window.JZ_AI，打包时由 build/build-ai.mjs 写进来。
+// 《较真》AI 关的界面（第四章，第 26 关起，不用框架）。数据在 window.JZ_AI，打包时由 build/build-ai.mjs 写进来：
+//   levels（每关的场景、提示、演示的几句话……）、text（判定的标题和说明）。
 // 网页里有 <meta name="jz-ai" content="接口地址"> 时（服务器放这个页面时自动加上：本机的 server/server.mjs 加 /api/ai，
 // play.s2i2.si 上加 /jiaozhen/api/ai），玩家写的理由发给服务器：
 //   较真（Claude）翻成 Lean，Lean 判定、复查，结果一段段流回来（NDJSON，见 server/ai/persuade.mjs），这里边收边画。
 // 没有这个 meta 时（双击打开的文件、claude.ai 上的页面）是演示版：只能试几句事先跑好的话，较真的话也是事先写好的。
+// 网页里有 <meta name="jz-home" content="主游戏的地址"> 时（和主游戏放在一起时加，play.s2i2.si 上是 /jiaozhen/），
+// 左上角有回到开始页的按钮，最后一关过了点“看看成绩”回主游戏的结束页（地址后面加 #end）。没有就只在这一页里玩。
+// 打开哪一关：地址里有 ?l=关卡 id 就开那一关，不然开第一个还没过、也没跳过的关（都玩完了就开第一关）。
+// 成绩记在浏览器里（jiaozhen_ai_rec，格式见下面的 newLevel），主游戏的结束页读它，把 AI 关也列进成绩和“复制结果”。
 // 玩家写的字一律用 textContent 放进页面，不当 HTML。
 (function () {
   'use strict';
-  var D = window.JZ_AI, L = D.level, T = D.text, K = T.kinds;
+  var D = window.JZ_AI, T = D.text, K = T.kinds, LEVELS = D.levels;
   var meta = document.querySelector('meta[name="jz-ai"]');
   var API = meta && meta.getAttribute('content');
   var DEMO = !API;
+  var homeMeta = document.querySelector('meta[name="jz-home"]');
+  var HOME = (homeMeta && homeMeta.getAttribute('content')) || '';
 
   // ---------- 小工具 ----------
   function h(tag, attrs, kids) {
@@ -47,6 +54,46 @@
     } catch (e) { /* 不让存就算了，旧的留着 */ }
   })();
   var norm = function (s) { return String(s || '').replace(/\s+/g, ''); };
+  var still = function () { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); };
+
+  // ---------- 成绩（jiaozhen_ai_rec）----------
+  // { v: 1, levels: { 关卡 id: { t0 第一次进关, tEnd 过关或跳过的时间（毫秒）, attempts 交了几次（判出结果的才算）, hints 看了几条提示,
+  //   passed, skipped, log: ['玩家写的话（截短）✓' 或 '……✗理由还不够'] } } }
+  // 主游戏（build/build-d.mjs 的 JZNEXT）只读它，“换下一位试玩者”时连同 jiaozhen_ai_ 开头的别的键一起删掉。
+  var RKEY = 'jiaozhen_ai_rec';
+  function newLevel() { return { t0: null, tEnd: null, attempts: 0, hints: 0, passed: false, skipped: false, log: [] }; }
+  function readRec() {
+    var r = null;
+    try { r = JSON.parse(load(RKEY) || 'null'); } catch (e) { r = null; }
+    if (!r || typeof r !== 'object' || !r.levels || typeof r.levels !== 'object') r = { v: 1, levels: {} };
+    // 2026-12-19 以前只记了过没过（jiaozhen_ai_passed_<关> = '1'）：搬进来，再删掉
+    LEVELS.forEach(function (L) {
+      var k = 'jiaozhen_ai_passed_' + L.id;
+      if (load(k) === '1') { lvOf(r, L.id).passed = true; store(k, null); store(RKEY, JSON.stringify(r)); }
+    });
+    return r;
+  }
+  function lvOf(r, id) {
+    var x = r.levels[id];
+    if (!x || typeof x !== 'object') x = r.levels[id] = newLevel();
+    if (!Array.isArray(x.log)) x.log = [];
+    return x;
+  }
+  function rec(id) { return lvOf(readRec(), id); }
+  // 改一关的成绩：每次都重新读一遍（主游戏在别的标签页里可能清掉了），改完存回去
+  function upd(id, fn) { var r = readRec(); fn(lvOf(r, id)); store(RKEY, JSON.stringify(r)); }
+  function isDone(id) { var x = rec(id); return !!(x.passed || x.skipped); }
+  function clip(s, n) { var t = String(s || '').replace(/[\s；;]+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+
+  // 匿名编号：和主游戏用同一个（主游戏的记录 jiaozhen_d_v2 里的 sid），后台就能把一个人的 AI 关作答和前 25 关对上；
+  // 主游戏还没有编号时（比如直接打开这一页）用自己的 jiaozhen_ai_sid
+  var SID_OK = /^[A-Za-z0-9_-]{8,80}$/;
+  function sid() {
+    try { var m = JSON.parse(load('jiaozhen_d_v2') || 'null'); if (m && typeof m.sid === 'string' && SID_OK.test(m.sid)) return m.sid; } catch (e) { /* 读不出来就用自己的 */ }
+    var s = load('jiaozhen_ai_sid');
+    if (!s || !SID_OK.test(s)) { s = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('jiaozhen_ai_sid', s); }
+    return s;
+  }
 
   // ---------- 图 ----------
   var FACES = {
@@ -76,11 +123,25 @@
       '<circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"/><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"/>' +
       '<path d="' + hr.d + '" fill="' + hr.f + '" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>');
   }
+  // 情况图上每件事的小图标（src/levels-ai.mjs 里 attrs 的 icon；不成立时用 iconOff，没写就同一个）
   var ICON = {
     vase: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5.5 1.8 H10.5 M6.3 1.8 V4 C3.8 5 3.2 8.6 4.3 11.2 C5 13 6.2 14.2 8 14.2 C9.8 14.2 11 13 11.7 11.2 C12.8 8.6 12.2 5 9.7 4 V1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>',
     hand: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.6 14 V6.2 a1.1 1.1 0 0 1 2.2 0 V8.6 V3.6 a1.1 1.1 0 0 1 2.2 0 V8.4 V4.6 a1.1 1.1 0 0 1 2.2 0 V10 Q11.2 14 8.2 14 Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    tree: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="6.2" r="4.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.6 V14.6 M5.2 14.6 H10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    bus: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2.4" y="2.2" width="11.2" height="9.6" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.4 7.2 H13.6" stroke="currentColor" stroke-width="1.4"/><circle cx="5.3" cy="13.4" r="1.3" fill="currentColor"/><circle cx="10.7" cy="13.4" r="1.3" fill="currentColor"/></svg>',
+    bike: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="3.8" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12.2" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.8 11 L6.4 5.6 H10.6 L12.2 11 M6.4 5.6 L8.4 11 L10.6 5.6 M5.4 3.8 H7.6 M10.6 5.6 L10 3.6 H11.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    clock: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.4 V8 L10.6 9.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cake: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 14 V8.6 L13.8 5.6 V14 Z M2.2 8.6 L9.4 3 L13.8 5.6 M2.2 11.2 L13.8 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    say: '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.2 3 H13.8 V10.6 H7.4 L4.4 13.4 V10.6 H2.2 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
   };
-  var BROKEN_VASE = '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  // 场景卡片上人物旁边的小图（每关的 art）
+  var ART = {
+    park: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M15 26 V17" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/><path d="M15 3 C21 3 24 7.5 23.2 11.5 C25.5 13.5 24 18 19.5 17.6 H10.5 C6 18 4.5 13.5 6.8 11.5 C6 7.5 9 3 15 3 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3 26.5 H27" stroke="#1E1E1E" stroke-width="2" stroke-linecap="round"/></svg>',
+    bus: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M8 1.5 L6.8 4.5 M15 1 L13.8 4 M22 1.5 L20.8 4.5" stroke="#1E1E1E" stroke-width="1.6" stroke-linecap="round"/><rect x="4" y="8" width="22" height="14" rx="3" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><path d="M4 14.5 H26 M11.3 8 V14.5 M18.6 8 V14.5" stroke="#1E1E1E" stroke-width="1.6"/><circle cx="9.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/><circle cx="20.5" cy="23" r="2.4" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/></svg>',
+    cake: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M3.5 25 V15.5 L26.5 10 V25 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 20 L26.5 16" stroke="#1E1E1E" stroke-width="1.6"/><path d="M3.5 15.5 L17.5 5 L26.5 10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round"/><circle cx="17.8" cy="4" r="2.3" fill="#D23F24" stroke="#1E1E1E" stroke-width="1.6"/></svg>',
+    vase: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  };
+  var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var STAMP = '<div class="jz-stamp"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"/><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 60) scale(.86) translate(-60 -60)"><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></g></svg></div>';
   function dots() { return h('span', { class: 'jz-dots', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]); }
   function wait(text) { return h('div', { class: 'jz-wait jz-fade' }, [text, dots()]); }
@@ -94,92 +155,150 @@
     gap: ['✗ 推不出来', 'is-no'], short: ['✗ 推不出来', 'is-no'], confused: ['？没看懂', 'is-q'],
   };
 
-  // ---------- 状态 ----------
-  var S = { hints: 0, busy: false, passed: load('jiaozhen_ai_passed_' + L.id) === '1', sheet: null, timers: [], showLean: false, status: null };
-  var sid = load('jiaozhen_ai_sid');
-  if (!sid) { sid = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); store('jiaozhen_ai_sid', sid); }
-
-  // ---------- 关卡页 ----------
+  // ---------- 页面 ----------
   var app = h('div', { class: 'jz-app' });
-  var main = h('div', { class: 'jz-main' });
-  var noEl = h('div', { class: 'jz-no', title: '第 ' + L.no + ' 关' });
-  function paintNo() { noEl.textContent = S.passed ? '✓' : String(L.no); noEl.className = 'jz-no' + (S.passed ? ' is-done' : ''); noEl.setAttribute('aria-label', S.passed ? '这一关过了' : '第 ' + L.no + ' 关'); }
-  paintNo();
-  main.appendChild(h('div', { class: 'jz-top' }, [
-    h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), noEl]));
-  var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
-  folk.appendChild(art(BROKEN_VASE));
-  main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
-  main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
-  main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
-  main.appendChild(h('p', { class: 'jz-task', text: L.task }));
-
-  var ta = h('textarea', { id: 'jz-text', rows: '4', maxlength: String(L.maxLen), placeholder: L.placeholder, 'aria-label': '你的理由', spellcheck: 'false' });
-  ta.value = load('jiaozhen_ai_draft_' + L.id) || '';
-  var cnt = h('span', { class: 'cnt' });
-  var msg = h('p', { class: 'jz-msg', role: 'status', hidden: true });
-  main.appendChild(h('div', { class: 'jz-write' }, [
-    h('label', { class: 'lbl', for: 'jz-text', text: '因为' }), ta,
-    h('div', { class: 'tail' }, [h('span', { class: 't', text: '所以，' + L.conclusion + '。' }), cnt]), msg]));
-
-  var hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
-  main.appendChild(hintBox);
-
-  var chips = [];
-  if (DEMO) {
-    chips = D.demo.map(function (d) {
-      return h('button', { type: 'button', class: 'jz-chip', text: d.label, onclick: function () { ta.value = d.text; onText(); ta.focus(); } });
-    });
-    main.appendChild(h('div', { class: 'jz-try' }, [h('div', { class: 'h', text: '试试这些写法：' }), h('div', { class: 'jz-chips' }, chips)]));
-    main.appendChild(h('p', { class: 'jz-note', text: '这是演示版：只能试上面几种写法，较真的话是事先写好的，判定是事先用 Lean 算好、查过的。放到服务器上，较真（Claude）会现场读你自己写的话，Lean 现场检查。' }));
-  } else {
-    main.appendChild(h('p', { class: 'jz-note', text: '你写的理由会发给 Claude（Anthropic 的 AI）来读，也会记下来用来改进游戏。对错由 Lean 检查。' }));
-  }
-  var modeNote = h('p', { class: 'jz-note', hidden: true });
-  main.appendChild(modeNote);
-
-  var goBtn = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1', text: T.checkLabel, onclick: submit });
-  var hintBtn = h('button', { type: 'button', class: 'a-btn', onclick: hint });
-  var clearBtn = h('button', { type: 'button', class: 'a-btn', text: '清空', onclick: function () { ta.value = ''; onText(); ta.focus(); } });
-  app.appendChild(main);
-  app.appendChild(h('div', { class: 'jz-bar' }, [goBtn, hintBtn, clearBtn]));
   document.getElementById('app').appendChild(app);
+  var showLean = false; // “看看较真翻成的 Lean”展开过就一直展开
+  var status = null;    // 服务器那边能不能用（/status）
+  var modeNote = null;  // 模拟模式、没接好时的说明（每关都放）
+  var S = null;         // 这一关的状态
+  var ui = null;        // 这一关的界面元素
+  var idx = function (L) { return LEVELS.indexOf(L); };
+  var byId = function (id) { return LEVELS.filter(function (L) { return L.id === id; })[0] || null; };
+  var nextOf = function (L) { return LEVELS[idx(L) + 1] || null; };
+  var firstOpen = function () { return LEVELS.filter(function (L) { return !isDone(L.id); })[0] || null; };
 
-  function grow() { ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
+  function show(L) {
+    if (S) quit();
+    var R = rec(L.id);
+    S = { L: L, hints: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status };
+    upd(L.id, function (x) { if (!x.t0) x.t0 = Date.now(); });
+    document.title = '较真 · 第 ' + L.no + ' 关：' + L.name + '（' + T.tag + '）';
+    if (/^https?:$/.test(location.protocol) && LEVELS.length > 1) {
+      try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(L.id)); } catch (e) { /* 改不了地址就算了 */ }
+    }
+    empty(app);
+    var main = h('div', { class: 'jz-main' });
+    ui = { main: main };
+
+    // 标题行：回到开始页、第几关、这一章的进度点
+    var back = HOME ? h('a', { class: 'jz-back', href: HOME, 'aria-label': '回到开始页' }, [art(BACK)]) : null;
+    ui.prog = h('ol', { class: 'jz-prog', 'aria-label': '关卡进度：第 ' + L.no + ' 关，' + T.tag + '共 ' + LEVELS.length + ' 关' });
+    paintProg();
+    main.appendChild(h('div', { class: 'jz-top' }, [back,
+      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), ui.prog]));
+
+    var folk = h('div', { class: 'jz-folk' }, L.people.map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
+    if (ART[L.art]) folk.appendChild(art(ART[L.art]));
+    main.appendChild(h('div', { class: 'jz-card', style: 'flex-direction:column;align-items:stretch' }, [h('div', { style: 'display:flex;justify-content:center' }, [folk]), h('p', { text: L.scene })]));
+    main.appendChild(h('div', { class: 'jz-said' }, [h('div', { class: 'k', text: T.origLabel }), h('p', { text: '“' + L.original + '”' })]));
+    main.appendChild(h('div', { class: 'jz-ai' }, [head('smug', 58), h('div', { class: 'b' }, [h('b', { text: '较真：' }), h('b', { text: '「' + L.aiSays + '」' })])]));
+    main.appendChild(h('p', { class: 'jz-task', text: L.task }));
+
+    var ta = ui.ta = h('textarea', { id: 'jz-text', rows: '4', maxlength: String(L.maxLen), placeholder: L.placeholder, 'aria-label': '你的理由', spellcheck: 'false' });
+    ta.value = load('jiaozhen_ai_draft_' + L.id) || '';
+    ui.cnt = h('span', { class: 'cnt' });
+    ui.msg = h('p', { class: 'jz-msg', role: 'status', hidden: true });
+    main.appendChild(h('div', { class: 'jz-write' }, [
+      h('label', { class: 'lbl', for: 'jz-text', text: '因为' }), ta,
+      h('div', { class: 'tail' }, [h('span', { class: 't', text: '所以，' + L.conclusion + '。' }), ui.cnt]), ui.msg]));
+
+    ui.hintBox = h('div', { class: 'jz-hints', 'aria-live': 'polite', hidden: true });
+    main.appendChild(ui.hintBox);
+    // 交了三次还没说服：可以跳过（和前三章一样）
+    ui.skip = h('button', { type: 'button', class: 'a-link jz-skip jz-fade', text: '卡住了？跳过这一关', hidden: true, onclick: skip });
+    main.appendChild(ui.skip);
+
+    ui.chips = [];
+    if (DEMO) {
+      ui.chips = L.demo.map(function (d) {
+        return h('button', { type: 'button', class: 'jz-chip', text: d.label, onclick: function () { ta.value = d.text; onText(); ta.focus(); } });
+      });
+      main.appendChild(h('div', { class: 'jz-try' }, [h('div', { class: 'h', text: '试试这些写法：' }), h('div', { class: 'jz-chips' }, ui.chips)]));
+      main.appendChild(h('p', { class: 'jz-note', text: '这是演示版：只能试上面几种写法，较真的话是事先写好的，判定是事先用 Lean 算好、查过的。放到服务器上，较真（Claude）会现场读你自己写的话，Lean 现场检查。' }));
+    } else {
+      main.appendChild(h('p', { class: 'jz-note', text: '你写的理由会发给 Claude（Anthropic 的 AI）来读，也会记下来用来改进游戏。对错由 Lean 检查。' }));
+    }
+    if (!modeNote) modeNote = h('p', { class: 'jz-note', hidden: true });
+    main.appendChild(modeNote);
+
+    ui.go = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1', text: T.checkLabel, onclick: submit });
+    ui.hint = h('button', { type: 'button', class: 'a-btn', onclick: hint });
+    ui.clear = h('button', { type: 'button', class: 'a-btn', text: '清空', onclick: function () { ta.value = ''; onText(); ta.focus(); } });
+    app.appendChild(main);
+    app.appendChild(h('div', { class: 'jz-bar' }, [ui.go, ui.hint, ui.clear]));
+    ta.addEventListener('input', onText);
+    onText();
+    paintSkip();
+    // 进关：内容依次升上来（和前三章换关一样，简单一点）
+    if (!still()) [].forEach.call(main.children, function (el, k) { el.classList.add('jz-rise'); el.style.animationDelay = Math.min(k, 6) * 45 + 'ms'; });
+    main.scrollTop = 0;
+  }
+
+  // 这一章的进度点：过了 ✓，跳过 –，正在玩的这关红底写第几关（和主游戏关卡页右上角一样）
+  function paintProg() {
+    empty(ui.prog);
+    LEVELS.forEach(function (Q) {
+      var x = rec(Q.id), here = Q === S.L, st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo';
+      ui.prog.appendChild(h('li', { class: 'jz-pd is-' + st + (here ? ' is-cur' : ''), 'aria-hidden': 'true', text: here ? String(Q.no) : st === 'done' ? '✓' : st === 'skip' ? '–' : '' }));
+    });
+  }
+  function paintSkip() {
+    var x = rec(S.L.id);
+    ui.skip.hidden = !!(x.passed || x.skipped) || x.attempts < 3;
+  }
+
+  function grow() { var ta = ui.ta; ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
   function onText() {
-    var n = ta.value.length;
-    cnt.textContent = n + '/' + L.maxLen;
-    cnt.className = 'cnt' + (n >= L.maxLen ? ' is-full' : '');
+    var ta = ui.ta, L = S.L, n = ta.value.length;
+    ui.cnt.textContent = n + '/' + L.maxLen;
+    ui.cnt.className = 'cnt' + (n >= L.maxLen ? ' is-full' : '');
     ta.className = ta.value.trim() ? 'has' : '';
-    chips.forEach(function (c, i) { c.className = 'jz-chip' + (norm(D.demo[i].text) === norm(ta.value) ? ' is-on' : ''); });
+    ui.chips.forEach(function (c, i) { c.className = 'jz-chip' + (norm(L.demo[i].text) === norm(ta.value) ? ' is-on' : ''); });
     say('');
     store('jiaozhen_ai_draft_' + L.id, ta.value || null);
     grow();
     paintBar();
   }
   function paintBar() {
-    goBtn.disabled = S.busy || !ta.value.trim();
-    var left = L.hints.length - S.hints;
-    hintBtn.textContent = '提示（' + left + '）';
-    hintBtn.disabled = left <= 0;
-    clearBtn.disabled = S.busy || !ta.value;
+    if (!ui) return;
+    ui.go.disabled = S.busy || !ui.ta.value.trim();
+    var left = S.L.hints.length - S.hints;
+    ui.hint.textContent = '提示（' + left + '）';
+    ui.hint.disabled = left <= 0;
+    ui.clear.disabled = S.busy || !ui.ta.value;
   }
-  function say(t) { msg.textContent = t; msg.hidden = !t; }
+  function say(t) { ui.msg.textContent = t; ui.msg.hidden = !t; }
   function hint() {
+    var L = S.L;
     if (S.hints >= L.hints.length) return;
     S.hints += 1;
-    empty(hintBox);
-    L.hints.slice(0, S.hints).forEach(function (t) { hintBox.appendChild(h('p', { text: t })); });
-    hintBox.hidden = false;
+    upd(L.id, function (x) { x.hints += 1; });
+    empty(ui.hintBox);
+    L.hints.slice(0, S.hints).forEach(function (t) { ui.hintBox.appendChild(h('p', { text: t })); });
+    ui.hintBox.hidden = false;
     paintBar();
-    hintBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    ui.hintBox.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   }
-  ta.addEventListener('input', onText);
-  onText();
+
+  // 这关玩完以后去哪：下一关；最后一关回主游戏的结束页；没有主游戏（双击打开的文件）就只关上面板
+  function nextLabel() { return nextOf(S.L) ? '下一关' : HOME ? '看看成绩' : '好的'; }
+  function goNext() {
+    var n = nextOf(S.L);
+    if (n) { show(n); return; }
+    if (HOME) { location.href = HOME + '#end'; return; }
+    close();
+  }
+  function skip() {
+    var L = S.L;
+    upd(L.id, function (x) { if (!x.passed && !x.skipped) { x.skipped = true; x.tEnd = Date.now(); } });
+    goNext();
+  }
 
   if (!DEMO) {
     fetch(API + '/status').then(function (r) { return r.json(); }).then(function (j) {
-      S.status = j;
+      status = j;
+      if (S) S.status = j;
       if (j.ai === 'mock') { modeNote.textContent = '现在是模拟模式：较真不调 Claude，只认几种固定说法（判定照样是 Lean 现场查的）。'; modeNote.hidden = false; }
       else if (j.ai === 'off') { modeNote.textContent = '服务器上的较真还没接好：' + (j.reason || ''); modeNote.hidden = false; }
     }).catch(function () {});
@@ -187,10 +306,10 @@
 
   // ---------- 说服较真 ----------
   function submit() {
-    var text = ta.value.trim();
+    var L = S.L, text = ui.ta.value.trim();
     if (!text || S.busy) return;
     if (DEMO) {
-      var d = D.demo.filter(function (x) { return norm(x.text) === norm(text); })[0];
+      var d = L.demo.filter(function (x) { return norm(x.text) === norm(text); })[0];
       if (!d) { say('演示版只认上面那几种写法。放到服务器上就能写你自己的话了。'); return; }
       begin(text);
       var delay = { read: 0, formal: 1300, verdict: 900, words: 1000, proof: 1500, done: 100, error: 500 }, t = 0;
@@ -205,7 +324,7 @@
     var end = function () { if (buf.trim()) line(buf); buf = ''; if (S.sheet === sh && !sh.ended) onEvent({ stage: 'error', code: 'NET', message: '和服务器的连接断了，再试一次吧。' }); };
     fetch(API + '/persuade', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ level: L.id, text: text, sid: sid }), signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ level: L.id, text: text, sid: sid() }), signal: ctl ? ctl.signal : undefined,
     }).then(function (res) {
       if (!res.body || !res.body.getReader) return res.text().then(function (t) { buf = t; end(); });
       var rd = res.body.getReader(), dec = new TextDecoder();
@@ -228,7 +347,7 @@
     S.busy = true;
     paintBar();
     say('');
-    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && S.sheet.ended) close(); } });
+    var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && S.sheet.ended && !S.sheet.won) close(); } });
     var col = h('div', { class: 'jz-col' });
     var sheet = h('div', { class: 'jz-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '较真的回答' }, [h('div', { class: 'jz-grip' }), col]);
     var sh = S.sheet = { scrim: scrim, sheet: sheet, col: col, text: text, stmts: [], rows: [], ended: false };
@@ -241,6 +360,19 @@
     col.appendChild(sh.rest);
     app.appendChild(scrim);
     app.appendChild(sheet);
+  }
+
+  // 换关时：停掉还在跑的作答和计时，面板直接拿掉
+  function quit() {
+    var sh = S.sheet;
+    S.timers.forEach(clearTimeout);
+    S.timers = [];
+    if (sh) {
+      if (sh.abort && !sh.ended) try { sh.abort.abort(); } catch (e) { /* 已经停了 */ }
+      sh.sheet.remove(); sh.scrim.remove();
+    }
+    S.sheet = null;
+    S.busy = false;
   }
 
   function close(after) {
@@ -293,7 +425,7 @@
       var box = h('div', { class: 'jz-rows' });
       sh.rows = sh.stmts.map(function (s, k) {
         var slot = h('span');
-        var code = s.lean ? h('code', { text: s.lean, hidden: !S.showLean }) : null;
+        var code = s.lean ? h('code', { text: s.lean, hidden: !showLean }) : null;
         if (code) codes.push(code);
         var row = h('div', { class: 'jz-row jz-fade', style: 'animation-delay:' + (k * 70) + 'ms' }, [
           h('div', { class: 'l1' }, [h('span', { class: 'rl', text: s.role === 'step' ? '所以' : '因为' }), h('span', { class: 'rd', text: s.reading }), slot]),
@@ -303,9 +435,9 @@
       });
       sh.readBox.appendChild(box);
       if (codes.length) {
-        var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:flex-start;font-size:15px', 'aria-expanded': String(S.showLean) });
-        var paint = function () { tog.textContent = S.showLean ? '收起 Lean 写法' : '看看较真翻成的 Lean'; tog.setAttribute('aria-expanded', String(S.showLean)); codes.forEach(function (c) { c.hidden = !S.showLean; }); };
-        tog.addEventListener('click', function () { S.showLean = !S.showLean; paint(); });
+        var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:flex-start;font-size:15px', 'aria-expanded': String(showLean) });
+        var paint = function () { tog.textContent = showLean ? '收起 Lean 写法' : '看看较真翻成的 Lean'; tog.setAttribute('aria-expanded', String(showLean)); codes.forEach(function (c) { c.hidden = !showLean; }); };
+        tog.addEventListener('click', function () { showLean = !showLean; paint(); });
         paint();
         sh.readBox.appendChild(tog);
       }
@@ -314,9 +446,25 @@
     sh.readBox.appendChild(sh.leanWait);
   }
 
+  // 记一次作答（判出结果的才算）：交了几次、每次写了什么、判成什么；说服了就算过关
+  function note(sh, ev) {
+    var L = S.L, pass = ev.kind === 'pass';
+    var title = (K[ev.kind] && K[ev.kind].title) || ev.title || ev.kind;
+    upd(L.id, function (x) {
+      x.attempts += 1;
+      x.log.push(clip(sh.text, 40) + (pass ? '✓' : '✗' + String(title).replace(/[！!]$/, '')));
+      if (x.log.length > 30) x.log = x.log.slice(-30);
+      if (pass && !x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); }
+    });
+    if (pass) { S.passed = true; sh.won = true; }
+    paintProg();
+    paintSkip();
+  }
+
   function onVerdict(sh, ev) {
     if (sh.leanWait) { sh.leanWait.remove(); sh.leanWait = null; }
     if (!sh.readBox.firstChild) sh.readBox.hidden = true;
+    note(sh, ev);
     var pass = ev.kind === 'pass';
     if (pass) {
       var top = h('div', { class: 'jz-col' }, [art(STAMP), h('h2', { class: 'jz-big', text: ev.title })]);
@@ -347,14 +495,14 @@
         if (st.holds == null || (ev.at != null && k > ev.at)) return;
         wrows.push(holdRow(sh.stmts[k].reading, st.holds));
       });
-      if (ev.kind === 'short' && ev.at == null && ev.conclHolds != null) wrows.push(holdRow('结论：' + L.conclusion, ev.conclHolds));
+      if (ev.kind === 'short' && ev.at == null && ev.conclHolds != null) wrows.push(holdRow('结论：' + S.L.conclusion, ev.conclHolds));
       if (wrows.length) {
         rest.appendChild(h('div', { class: 'jz-sec', text: '这种情况下：' }));
         rest.appendChild(h('div', { class: 'jz-rows' }, wrows));
       }
       setTimeout(function () {
         var top = leadEl.offsetTop - 70;
-        if (top > sh.sheet.scrollTop + sh.sheet.clientHeight * 0.5) sh.sheet.scrollTo({ top: top, behavior: 'smooth' });
+        if (top > sh.sheet.scrollTop + sh.sheet.clientHeight * 0.5) sh.sheet.scrollTo({ top: top, behavior: still() ? 'auto' : 'smooth' });
       }, 60);
     } else if (!pass) {
       sh.sitEl = h('div', { class: 'jz-bub' }, [wait('较真在想怎么说')]);
@@ -363,7 +511,7 @@
     if (!pass) {
       if (K[ev.kind].summary) rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: K[ev.kind].summary }));
       if (ev.theorems) rest.appendChild(h('p', { class: 'jz-small', text: '这个判定用 Lean 复查过：' + ev.theorems + ' 条定理，全部通过。' }));
-      rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ta.focus(); }); } }));
+      rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ui.ta.focus(); }); } }));
     } else {
       sh.proofWait = wait('较真在照你的话写 Lean 证明');
       rest.appendChild(sh.proofWait);
@@ -385,13 +533,20 @@
     return h('div', { class: 'jz-row' + (holds ? '' : ' is-bad') }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: text }), mark(holds ? '✓ 成立' : '✗ 不成立', holds ? 'is-ok' : 'is-no')])]);
   }
 
+  // 过关以后的按钮：下一关 / 看看成绩（回主游戏的结束页）/ 好的（这一页里没有下一关了）
+  function nextButton() {
+    return h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: nextLabel(), onclick: function () {
+      if (nextOf(S.L) || HOME) goNext(); else close();
+    } });
+  }
+
   function onProof(sh, ev) {
     if (sh.proofWait) { sh.proofWait.remove(); sh.proofWait = null; }
     var rest = sh.rest;
     rest.appendChild(h('p', { class: 'jz-text jz-fade', text: ev.proofText }));
     rest.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: ev.quip })]));
     var code = h('div', { class: 'jz-code', hidden: true }, [
-      h('div', { class: 'lb', text: ev.by === 'ai' ? '较真照你的话写的证明，Lean 检查通过：' : '较真没能照你的话一步步写出来，就把 ' + (D.worlds || 64) + ' 种情况一种种查了一遍，Lean 检查通过：' }),
+      h('div', { class: 'lb', text: ev.by === 'ai' ? '较真照你的话写的证明，Lean 检查通过：' : '较真没能照你的话一步步写出来，就把 ' + (S.L.worlds || 64) + ' 种情况一种种查了一遍，Lean 检查通过：' }),
       h('pre', { text: ev.lean }),
       h('div', { class: 'lb', text: '-- 后面是注释，写着这几行对应你说的哪句话。' }),
       h('div', { class: 'lb', text: T.leanLegend }),
@@ -399,7 +554,7 @@
     var tog = h('button', { type: 'button', class: 'a-link', style: 'align-self:center', 'aria-expanded': 'false', text: '想看看 Lean 里怎么写？', onclick: function () { code.hidden = !code.hidden; tog.setAttribute('aria-expanded', String(!code.hidden)); } });
     rest.appendChild(tog);
     rest.appendChild(code);
-    rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '好的', onclick: function () { S.passed = true; store('jiaozhen_ai_passed_' + L.id, '1'); paintNo(); close(); } }));
+    rest.appendChild(nextButton());
   }
 
   function onError(sh, ev) {
@@ -407,10 +562,24 @@
     if (sh.readBox.querySelector('.jz-wait')) empty(sh.readBox);
     setPill('出岔子了', 'meh');
     sh.rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: ev.message || '出了点问题，过一会儿再试试。' }));
-    sh.rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '知道了', onclick: function () { close(); } }));
+    // 已经说服了（Lean 判过了），只是后面写证明时出了岔子：照样能往下走
+    sh.rest.appendChild(sh.won ? nextButton() : h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '知道了', onclick: function () { close(); } }));
     finish(sh);
   }
 
+  // 打开哪一关
+  var want = null;
+  try { want = byId(new URLSearchParams(location.search).get('l')); } catch (e) { want = null; }
+  show(want || firstOpen() || LEVELS[0]);
+
   // 给自动测试用
-  window.JZAI = { state: S, submit: submit, setText: function (t) { ta.value = t; onText(); }, demo: DEMO };
+  window.JZAI = {
+    get state() { return S; },
+    get level() { return S.L.id; },
+    submit: function () { submit(); },
+    setText: function (t) { ui.ta.value = t; onText(); },
+    show: function (id) { show(byId(id)); },
+    get status() { return status; },
+    demo: DEMO,
+  };
 })();

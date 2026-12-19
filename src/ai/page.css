@@ -14,8 +14,18 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-top .jz-ttl{flex:1;min-width:0}
 .jz-tag-s{font-size:14px;font-weight:700;color:#55534E}
 .jz-top h1{margin:0;font-size:24px;line-height:1.2;font-weight:900}
-.jz-no{flex:none;min-width:34px;height:34px;padding:0 6px;border-radius:999px;background:#D23F24;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.jz-no.is-done{background:#1E1E1E}
+/* 回到开始页（和主游戏关卡页左上角一样） */
+.jz-back{flex:none;width:44px;height:44px;border-radius:14px;border:2px solid #1E1E1E;background:#fff;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.jz-back:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
+/* 这一章的进度点（和主游戏的 .jz-dot 一样：过了黑底 ✓，跳过灰底 –，正在玩的红底写第几关） */
+.jz-prog{flex:none;display:flex;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.jz-pd{width:12px;height:12px;border-radius:50%;border:2px solid #A8A49B;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff}
+.jz-pd.is-done{background:#1E1E1E;border-color:#1E1E1E}
+.jz-pd.is-skip{background:#C9C5BC;border-color:#C9C5BC;color:#1E1E1E}
+.jz-pd.is-cur{width:26px;height:26px;background:#D23F24;border-color:#D23F24;font-size:13px}
+.jz-skip{align-self:flex-start}
+/* 进关时内容依次升上来 */
+.jz-rise{animation:jzIn .3s ease-out both}
 .jz-card{display:flex;gap:10px;align-items:center;padding:10px 12px;background:#fff;border:2px solid #1E1E1E;border-radius:16px}
 .jz-card p{margin:0;font-size:16px;line-height:1.5}
 .jz-folk{flex:none;display:flex;align-items:flex-end;gap:2px}
