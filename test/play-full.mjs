@@ -37,6 +37,7 @@ const browser = await puppeteer.launch({
 
 async function newPage(w, h, url) {
   const P = await browser.newPage();
+  await P.evaluateOnNewDocument(() => { window.JZ_GUIDE_OFF = 1; }); // 新手指引由 test/guide-check.mjs 单独测，这里不出
   await P.setViewport({ width: w, height: h, deviceScaleFactor: 2, isMobile: w < 600, hasTouch: w < 600 });
   P.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(`${w}×${h} ${m.text()}`); });
   P.on('pageerror', (e) => errors.push(`${w}×${h} ${e}`));

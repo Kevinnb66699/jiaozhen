@@ -5,6 +5,7 @@
 //   node build/build-ai.mjs                 用 build/ai-demo.json 里存好的演示数据打包
 //   LEAN=… node build/build-ai.mjs --demo   先把演示的几句话用“模拟的较真 + 真 Lean”重新跑一遍，存进 build/ai-demo.json，再打包
 //   JZ_OUT=dist/别的名字.html …             换输出文件
+//   新手指引（src/guide/）默认放 src/guide/variant.mjs 选的那一版；JZ_GUIDE=A,B,C 三版都放，JZ_GUIDE= 空着不放
 //
 // 同一个文件两种用法：
 //   - 服务器放它时（GET /ai）会加上 <meta name="jz-ai" content="/api/ai">，玩家写什么都行，较真（Claude）现场读，Lean 现场查；
@@ -18,6 +19,7 @@ import { join, dirname } from 'node:path';
 import { AI_LEVELS, AI_TEXT, worldCount } from '../src/levels-ai.mjs';
 import { REFUTE_FIRST_NO } from '../src/levels-refute.mjs';
 import { refuteLevels } from './refute-data.mjs';
+import GUIDE_DEFAULT from '../src/guide/variant.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const OUT = join(root, process.env.JZ_OUT || 'dist/jiaozhen-ai.html');
@@ -151,9 +153,12 @@ const put = (mark, text) => {
 };
 const first = levels[0], last = levels[levels.length - 1];
 put('/*TITLE*/', levels.length > 1 ? `较真 · AI 关（第 ${first.no}–${last.no} 关）` : `较真 · 第 ${first.no} 关：${first.name}（AI 关）`);
-put('/*CSS*/', src('page.css'));
+// 新手指引（src/guide/，2026-12-19 起）：默认放 src/guide/variant.mjs 选的那一版；JZ_GUIDE=A,B,C 三版都放（第一个默认），JZ_GUIDE= 空着不放
+const GUIDE = (process.env.JZ_GUIDE ?? GUIDE_DEFAULT).split(',').map((v) => v.trim().toUpperCase()).filter((v) => /^[ABC]$/.test(v));
+const guideSrc = (f) => readFileSync(join(root, 'src/guide', f), 'utf8');
+put('/*CSS*/', src('page.css') + (GUIDE.length ? '\n' + guideSrc('guide.css') : ''));
 put('/*DATA*/', json);
-put('/*JS*/', src('page.js').replace(/<\/script/gi, '<\\/script'));
+put('/*JS*/', (src('page.js') + (GUIDE.length ? `\n;window.JZ_GUIDE_CFG = ${JSON.stringify({ page: 'ai', variants: GUIDE })};\n` + guideSrc('guide.js') : '')).replace(/<\/script/gi, '<\\/script'));
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, html);
-console.log(`AI 关的网页：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关：AI 关 ${aiLevels.length} 关（演示 ${aiLevels.map((l) => l.demo.length).join('+')} 句），找反例 ${refute.length} 关）`);
+console.log(`AI 关的网页${GUIDE.length ? `（带新手指引 ${GUIDE.join('、')}）` : ''}：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关：AI 关 ${aiLevels.length} 关（演示 ${aiLevels.map((l) => l.demo.length).join('+')} 句），找反例 ${refute.length} 关）`);

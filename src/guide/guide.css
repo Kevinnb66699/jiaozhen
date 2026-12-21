@@ -1,0 +1,120 @@
+/* 《较真》新手指引的样式（src/guide/guide.js）。颜色和形状照 D 版：黑 #1E1E1E、白、灰、朱红 #D23F24，2 像素黑边，圆角，平的投影。
+   整层盖在游戏画面上（跟着画面的位置和缩放走），自己不接点击，只有话框、按钮和说明卡能点。 */
+.jzg-layer { position: fixed; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; z-index: 2147483000; pointer-events: none; overflow: hidden;
+  font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; color: #1E1E1E; -webkit-text-size-adjust: 100%; display: none; }
+.jzg-layer.is-on { display: block; }
+.jzg-layer.is-main.is-wide { border-radius: 28px; }
+.jzg-layer *, .jzg-layer *::before, .jzg-layer *::after { box-sizing: border-box; }
+
+/* ---- 话框 ---- */
+/* 叠放：压暗 < 话框 1 < 拖着的积木 2 < 点下去的圈 3 < 手 4，手和积木从话框上面过，不会被字盖住 */
+.jzg-tip { position: absolute; left: 0; top: 0; z-index: 1; width: max-content; max-width: 300px; min-width: 190px; padding: 11px 14px 8px; background: #FFFFFF; border: 2px solid #1E1E1E;
+  border-radius: 16px; box-shadow: 3px 4px 0 rgba(30, 30, 30, .18); pointer-events: auto; will-change: transform; }
+.jzg-tip.is-in { animation: jzgTipIn .26s ease-out both; }
+/* 玩家自己拖积木时：拖着的积木照样子画一份在话框上面（guide.js 的 mirrorGhosts），话框不动；
+   话框这时不接鼠标，游戏用 elementFromPoint 找手指下面的空格时不会碰到它。游戏里原来那块先藏起来，免得两份叠着影子变深 */
+.jzg-layer.is-dragging .jzg-tip { pointer-events: none; }
+html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !important; }
+.jzg-text { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 700; }
+.jzg-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-height: 30px; }
+.jzg-count { font-size: 13px; font-weight: 700; color: #8A867E; }
+.jzg-skip { margin-left: auto; padding: 4px 2px; border: 0; background: none; font: inherit; font-size: 14px; color: #6B6860; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.jzg-next { height: 34px; padding: 0 14px; border-radius: 10px; border: 2px solid #1E1E1E; background: #1E1E1E; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.jzg-next[hidden], .jzg-count[hidden], .jzg-foot[hidden] { display: none; }
+/* A 版的话框：“跳过指引”跟在文字后面 */
+.jzg-tip.is-compact { padding-bottom: 10px; }
+.jzg-tip.is-compact .jzg-skip { display: inline; margin-left: 8px; padding: 0; font-size: 14px; font-weight: 600; line-height: inherit; vertical-align: baseline; white-space: nowrap; }
+.jzg-skip:focus-visible, .jzg-next:focus-visible, .jzg-cbtn:focus-visible { outline: 3px solid #D23F24; outline-offset: 2px; }
+/* 话框的小尖角：在上面时朝下指，在下面时朝上指 */
+.jzg-tail { position: absolute; left: 30px; width: 14px; height: 14px; margin-left: -7px; background: #FFFFFF; border: 2px solid #1E1E1E; transform: rotate(45deg); }
+.jzg-tip.is-up .jzg-tail { bottom: -8px; border-top: 0; border-left: 0; }
+.jzg-tip:not(.is-up) .jzg-tail { top: -8px; border-bottom: 0; border-right: 0; }
+@keyframes jzgTipIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+
+/* ---- 手（A）：线描的手和点下去时漾开的一圈 ---- */
+.jzg-hand { position: absolute; left: 0; top: 0; z-index: 4; width: 40px; height: 50px; opacity: 0; transform-origin: 12px 3px; filter: drop-shadow(2px 3px 0 rgba(30, 30, 30, .16)); will-change: transform, opacity; }
+.jzg-hand svg { display: block; }
+.jzg-ring { position: absolute; left: 0; top: 0; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #D23F24; opacity: 0; pointer-events: none; }
+.jzg-ghost { position: absolute !important; left: 0 !important; top: 0 !important; margin: 0 !important; pointer-events: none; z-index: 2; }
+.jzg-ghosthost { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+
+/* ---- 压暗（B） ---- */
+.jzg-mask { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.jzg-mask path { fill: rgba(30, 30, 30, .55); }
+.jzg-layer[data-variant="B"] .jzg-tip { box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+
+/* ---- 说明卡（C）：和结果面板一样从底下滑上来 ---- */
+.jzg-cardwrap { position: absolute; inset: 0; pointer-events: auto; }
+.jzg-scrim { position: absolute; inset: 0; background: rgba(30, 30, 30, .45); animation: jzgFade .2s ease-out both; }
+.jzg-card { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; padding: 10px 20px calc(18px + env(safe-area-inset-bottom)); background: #FFFFFF;
+  border-top: 2px solid #1E1E1E; border-radius: 28px 28px 0 0; display: flex; flex-direction: column; gap: 12px; animation: jzgUp .28s cubic-bezier(.2, .8, .3, 1) both; }
+.jzg-card:focus { outline: none; }
+.jzg-cardwrap.is-closing .jzg-card { animation: jzgDown .17s ease-in both; }
+.jzg-cardwrap.is-closing .jzg-scrim { animation: jzgFade .17s ease-in reverse both; }
+.jzg-grip { align-self: center; width: 44px; height: 5px; border-radius: 3px; background: #CFCBC2; }
+.jzg-chead { display: flex; flex-direction: column; gap: 2px; }
+.jzg-ckicker { font-size: 14px; font-weight: 700; color: #55534E; }
+.jzg-ctitle { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 900; }
+.jzg-clist { margin: 0; padding: 0; list-style: none; counter-reset: jzg; display: flex; flex-direction: column; gap: 8px; }
+.jzg-clist li { counter-increment: jzg; position: relative; padding-left: 34px; font-size: 16px; line-height: 1.5; }
+.jzg-clist li::before { content: counter(jzg); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #1E1E1E; color: #FFFFFF;
+  font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.jzg-cbtn { flex: none; height: 54px; border-radius: 14px; border: 2px solid #1E1E1E; background: #D23F24; color: #FFFFFF; font: inherit; font-size: 19px; font-weight: 800;
+  box-shadow: 0 4px 0 #1E1E1E; cursor: pointer; margin-top: 2px; }
+.jzg-cbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1E1E1E; }
+@keyframes jzgUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes jzgDown { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes jzgFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 卡片上的小动画：缩小的界面（300×150） */
+.jzg-mini { flex: none; height: 164px; border-radius: 16px; background: #F6F4EF; border: 2px solid #E4E1DA; position: relative; overflow: hidden; }
+.jzg-mini .m-stage { position: absolute; left: 50%; top: 50%; width: 300px; height: 150px; margin: -75px 0 0 -150px; }
+.jzg-mini .jzg-hand.is-mini { transform-origin: 12px 3px; }
+.m-sent, .m-why, .m-write { position: absolute; left: 14px; right: 14px; top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: #FFFFFF;
+  border: 2px solid #1E1E1E; border-radius: 12px; }
+.m-slot { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 30px; padding: 0 8px; border-radius: 8px; border: 2px dashed #A8A49B; color: #8A867E;
+  font-size: 13px; font-weight: 700; background: #F6F4EF; }
+.m-slot.is-full { border: 2px solid #1E1E1E; background: #FFFFFF; color: #1E1E1E; box-shadow: 0 2px 0 #1E1E1E; animation: jzgPop .22s ease-out; }
+.m-slot.is-full.is-dark { background: #1E1E1E; color: #FFFFFF; }
+.m-slot.is-wide { min-width: 0; flex: 0 0 calc(100% - 44px); margin-left: 38px; height: 24px; justify-content: flex-start; padding-left: 10px; }
+.m-why .m-slot.is-wide:first-of-type { margin-left: 0; }
+.m-glue, .m-k { font-size: 16px; font-weight: 800; }
+.m-k { color: #6B6860; }
+.m-k.is-so { flex: 0 0 100%; font-size: 14px; }
+.m-bank { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 8px; }
+.m-chip { display: inline-flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 9px; border: 2px solid #1E1E1E; background: #FFFFFF; color: #1E1E1E; font-size: 14px;
+  font-weight: 800; box-shadow: 0 3px 0 #1E1E1E; white-space: nowrap; }
+.m-chip.is-dark { background: #1E1E1E; color: #FFFFFF; }
+.m-bank.is-cards .m-chip { height: 28px; font-size: 13px; }
+.m-btn { position: absolute; right: 14px; bottom: 12px; display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; border: 2px solid #C9C5BC;
+  background: #E4E1DA; color: #6B6860; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.m-btn.is-on { border-color: #1E1E1E; background: #D23F24; color: #FFFFFF; box-shadow: 0 3px 0 #1E1E1E; }
+.m-btn.is-ghost { right: auto; left: 14px; border-color: #1E1E1E; background: #FFFFFF; color: #1E1E1E; box-shadow: 0 3px 0 #1E1E1E; }
+.m-say { position: absolute; right: 12px; top: 62px; padding: 6px 12px; border-radius: 12px; background: #1E1E1E; color: #FFFFFF; font-size: 15px; font-weight: 800; opacity: 0;
+  transform: scale(.6); transform-origin: 80% 100%; transition: opacity .18s, transform .22s cubic-bezier(.3, 1.6, .5, 1); }
+.m-say.is-on { opacity: 1; transform: none; }
+.m-grid { position: absolute; left: 14px; top: 10px; display: grid; grid-template-columns: repeat(3, 46px); gap: 5px; }
+.m-cell { display: flex; align-items: center; justify-content: center; height: 30px; border-radius: 8px; border: 2px solid #1E1E1E; background: #FFFFFF; color: #8A867E; font-size: 12px; font-weight: 800; }
+.m-cell.is-on { background: #1E1E1E; color: #FFFFFF; animation: jzgPop .22s ease-out; }
+.jzg-mini .m-grid + .m-btn + .m-say { top: 18px; }
+.m-write { flex-direction: column; align-items: stretch; gap: 4px; }
+.m-ta { min-height: 46px; padding: 6px 8px; border: 2px dashed #A8A49B; border-radius: 8px; background: #F6F4EF; font-size: 14px; font-weight: 700; line-height: 1.45; color: #1E1E1E; }
+.m-ta.is-on { border-style: solid; border-color: #1E1E1E; background: #FFFFFF; }
+.m-folk { position: absolute; left: 14px; right: 14px; top: 8px; display: flex; gap: 8px; }
+.m-pers { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 4px 6px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 12px; }
+.m-pers b { font-size: 14px; }
+.m-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; border: 2px solid #C9C5BC; background: #FFFFFF; color: #6B6860; font-size: 13px; font-weight: 800; }
+.m-tag.is-on { border-color: #1E1E1E; background: #1E1E1E; color: #FFFFFF; }
+.m-folk ~ .m-say { top: 73px; right: 50%; margin-right: -80px; padding: 4px 12px; }
+.m-say.is-bl { top: auto; right: auto; left: 14px; bottom: 15px; }
+/* 说服较真的小动画：左边“因为……所以”，右边两张理由卡 */
+.m-why.is-col { right: auto; width: 176px; }
+.m-why.is-col .m-slot.is-wide { flex: 0 0 100%; margin-left: 0; }
+.m-bank.is-col { left: auto; right: 14px; bottom: auto; top: 12px; flex-direction: column; align-items: flex-end; }
+.m-say.is-r { top: 46px; right: 14px; }
+@keyframes jzgPop { 0% { transform: scale(.85); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jzg-tip.is-in, .jzg-card, .jzg-scrim, .m-slot.is-full, .m-cell.is-on { animation: none !important; }
+  .m-say { transition: none; }
+}

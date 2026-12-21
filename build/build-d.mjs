@@ -825,6 +825,10 @@ const mount = `(function () {
   P.render(P.h(Game, { initial: initial }), stage);
 })();`;
 
+// 5. 新手指引（src/guide/，2026-12-19 起）：只有打包时给了 JZ_GUIDE（几种样子，逗号隔开，第一个是默认的，比如 JZ_GUIDE=A 或 A,B,C）才放进去。
+//    每种玩法第一次出现时带一遍，见 src/guide/guide.js 开头的说明。
+const GUIDE = (process.env.JZ_GUIDE || '').split(',').map((v) => v.trim().toUpperCase()).filter((v) => /^[ABC]$/.test(v));
+const guideJs = GUIDE.length ? `window.JZ_GUIDE_CFG = ${JSON.stringify({ page: 'main', variants: GUIDE })};\n` + read('src/guide/guide.js') : '';
 const scripts = [
   read('src/d/vendor/preact.min.umd.js'),
   read('src/d/vendor/htm.umd.js'),
@@ -833,14 +837,15 @@ const scripts = [
   ...(AI_LEVELS.length ? [nextJs] : []),
   game,
   mount,
+  ...(GUIDE.length ? [guideJs] : []),
 ].map((js) => `<script>\n${safe(js)}\n</script>`).join('\n');
 let shell = read('src/d/shell.html');
 if (process.env.JZ_TITLE) shell = shell.replace(/<title>[^<]*<\/title>/, () => `<title>${process.env.JZ_TITLE}</title>`);
 if (process.env.JZ_DESC) shell = shell.replace(/<meta name="claude:search" content="[^"]*">/, () => `<meta name="claude:search" content="${process.env.JZ_DESC}">`);
 const html = shell
-  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css') + (AI_LEVELS.length ? '\n' + AI_CSS : ''))
+  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css') + (AI_LEVELS.length ? '\n' + AI_CSS : '') + (GUIDE.length ? '\n' + read('src/guide/guide.css') : ''))
   .replace('<!--__JS__-->', () => scripts);
 const outPath = OUT.startsWith('/') ? OUT : root + OUT;
 mkdirSync(outPath.replace(/[^/]*$/, ''), { recursive: true });
 writeFileSync(outPath, html);
-console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}都对上了`);
+console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);

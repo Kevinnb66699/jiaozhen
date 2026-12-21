@@ -22,6 +22,7 @@ const browser = await puppeteer.launch({
 const errors = [];
 async function open(url, w = 390, h = 844) {
   const page = await browser.newPage();
+  await page.evaluateOnNewDocument(() => { window.JZ_GUIDE_OFF = 1; }); // 新手指引由 test/guide-check.mjs 单独测，这里不出
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => errors.push(e.message));
   // 限速那一步服务器故意回 429，浏览器会在控制台记一笔，不算页面出错

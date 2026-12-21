@@ -66,6 +66,7 @@ try {
   });
   const newPage = async (url) => {
     const P = await browser.newPage();
+    await P.evaluateOnNewDocument(() => { window.JZ_GUIDE_OFF = 1; }); // 新手指引由 test/guide-check.mjs 单独测，这里不出
     await P.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     P.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
     P.on('pageerror', (e) => errors.push(String(e)));
