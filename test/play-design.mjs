@@ -157,10 +157,8 @@ const G = await open(390, 844);
 ok((await G.text('[data-jz]')).includes('较真'), '开始页显示标题');
 ok((await G.text('[data-jz]')).includes('事先算好、检查过'), '开始页介绍 Lean');
 await G.shot('01-start.png');
-await G.tap('主持人须知');
-ok((await G.text('[role="dialog"][aria-label="主持人须知"]')).includes('主持人不讲解'), '主持人须知能打开');
-await G.tap('知道了');
-ok(!(await G.F.$('[role="dialog"][aria-label="主持人须知"]')), '主持人须知能关上');
+// 2026-12-21 起开始页不放“主持人须知”（链接和弹窗都去掉了）
+ok(!(await G.text('[data-jz]')).includes('主持人须知') && !(await G.F.$('[role="dialog"]')), '开始页没有“主持人须知”');
 await G.tap('开始', true);
 
 // ---- 第 1 关：鼠标拖、点一下、换积木、看 Lean ----

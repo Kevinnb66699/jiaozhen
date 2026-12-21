@@ -29,14 +29,15 @@
 @keyframes moTick { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
 /* ---------- 开始页：标题、介绍卡片依次升上来，“开始”按钮最后；较真轻轻浮动，天线上的灯一闪一闪 ---------- */
+/* 2026-12-21 去掉了最上面那一行小链接，第 1 个是标题、第 2 个是简介、第 3 个是三张介绍卡片，时间照旧 */
 .jd .mo-start > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-.jd .mo-start > :nth-child(2) { animation-delay: .05s; }
-.jd .mo-start > :nth-child(3) { animation-delay: .12s; }
-.jd .mo-start > :nth-child(4) { animation: none; }
-.jd .mo-start > :nth-child(4) > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-.jd .mo-start > :nth-child(4) > :nth-child(1) { animation-delay: .2s; }
-.jd .mo-start > :nth-child(4) > :nth-child(2) { animation-delay: .28s; }
-.jd .mo-start > :nth-child(4) > :nth-child(3) { animation-delay: .36s; }
+.jd .mo-start > :nth-child(1) { animation-delay: .05s; }
+.jd .mo-start > :nth-child(2) { animation-delay: .12s; }
+.jd .mo-start > :nth-child(3) { animation: none; }
+.jd .mo-start > :nth-child(3) > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-start > :nth-child(3) > :nth-child(1) { animation-delay: .2s; }
+.jd .mo-start > :nth-child(3) > :nth-child(2) { animation-delay: .28s; }
+.jd .mo-start > :nth-child(3) > :nth-child(3) { animation-delay: .36s; }
 .jd .mo-foot { animation: moRise .4s .44s cubic-bezier(.2, .8, .2, 1) backwards; }
 .jd .mo-float { animation: moFloat 3.2s 1s ease-in-out infinite; }
 .jd .mo-float circle[cy="6"] { animation: moGlow 2.6s 1.2s ease-in-out infinite; }
@@ -125,7 +126,7 @@
 .jd .mo-end > ol > li:nth-child(5) { animation-delay: .34s; }
 .jd .mo-end > ol > li:nth-child(6) { animation-delay: .39s; }
 
-/* 弹出来的小东西：主持人须知、“已复制”；它们后出现，不跟着排队 */
+/* 弹出来的小东西：“已复制”；它后出现，不跟着排队 */
 .jd .mo-pop, .jd .mo-end > .mo-pop { animation: moPop .3s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: 0s; }
 .jd .mo-end > .mo-drop { animation: moDrop .26s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: 0s; }
 

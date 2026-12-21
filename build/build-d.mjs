@@ -46,6 +46,21 @@ const STAMP_INNER = '<path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24"
 // 第二章补的挑错面板（垃圾、迟到、送礼物）
 const PEOPLE_BOARD = '<sc-if value="{{ hpOn }}"><div class="jz-hpeople" style="display: flex; gap: 8px"><sc-for list="{{ hp }}" as="t" hint-placeholder-count="3"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 6px 10px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 14px"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M8 47 Q8 32 24 32 Q40 32 40 47" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></path><circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"></circle><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"></circle><path d="{{ t.hair }}" fill="{{ t.hf }}" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path></svg><span style="font-size: 16px; font-weight: 800">{{ t.name }}</span></div><button type="button" class="{{ t.c1 }}" aria-pressed="{{ t.p1 }}" aria-label="{{ t.a1 }}" onClick="{{ t.tap1 }}"><sc-if value="{{ t.icTrash }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 5 h8 l-1 9 h-6 Z M3 5 h10 M6.5 3 h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{ t.icClock }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M8 4.5 V8 L10.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></sc-if>{{ t.t1 }}</button><sc-if value="{{ t.two }}"><button type="button" class="{{ t.c2 }}" aria-pressed="{{ t.p2 }}" aria-label="{{ t.a2 }}" onClick="{{ t.tap2 }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M5.5 5 L8 8 L10.5 5 M8 8 V12 M5.8 9.5 h4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>{{ t.t2 }}</button></sc-if></div></sc-for></div></sc-if>';
 const GIFT_BOARD = '<sc-if value="{{ hgOn }}"><div style="align-self: center; display: grid; grid-template-columns: 62px repeat(3, 72px); gap: 6px; padding: 10px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px"><div class="jz-gd jz-gcorner">谁送</div><sc-for list="{{ hgTo }}" as="d" hint-placeholder-count="3"><div class="jz-gd">{{ d.name }}</div></sc-for><sc-for list="{{ hg }}" as="r" hint-placeholder-count="3"><div class="jz-gk">{{ r.name }}</div><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="3"><sc-if value="{{ x.self }}"><div class="jz-hself" title="给自己买的不算送礼">自己</div></sc-if><sc-if value="{{ x.other }}"><button type="button" class="{{ x.cls }}" aria-pressed="{{ x.pressed }}" aria-label="{{ x.aria }}" onClick="{{ x.tap }}"><sc-if value="{{ x.on }}">送过</sc-if><sc-if value="{{ x.off }}">没送</sc-if></button></sc-if></sc-for></sc-for></div></sc-if>';
+// 开始页的“主持人须知”：设计稿原文，下面 TEMPLATE_PATCHES 里整段去掉
+const HOST_LINK = '<div style="display: flex; justify-content: flex-end"><button type="button" class="a-link" onClick="{{ openHost }}">主持人须知</button></div>\n';
+const HOST_DIALOG = [
+  '<sc-if value="{{ host }}" hint-placeholder-val="{{ false }}">',
+  '<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 30; background: rgba(30,30,30,.45); display: flex; align-items: center; justify-content: center; padding: 24px">',
+  '<div role="dialog" aria-modal="true" aria-label="主持人须知" style="width: 100%; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 22px; padding: 22px; box-shadow: 4px 6px 0 rgba(30,30,30,.2)">',
+  '<h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900">主持人须知</h2>',
+  '<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px">',
+  '<li>让试玩者自己读、自己玩，主持人不讲解。</li>',
+  '<li>卡住超过 3 分钟，可以提醒一句“可以点提示”。</li>',
+  '<li>记下前 3 关有没有靠讲解才过。</li>',
+  '<li>玩完请试玩者点“复制结果”，把那段文字发给你。</li>',
+  '</ul>',
+  '<button type="button" class="a-btn" style="width: 100%; margin-top: 18px" onClick="{{ closeHost }}">知道了</button>',
+  '</div>', '</div>', '</sc-if>', '', ''].join('\n');
 const TEMPLATE_PATCHES = [
   ['“Lean 检查通过”章：勾和字一起缩小一点，不压里圈（两个章一起改）',
     STAMP_INNER + '</svg>',
@@ -53,10 +68,11 @@ const TEMPLATE_PATCHES = [
   ['画面大小交给外壳：随窗口缩放',
     'style="position: relative; width: 390px; height: 844px; overflow: hidden;',
     'style="position: relative; width: 100%; height: 100%; overflow: hidden;'],
+  // 顶上原来是“主持人须知”那一行（2026-12-21 去掉了，见下面），所以上边距从 8px 加到 32px，标题不贴着屏幕顶
   ['开始页：介绍放进可以滚动的区域，“开始”按钮固定在底部，矮屏上也一眼看得到',
     '<div style="position: absolute; inset: 0; overflow-y: auto; padding: 8px 24px 28px; display: flex; flex-direction: column; gap: 16px">',
     '<div style="position: absolute; inset: 0; display: flex; flex-direction: column">\n'
-      + '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
+      + '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
   ['开始页底部：“开始”按钮，有试玩记录时下面再放“换下一位试玩者”',
     '<div style="flex: 1"></div>\n<button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>\n</div>\n</sc-if>',
     '</div>\n<div style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">\n'
@@ -65,6 +81,10 @@ const TEMPLATE_PATCHES = [
       // 自动收集开着时（见下面的 JZSTORE），最下面告诉玩家一句（样式在 src/d/motion.css 的 .jz-lognote）
       + '<sc-if value="{{ logOn }}"><p class="jz-lognote">你的作答会自动发给主持人，用来改进游戏。</p></sc-if>\n'
       + '</div>\n</div>\n</sc-if>'],
+  // 2026-12-21 起开始页不放“主持人须知”（设计稿右上角的小链接和点开的弹窗）：游戏放在网上，玩家自己打开玩，旁边没有主持人。
+  // 这两条把链接和弹窗整段去掉；jz-game.js 里开关弹窗的 host、openHost、closeHost 不改，只是用不上了。
+  ['开始页：去掉右上角的“主持人须知”链接', HOST_LINK, ''],
+  ['去掉“主持人须知”弹窗', HOST_DIALOG, ''],
   // 第 5–8 关是 2026-12-13 加的。设计稿画的是六关，关卡多了以后这几处跟着调整：
   ['“说准它”关的场景小图：下雨天（三天，各画一朵云；云的画法照设计稿“下雨”开关上的图标）',
     '</svg></sc-if>\n</div></sc-if>\n</div>\n<p style="margin: 0; font-size: 16px; line-height: 1.5">{{ lv.scene }}</p>',
@@ -169,8 +189,8 @@ const LOGIC_PATCHES = [
 // 设计稿自带的动画（积木弹一下、点积木飞过去、面板滑上来、盖章）原样保留。
 const BURST = '<span class="mo-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 const MOTION_TEMPLATE = [
-  ['开始页：介绍依次升上来', '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 16px">',
-    '<div class="mo-start" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
+  ['开始页：介绍依次升上来', '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">',
+    '<div class="mo-start" style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
   ['开始页：较真轻轻浮动', '<svg viewBox="0 0 128 112" width="124" height="108" aria-hidden="true">',
     '<svg class="mo-float" viewBox="0 0 128 112" width="124" height="108" aria-hidden="true">'],
   ['开始页：按钮最后出现', '<div style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">',
@@ -227,7 +247,7 @@ const MOTION_TEMPLATE = [
     '<div class="jz-stamp mo-stamp" style="flex: none; width: 76px; height: 76px; position: relative">' + BURST],
   ['“已复制”弹出来', '<sc-if value="{{ hasCopyMsg }}"><p role="status" style="margin: 0;', '<sc-if value="{{ hasCopyMsg }}"><p role="status" class="mo-pop" style="margin: 0;'],
   ['手动复制的文字框往下展开', '<sc-if value="{{ copyBox }}"><textarea class="jz-in" rows="8"', '<sc-if value="{{ copyBox }}"><textarea class="jz-in mo-drop" rows="8"'],
-  ['主持人须知弹出来', '<div role="dialog" aria-modal="true" aria-label="主持人须知" style=', '<div role="dialog" aria-modal="true" aria-label="主持人须知" class="mo-pop" style='],  ['换下来的积木弹回去时画的那一块（样式和动画在 motion.css 的 mo-knock）', '{{ ghost.text }}</div>\n</sc-if>',
+  ['换下来的积木弹回去时画的那一块（样式和动画在 motion.css 的 mo-knock）', '{{ ghost.text }}</div>\n</sc-if>',
     '{{ ghost.text }}</div>\n</sc-if>\n<sc-for list="{{ bumps }}" as="bmp"><div key="{{ bmp.key }}" class="{{ bmp.cls }}" aria-hidden="true" onAnimationEnd="{{ bmp.end }}" '
       + 'style="position: absolute; left: {{ bmp.x }}px; top: {{ bmp.y }}px; z-index: 39; pointer-events: none; width: {{ bmp.w }}px; height: {{ bmp.h }}px; opacity: {{ bmp.op }}; '
       + '--fx: {{ bmp.fx }}px; --fy: {{ bmp.fy }}px; --o0: {{ bmp.o0 }}">{{ bmp.text }}</div></sc-for>'],

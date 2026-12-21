@@ -56,6 +56,7 @@ if (placed) ok(!header(root, 'cf-placement'), '根路径不归 jiaozhen 管（�
 const page = curl(J + '/');
 ok(page.code === 200 && page.body.includes(`<meta name="jz-log" content="${J}/api/log">`), `${J}/ 是游戏网页，上报地址 ${J}/api/log`, page.code);
 ok(page.body.includes('var KEY = "jiaozhen_d_v2", OLD = "jiaozhen-d-v2"'), '网页存记录用 jiaozhen_d_v2，会把旧键名的存档搬过来');
+ok(!page.body.includes('主持人须知'), '开始页没有“主持人须知”（2026-12-21 去掉了）');
 ok(page.body.includes(`<meta name="jz-ai-page" content="${J}/ai">`) && page.body.includes('window.JZNEXT'), `游戏接上了 AI 关：第 25 关之后去 ${J}/ai`);
 // 第四章：AI 关后面接着找反例，和 build/build-full.mjs 给结束页的表一样（这里的关在线上都有，进度点、结束页才对得上）
 const CH4 = [...AI_LEVELS.map((L) => ({ id: L.id, n: L.no, name: L.name, tag: AI_TEXT.tag })),

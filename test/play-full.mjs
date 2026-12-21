@@ -82,6 +82,7 @@ async function openAt(st, w = 390, h = 844) {
   const A = await open(390, 844);
   ok((await A.P.title()).includes('完整版'), `网页标题写明完整版（${await A.P.title()}）`);
   ok(await A.has('开始', true), '新玩家看到“开始”');
+  ok(!(await A.text()).includes('主持人须知'), '开始页没有“主持人须知”（2026-12-21 去掉了）');
   await A.shot('full-01-start.png');
   await A.tap('开始', true);
   const [, n] = await A.tag();
