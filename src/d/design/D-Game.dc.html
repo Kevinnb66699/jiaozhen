@@ -38,13 +38,36 @@ body{margin:0}
 .jd .jz-in{width:100%;border:2px solid #1E1E1E;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1E1E1E} .jd .jz-st{font-weight:800;color:#6B6860} .jd .jz-st.is-ok{color:#1E1E1E}
 .jd .jz-scrim{animation:jzFade .2s ease-out} .jd .jz-sheet{animation:jzUp .26s cubic-bezier(.2,.8,.2,1)} @keyframes jzFade{from{opacity:0}} @keyframes jzUp{from{transform:translateY(100%)}}
 .jd .jz-stamp{animation:jzStamp .3s .12s cubic-bezier(.3,1.5,.5,1) both;transform:rotate(-8deg)} @keyframes jzStamp{from{transform:scale(2.2) rotate(-22deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+/* 选关页（新加，只用 jz-sel- 开头的 class） */
+.jd .jz-sel{position:absolute;inset:0;overflow-y:auto;padding:0 18px 28px;display:flex;flex-direction:column;gap:18px}
+.jd .jz-sel-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -18px;padding:8px 18px 10px;background:#F6F4EF}
+.jd .jz-sel-back{flex:none;width:44px;height:44px;border-radius:14px;border:2px solid #1E1E1E;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.jd .jz-sel-heading{min-width:0} .jd .jz-sel-title{margin:0;font-size:24px;line-height:1.2;font-weight:900} .jd .jz-sel-count{margin:0;font-size:16px;line-height:1.4;color:#55534E}
+.jd .jz-sel-ch{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:2px solid #1E1E1E}
+.jd .jz-sel-chhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px} .jd .jz-sel-chtitle{margin:0;font-size:20px;line-height:1.3;font-weight:900} .jd .jz-sel-range{font-size:14px;font-weight:700;color:#55534E}
+.jd .jz-sel-note{margin:0 0 4px;font-size:16px;line-height:1.5;color:#55534E}
+.jd .jz-sel-list{display:flex;flex-direction:column;gap:6px}
+.jd .jz-sel-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid #1E1E1E;background:#FFFFFF;color:#1E1E1E;box-shadow:0 3px 0 #1E1E1E;text-align:left;cursor:pointer} .jd .jz-sel-row:active{transform:translateY(2px);box-shadow:0 1px 0 #1E1E1E}
+.jd .jz-sel-no{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.jd .jz-sel-txt{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px} .jd .jz-sel-rname{font-size:17px;font-weight:800;white-space:nowrap} .jd .jz-sel-rmode{font-size:14px;font-weight:700;color:#6B6860;white-space:nowrap}
+.jd .jz-sel-ok{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1E1E1E;color:#FFFFFF;font-size:13px;font-weight:900;line-height:1}
+.jd .jz-sel-tag{flex:none;display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.4;white-space:nowrap}
+.jd .jz-sel-row.is-skipped{background:#E4E1DA;border-color:#A8A49B;color:#55534E;box-shadow:0 3px 0 #A8A49B} .jd .jz-sel-row.is-skipped .jz-sel-rmode{color:#55534E} .jd .is-skipped .jz-sel-tag{background:#F6F4EF;color:#55534E;border:1.5px solid #A8A49B}
+.jd .jz-sel-row.is-next{background:#D23F24;color:#FFFFFF} .jd .jz-sel-row.is-next .jz-sel-rmode{color:#FFFFFF} .jd .is-next .jz-sel-tag{background:#FFFFFF;color:#B23219}
+.jd .jz-sel-head,.jd .jz-sel-ch{animation:jzSelUp .28s ease-out both} .jd .jz-sel-ch:nth-of-type(1){animation-delay:.04s} .jd .jz-sel-ch:nth-of-type(2){animation-delay:.08s} .jd .jz-sel-ch:nth-of-type(3){animation-delay:.12s} .jd .jz-sel-ch:nth-of-type(n+4){animation-delay:.16s}
+@keyframes jzSelUp{from{transform:translateY(16px);opacity:0}}
+/* 选关的三个入口：开始页主按钮右边的“选关”；关卡页右上角进度点外的浅色圆角框（整块能点）；结束页小结下面的“选关” */
+.jd .jz-sel-startrow{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px} .jd .jz-sel-startbtn{height:56px;padding:0 18px;font-size:18px}
+.jd .jz-sel-dots{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 10px;border:2px solid #D9D6CF;border-radius:999px;background:#FFFFFF} .jd .jz-sel-dots:hover{border-color:#1E1E1E}
+.jd .jz-sel-dotsbtn{position:absolute;inset:-2px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer}
+.jd .jz-sel-endbtn{width:100%}
+@media (prefers-reduced-motion: reduce){.jd .jz-sel-head,.jd .jz-sel-ch{animation:none}}
 </style>
 </helmet>
 <div data-jz="{{ uid }}" class="jd" style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #F6F4EF; color: #1E1E1E; font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
 
 <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
-<div style="position: absolute; inset: 0; overflow-y: auto; padding: 8px 24px 28px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; justify-content: flex-end"><button type="button" class="a-link" onClick="{{ openHost }}">主持人须知</button></div>
+<div style="position: absolute; inset: 0; overflow-y: auto; padding: 32px 24px 28px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; gap: 12px">
 <svg viewBox="0 0 128 112" width="124" height="108" aria-hidden="true"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="{{ faceStart.bl }}"></path><path d="{{ faceStart.br }}"></path><path d="{{ faceStart.el }}" fill="#1E1E1E"></path><path d="{{ faceStart.er }}" fill="#1E1E1E"></path><path d="{{ faceStart.m }}"></path><path display="{{ faceStart.spark }}" d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path></g><path d="M108 64 L116 52" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="119" cy="43" r="8" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"></circle></svg>
 <h1 style="margin: 0; font-size: 64px; line-height: 1; letter-spacing: 6px; font-weight: 900">较真</h1>
@@ -65,7 +88,10 @@ body{margin:0}
 </div>
 </div>
 <div style="flex: 1"></div>
+<div class="jz-sel-startrow">
 <button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>
+<button type="button" class="a-btn jz-sel-startbtn" onClick="{{ openSelect }}">选关</button>
+</div>
 </div>
 </sc-if>
 
@@ -75,7 +101,11 @@ body{margin:0}
 <div style="display: flex; align-items: center; gap: 10px">
 <button type="button" aria-label="回到开始页" onClick="{{ home }}" style="flex: none; width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1E1E1E; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
 <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 700; color: #55534E">{{ lv.tag }}</div><h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 900">{{ lv.name }}</h1></div>
+<div class="jz-sel-dots">
 <ol aria-label="{{ progress }}" style="flex: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="6"><li class="{{ d.cls }}" aria-hidden="true"><sc-if value="{{ d.done }}">✓</sc-if><sc-if value="{{ d.skip }}">–</sc-if><sc-if value="{{ d.cur }}">{{ d.n }}</sc-if></li></sc-for></ol>
+<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="flex: none"><path d="M5.5 4 H13.5 M5.5 8 H13.5 M5.5 12 H13.5 M2.5 4 H2.6 M2.5 8 H2.6 M2.5 12 H2.6" fill="none" stroke="#55534E" stroke-width="2" stroke-linecap="round"></path></svg>
+<button type="button" class="jz-sel-dotsbtn" aria-label="选关" onClick="{{ openSelect }}"></button>
+</div>
 </div>
 <sc-if value="{{ isBuild }}">
 <div style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px">
@@ -209,6 +239,7 @@ body{margin:0}
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
 <sc-for list="{{ endRows }}" as="e" hint-placeholder-count="6"><li style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #FFFFFF; border: 2px solid #D9D6CF; border-radius: 12px"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1E1E1E; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ e.n }}</span><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 800">{{ e.name }} <span style="font-size: 13px; font-weight: 600; color: #6B6860">{{ e.tag }}</span></span><span class="{{ e.cls }}" style="font-size: 15px">{{ e.st }}</span><span style="font-size: 14px; color: #55534E; white-space: nowrap">{{ e.meta }}</span></li></sc-for>
 </ol>
+<button type="button" class="a-btn jz-sel-endbtn" onClick="{{ openSelect }}">选关</button>
 <div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">哪种关更好玩？</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ q1 }}" as="q" hint-placeholder-count="3"><button type="button" class="{{ q.cls }}" aria-pressed="{{ q.pressed }}" onClick="{{ q.pick }}">{{ q.o }}</button></sc-for></div></div>
 <div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">再出 10 关，你还想玩吗？</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ q2 }}" as="q" hint-placeholder-count="3"><button type="button" class="{{ q.cls }}" aria-pressed="{{ q.pressed }}" onClick="{{ q.pick }}">{{ q.o }}</button></sc-for></div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="note{{ uid }}" style="font-size: 16px; font-weight: 800">哪里卡住了，或者哪里觉得有意思？（可不填）</label><textarea id="note{{ uid }}" class="jz-in" rows="3" value="{{ note }}" onChange="{{ onNote }}"></textarea></div>
@@ -222,18 +253,19 @@ body{margin:0}
 </div>
 </sc-if>
 
-<sc-if value="{{ host }}" hint-placeholder-val="{{ false }}">
-<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 30; background: rgba(30,30,30,.45); display: flex; align-items: center; justify-content: center; padding: 24px">
-<div role="dialog" aria-modal="true" aria-label="主持人须知" style="width: 100%; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 22px; padding: 22px; box-shadow: 4px 6px 0 rgba(30,30,30,.2)">
-<h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900">主持人须知</h2>
-<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px">
-<li>让试玩者自己读、自己玩，主持人不讲解。</li>
-<li>卡住超过 3 分钟，可以提醒一句“可以点提示”。</li>
-<li>记下前 3 关有没有靠讲解才过。</li>
-<li>玩完请试玩者点“复制结果”，把那段文字发给你。</li>
-</ul>
-<button type="button" class="a-btn" style="width: 100%; margin-top: 18px" onClick="{{ closeHost }}">知道了</button>
+<sc-if value="{{ isSelect }}" hint-placeholder-val="{{ false }}">
+<div class="jz-sel" data-sel-scroll="1">
+<div class="jz-sel-head">
+<button type="button" class="jz-sel-back" aria-label="返回" onClick="{{ selBack }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div class="jz-sel-heading"><h1 class="jz-sel-title">选关</h1><p class="jz-sel-count">{{ sel.passedLine }}</p></div>
 </div>
+<sc-for list="{{ sel.chapters }}" as="ch" hint-placeholder-count="4">
+<section class="jz-sel-ch">
+<div class="jz-sel-chhead"><h2 class="jz-sel-chtitle">{{ ch.title }}</h2><span class="jz-sel-range">{{ ch.range }}</span></div>
+<p class="jz-sel-note">{{ ch.note }}</p>
+<div class="jz-sel-list"><sc-for list="{{ ch.levels }}" as="L" hint-placeholder-count="10"><button type="button" class="jz-sel-row {{ L.cls }}" data-sel="{{ L.st }}" aria-label="{{ L.aria }}" onClick="{{ L.go }}"><span class="jz-sel-no">{{ L.n }}</span><span class="jz-sel-txt"><span class="jz-sel-rname">{{ L.name }}</span><span class="jz-sel-rmode">{{ L.mode }}</span></span><sc-if value="{{ L.passed }}"><span class="jz-sel-ok" aria-hidden="true">✓</span></sc-if><sc-if value="{{ L.skipped }}"><span class="jz-sel-tag" aria-hidden="true">跳过</span></sc-if><sc-if value="{{ L.next }}"><span class="jz-sel-tag" aria-hidden="true">下一关</span></sc-if></button></sc-for></div>
+</section>
+</sc-for>
 </div>
 </sc-if>
 
@@ -242,7 +274,7 @@ body{margin:0}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"initial":{"editor":"enum","options":["start","host","L1","L1-loose","L2-pass","L3","L3-loose","L4","L4-strict","L5","L5-miss","L5-win","L6","L6-win","end"],"default":"start","tsType":"string"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"initial":{"editor":"enum","options":["start","L1","L1-loose","L2-pass","L3","L3-loose","L4","L4-strict","L5","L5-miss","L5-win","L6","L6-win","end","select-new","select-mid","select-done"],"default":"start","tsType":"string"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   componentDidUpdate(p) { if (window.JG) window.JG.update(this, p); }
   componentWillUnmount() { if (window.JG) window.JG.unmount(this); }

@@ -75,7 +75,7 @@ npx wrangler secret put ADMIN_PASSWORD              # 设 /jiaozhen/admin 的密
 
 在这个文件夹里 `node scripts/live-check.mjs`（要 Chrome；先 `npm i --no-save puppeteer-core`）：用 curl 查各个地址怎么跳、后台要不要密码、Worker 在哪跑；
 用无头 Chrome 打开 `/jiaozhen/`，放一份旧键名的存档看它搬家，进第 21 关让网页发一份记录；再用 wrangler 在 D1 里查到这份记录、删掉（编号 `livecheck-` 开头）。
-AI 关只看状态、旧键名搬家、前 25 关都过了的人“继续第 26 关”能进 AI 关，不交作答，不花钱。根路径归目录页，只看它不归 `jiaozhen` 管。
+AI 关只看状态、旧键名搬家、前 25 关都过了的人“继续第 26 关”能进 AI 关、AI 关右上角的进度点能回游戏的选关页，不交作答，不花钱。根路径归目录页，只看它不归 `jiaozhen` 管。
 
 **用真的 Claude 试 AI 关**：`node scripts/ai-live-test.mjs`（或 `node scripts/ai-live-test.mjs A2,A3` 只试这几关；`--extra 例句.json` 再加几句不写进代码的话，比如玩家交过的原话）把写好的三十来句话一句句交给线上的
 `/jiaozhen/api/ai/persuade`，看每句判成什么（每句写好了判成哪种算对），结果和较真的原话存成 JSON（默认放在 `较真第2版/AI关真测-时间.json`）。
@@ -107,7 +107,7 @@ npx wrangler d1 execute jiaozhen --remote --command "DELETE FROM level_results W
 
 ## 隐私
 
-不用 cookie，不存 IP（IP 只在限速时用一下：每个地址每分钟最多上报 240 次，/admin 每分钟 30 次，AI 关每分钟交 6 次）。开始页会告诉玩家“你的作答会自动发给主持人，用来改进游戏。”。用 `?s=` 打开的预览画面不发记录。
+不用 cookie，不存 IP（IP 只在限速时用一下：每个地址每分钟最多上报 240 次，/admin 每分钟 30 次，AI 关每分钟交 6 次）。开始页原来写着“你的作答会自动发给主持人，用来改进游戏。”，2026-12-21 起不写了，照样上报。用 `?s=` 打开的预览画面不发记录。
 AI 关会存玩家写的理由（`ai_attempts.text`），同样不存 IP；理由会发给 Claude（Anthropic）去读。
 浏览器里只用 localStorage，键名都以 `jiaozhen_` 开头：主游戏 `jiaozhen_d_v2`（整份试玩记录，里面有匿名编号），AI 关 `jiaozhen_ai_rec`（每关的成绩）、`jiaozhen_ai_draft_<关>`（没交的草稿），
 还有 `jiaozhen_ai_sid`（没玩过主游戏时 AI 关自己的匿名编号；玩过的用主游戏那个）。2026-12-19 以前的 `jiaozhen_ai_passed_<关>` 打开时搬进 `jiaozhen_ai_rec`。

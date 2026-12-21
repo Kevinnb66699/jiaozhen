@@ -23,6 +23,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-pd.is-done{background:#1E1E1E;border-color:#1E1E1E}
 .jz-pd.is-skip{background:#C9C5BC;border-color:#C9C5BC;color:#1E1E1E}
 .jz-pd.is-cur{width:26px;height:26px;background:#D23F24;border-color:#D23F24;font-size:13px}
+/* 和主游戏放在一起时，进度点外面一圈浅色圆角框，整块能点，去主游戏的选关页（照设计稿的 .jz-sel-dots） */
+.jz-sel-dots{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 10px;border:2px solid #D9D6CF;border-radius:999px;background:#fff;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.jz-sel-dots:hover{border-color:#1E1E1E}
+.jz-sel-dots:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
 .jz-skip{align-self:flex-start}
 /* 进关时内容依次升上来 */
 .jz-rise{animation:jzIn .3s ease-out both}

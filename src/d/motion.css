@@ -181,12 +181,18 @@
 /* 人物卡片里的开关：“没交罚款”四个字加图标也排成一行 */
 .jd .jz-hpeople .jz-tog { padding: 0 3px; gap: 3px; white-space: nowrap; }
 
+/* ---- 选关页（2026-12-21 设计稿加的，样式都在设计稿里，这里补两处关卡多了以后才看得出来的） ---- */
+/* 关卡页右上角的进度点外面多了一圈框和小图标：一章十关时，五个字的关名（“同一把钥匙”“不是每个人”）挤成两行。
+   框里的点小一点、靠紧一点，关名那一栏从 105 宽到 127（五个字要 120） */
+.jd .jz-sel-dots { gap: 5px; padding: 0 7px 0 8px; }
+.jd .jz-sel-dots .jz-dots.is-many { gap: 3px !important; }
+.jd .jz-sel-dots .jz-dots.is-many .jz-dot:not(.is-cur) { width: 8px; height: 8px; }
+/* 结束页的“选关”：关多了结束页要往下滚，这个按钮不跟着被压扁 */
+.jd .jz-sel-endbtn { flex: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .jd *, .jd *::before, .jd *::after {
     animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: 1ms !important; transition-delay: 0s !important;
   }
 }
-
-/* 自动收集开着时，开始按钮下面那句话（build-d.mjs 的 JZSTORE、logOn） */
-.jd .jz-lognote { flex: none; margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #8A867E; text-align: center; }

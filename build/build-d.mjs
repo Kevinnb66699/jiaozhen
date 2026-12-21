@@ -1,8 +1,9 @@
 // 打包 D 版：照 Claude Design 设计稿原样落地的离线单文件 dist/jiaozhen-v2-d.html（双击就能玩，不用联网）。
 //
 // 设计稿原文放在 src/d/design/，从 Claude Design 原样拷来，不手改：
-//   D-Game.dc.html  界面模板（六关完整版）
+//   D-Game.dc.html  界面模板（六关完整版；2026-12-21 起多了选关页和它的三个入口）
 //   jz-game.js      界面逻辑（在哪一屏、拖动、格子开关、面板开合），对错全部来自 window.Jiaozhen
+//   D-Game-States.dc.html  设计稿的关键画面（只是对照用，打包不用）
 // 这里做四件事：
 //   1. 先跑 build/build.mjs，拿到最新的判定接口 dist/jiaozhen-engine.js；
 //   2. 给设计稿打几处落地补丁（见下面 PATCHES，每处都先核对原文，对不上就报错停下）；
@@ -46,21 +47,6 @@ const STAMP_INNER = '<path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24"
 // 第二章补的挑错面板（垃圾、迟到、送礼物）
 const PEOPLE_BOARD = '<sc-if value="{{ hpOn }}"><div class="jz-hpeople" style="display: flex; gap: 8px"><sc-for list="{{ hp }}" as="t" hint-placeholder-count="3"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px 6px 10px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 14px"><div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><path d="M8 47 Q8 32 24 32 Q40 32 40 47" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></path><circle cx="24" cy="18" r="10" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"></circle><circle cx="20.5" cy="19" r="1.4" fill="#1E1E1E"></circle><circle cx="27.5" cy="19" r="1.4" fill="#1E1E1E"></circle><path d="{{ t.hair }}" fill="{{ t.hf }}" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path></svg><span style="font-size: 16px; font-weight: 800">{{ t.name }}</span></div><button type="button" class="{{ t.c1 }}" aria-pressed="{{ t.p1 }}" aria-label="{{ t.a1 }}" onClick="{{ t.tap1 }}"><sc-if value="{{ t.icTrash }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M4 5 h8 l-1 9 h-6 Z M3 5 h10 M6.5 3 h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path></svg></sc-if><sc-if value="{{ t.icClock }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M8 4.5 V8 L10.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></sc-if>{{ t.t1 }}</button><sc-if value="{{ t.two }}"><button type="button" class="{{ t.c2 }}" aria-pressed="{{ t.p2 }}" aria-label="{{ t.a2 }}" onClick="{{ t.tap2 }}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M5.5 5 L8 8 L10.5 5 M8 8 V12 M5.8 9.5 h4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>{{ t.t2 }}</button></sc-if></div></sc-for></div></sc-if>';
 const GIFT_BOARD = '<sc-if value="{{ hgOn }}"><div style="align-self: center; display: grid; grid-template-columns: 62px repeat(3, 72px); gap: 6px; padding: 10px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px"><div class="jz-gd jz-gcorner">谁送</div><sc-for list="{{ hgTo }}" as="d" hint-placeholder-count="3"><div class="jz-gd">{{ d.name }}</div></sc-for><sc-for list="{{ hg }}" as="r" hint-placeholder-count="3"><div class="jz-gk">{{ r.name }}</div><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="3"><sc-if value="{{ x.self }}"><div class="jz-hself" title="给自己买的不算送礼">自己</div></sc-if><sc-if value="{{ x.other }}"><button type="button" class="{{ x.cls }}" aria-pressed="{{ x.pressed }}" aria-label="{{ x.aria }}" onClick="{{ x.tap }}"><sc-if value="{{ x.on }}">送过</sc-if><sc-if value="{{ x.off }}">没送</sc-if></button></sc-if></sc-for></sc-for></div></sc-if>';
-// 开始页的“主持人须知”：设计稿原文，下面 TEMPLATE_PATCHES 里整段去掉
-const HOST_LINK = '<div style="display: flex; justify-content: flex-end"><button type="button" class="a-link" onClick="{{ openHost }}">主持人须知</button></div>\n';
-const HOST_DIALOG = [
-  '<sc-if value="{{ host }}" hint-placeholder-val="{{ false }}">',
-  '<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 30; background: rgba(30,30,30,.45); display: flex; align-items: center; justify-content: center; padding: 24px">',
-  '<div role="dialog" aria-modal="true" aria-label="主持人须知" style="width: 100%; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 22px; padding: 22px; box-shadow: 4px 6px 0 rgba(30,30,30,.2)">',
-  '<h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900">主持人须知</h2>',
-  '<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px">',
-  '<li>让试玩者自己读、自己玩，主持人不讲解。</li>',
-  '<li>卡住超过 3 分钟，可以提醒一句“可以点提示”。</li>',
-  '<li>记下前 3 关有没有靠讲解才过。</li>',
-  '<li>玩完请试玩者点“复制结果”，把那段文字发给你。</li>',
-  '</ul>',
-  '<button type="button" class="a-btn" style="width: 100%; margin-top: 18px" onClick="{{ closeHost }}">知道了</button>',
-  '</div>', '</div>', '</sc-if>', '', ''].join('\n');
 const TEMPLATE_PATCHES = [
   ['“Lean 检查通过”章：勾和字一起缩小一点，不压里圈（两个章一起改）',
     STAMP_INNER + '</svg>',
@@ -68,23 +54,22 @@ const TEMPLATE_PATCHES = [
   ['画面大小交给外壳：随窗口缩放',
     'style="position: relative; width: 390px; height: 844px; overflow: hidden;',
     'style="position: relative; width: 100%; height: 100%; overflow: hidden;'],
-  // 顶上原来是“主持人须知”那一行（2026-12-21 去掉了，见下面），所以上边距从 8px 加到 32px，标题不贴着屏幕顶
+  // 开始页原来右上角有“主持人须知”，2026-12-21 起设计稿里也去掉了（上边距随之从 8px 改成 32px）
   ['开始页：介绍放进可以滚动的区域，“开始”按钮固定在底部，矮屏上也一眼看得到',
-    '<div style="position: absolute; inset: 0; overflow-y: auto; padding: 8px 24px 28px; display: flex; flex-direction: column; gap: 16px">',
+    '<div style="position: absolute; inset: 0; overflow-y: auto; padding: 32px 24px 28px; display: flex; flex-direction: column; gap: 16px">',
     '<div style="position: absolute; inset: 0; display: flex; flex-direction: column">\n'
       + '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
-  ['开始页底部：“开始”按钮，有试玩记录时下面再放“换下一位试玩者”',
-    '<div style="flex: 1"></div>\n<button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>\n</div>\n</sc-if>',
-    '</div>\n<div style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">\n'
+  // 底部一行是设计稿的“开始”和“选关”两个按钮（jz-sel-startrow），有试玩记录时下面再放“换下一位试玩者”。
+  // 2026-12-21 起最下面不再放“你的作答会自动发给主持人，用来改进游戏。”那行灰字。
+  ['开始页底部：“开始”“选关”按钮，有试玩记录时下面再放“换下一位试玩者”',
+    '<div style="flex: 1"></div>\n<div class="jz-sel-startrow">\n'
       + '<button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>\n'
+      + '<button type="button" class="a-btn jz-sel-startbtn" onClick="{{ openSelect }}">选关</button>\n</div>\n</div>\n</sc-if>',
+    '</div>\n<div style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">\n<div class="jz-sel-startrow">\n'
+      + '<button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick="{{ startGame }}">{{ startLabel }}</button>\n'
+      + '<button type="button" class="a-btn jz-sel-startbtn" onClick="{{ openSelect }}">选关</button>\n</div>\n'
       + '<sc-if value="{{ hasRecord }}"><button type="button" class="a-link" style="align-self: center; flex: none" onClick="{{ restart }}">{{ restartLabel }}</button></sc-if>\n'
-      // 自动收集开着时（见下面的 JZSTORE），最下面告诉玩家一句（样式在 src/d/motion.css 的 .jz-lognote）
-      + '<sc-if value="{{ logOn }}"><p class="jz-lognote">你的作答会自动发给主持人，用来改进游戏。</p></sc-if>\n'
       + '</div>\n</div>\n</sc-if>'],
-  // 2026-12-21 起开始页不放“主持人须知”（设计稿右上角的小链接和点开的弹窗）：游戏放在网上，玩家自己打开玩，旁边没有主持人。
-  // 这两条把链接和弹窗整段去掉；jz-game.js 里开关弹窗的 host、openHost、closeHost 不改，只是用不上了。
-  ['开始页：去掉右上角的“主持人须知”链接', HOST_LINK, ''],
-  ['去掉“主持人须知”弹窗', HOST_DIALOG, ''],
   // 第 5–8 关是 2026-12-13 加的。设计稿画的是六关，关卡多了以后这几处跟着调整：
   ['“说准它”关的场景小图：下雨天（三天，各画一朵云；云的画法照设计稿“下雨”开关上的图标）',
     '</svg></sc-if>\n</div></sc-if>\n</div>\n<p style="margin: 0; font-size: 16px; line-height: 1.5">{{ lv.scene }}</p>',
@@ -181,9 +166,6 @@ const LOGIC_PATCHES = [
       clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
     };
     if (g.screen === 'end') {`],
-  ['自动收集开着时，开始页告诉玩家（见下面的 JZSTORE）',
-    "      startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',",
-    "      startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',\n      logOn: !!(window.JZSTORE && window.JZSTORE.logOn),"],
 ];
 // 动画补丁：给设计稿的元素加上 mo- 开头的 class（样式在 src/d/motion.css），再加几处配合动画的界面逻辑。
 // 设计稿自带的动画（积木弹一下、点积木飞过去、面板滑上来、盖章）原样保留。
@@ -266,6 +248,7 @@ const MOTION_LOGIC = [
   ['点“下一关”：面板先滑下去再换关',
     '    v.next = function () { goNext(c); };',
     '    v.next = function () { closeSheet(c, function () { goNext(c); }); };'],
+  // 计时器用 c._t4：设计稿的 c._t3 是选关页打开时滚到“下一关”用的（2026-12-21 起），两个不能互相清掉
   ['关面板：先播 0.17 秒滑下去的动画；系统设置了减少动态效果就直接关',
     '  // ---------- 给模板的值 ----------',
     `  function closeSheet(c, then) {
@@ -273,8 +256,8 @@ const MOTION_LOGIC = [
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { then(); return; }
     mut(c, function (g) { g.closing = true; });
-    clearTimeout(c._t3);
-    c._t3 = setTimeout(function () { then(); mut(c, function (g) { g.closing = false; }); }, 170);
+    clearTimeout(c._t4);
+    c._t4 = setTimeout(function () { then(); mut(c, function (g) { g.closing = false; }); }, 170);
   }
 
   // ---------- 给模板的值 ----------`],
@@ -415,8 +398,8 @@ const MOTION_LOGIC = [
     "tr: fl && fl.go ? 'transform 0.17s ease-out' : 'none'",
     "tr: fl && fl.go ? 'transform 0.17s ease-out, box-shadow 0.17s ease-out' : 'none'"],
   ['离开时清掉关面板的计时器',
-    '  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); }',
-    '  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); }'],
+    '  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); }',
+    '  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); clearTimeout(c._t4); }'],
 ];
 // 第三章“说服它”（指挥关，2026-12-14 先做样品：第 21 关 生日）。设计稿还没画这种关，照现有样子补：
 // 关卡页的“原话”改叫“你说”，下面加较真不信的话；句子是“因为 [理由] [理由] [理由] 所以……”，每个理由格占一整行；
@@ -591,8 +574,8 @@ const AI_LINK_LOGIC = [
     "startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',",
     "startLabel: !D.startedAt ? '开始' : nx < 0 ? (JZNEXT.open() ? '继续第 ' + JZNEXT.open().n + ' 关' : '看看成绩') : '继续第 ' + (nx + 1) + ' 关',"],
   ['开始页：点“继续第 26 关”去 AI 关的网页',
-    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); else enter(c, n); },",
-    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) { if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); } else enter(c, n); },"],
+    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; }); else enter(c, n); },",
+    "startGame: function () { var n = nextOpen(c._rec); if (n < 0) { if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; }); } else enter(c, n); },"],
   ['从 AI 关回来（地址带 #end）：都玩完了就直接打开结束页',
     "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    return g;",
     "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n    return g;"],
@@ -618,6 +601,70 @@ const AI_LINK_LOGIC = [
   ['“换下一位试玩者”（开始页和结束页）：AI 关的记录一起清掉',
     "clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });",
     "clearTimeout(c._t2); JZNEXT.clear(); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });", 2],
+  ['从 AI 页点进度点回来（地址带 #select，见 src/ai/page.js）：打开选关页，“返回”回开始页',
+    "    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n    return g;",
+    "    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n"
+      + "    if (ini === 'start' && JZNEXT.wantSelect()) { g.screen = 'select'; g.selFrom = 'start'; c._selScroll = true; }\n    return g;"],
+];
+
+// 选关页（2026-12-21 起设计稿里有了：一行一关，开始页、关卡页右上角的进度点、结束页三个入口）。设计稿的选关页用一份写死的
+// 32 关清单（SEL.levels）和六关原型换算的进度（SEL_PROTO）；落地时换成这个网页真有的关和真记录：
+//   列哪些关：LV（二十关版 20 关，完整版 25 关），加上接得上的第四章（JZNEXT.list()：网页里有 jz-ai-page 时第 26–32 关）；
+//     一关都没有的章不画。关名、玩法照关卡数据（和设计稿那份一样）。?s=select-new / select-mid / select-done 照旧用设计稿的三种进度。
+//   进度：前几章看这里的记录，第四章看 AI 页记的（JZNEXT.stat）；“下一关”就是开始页“继续第 N 关”的那一关。
+//   点一关：前几章进那一关（玩过了、跳过了的关从头再来一遍；没玩完的照原样接着玩），第四章去 AI 页的那一关（?l=关卡 id）。
+//   过了的关再玩一遍，记录不变，还算通过；跳过的关回来做对了，算通过（src/engine.mjs 的 recorder）。
+const SELECT_LOGIC = [
+  ['选关页：列这个网页真有的关，进度看真记录',
+    "  var SEL_PROTO = [1, 2, 3, 4, 9, 10];\n"
+      + "  function selProgressLive(rec) { // 用这 6 关的真记录换算成选关页的进度\n"
+      + "    var pr = { passed: [], skipped: [], next: null };\n"
+      + "    LV.forEach(function (P, k) { var R = rec.data.levels[P.id]; if (R.passed) pr.passed.push(SEL_PROTO[k]); else if (R.skipped) pr.skipped.push(SEL_PROTO[k]); });\n"
+      + "    var nx = nextOpen(rec);\n"
+      + "    pr.next = nx < 0 ? null : SEL_PROTO[nx];\n"
+      + "    return pr;\n  }",
+    `  function selList() { // 这个网页真有的关：前几章（LV），加上接得上的第四章（在 AI 页，点了去那一页）
+    var more = window.JZNEXT ? window.JZNEXT.list() : [];
+    return LV.map(function (P) { return { n: P.n, name: P.name, mode: P.tag }; })
+      .concat(more.map(function (Q) { return { n: Q.n, name: Q.name, mode: Q.tag }; }));
+  }
+  function selProgressLive(rec) { // 真记录换算成选关页的进度：前几章看这里的记录，第四章看 AI 页记的
+    var pr = { passed: [], skipped: [], next: null }, X = window.JZNEXT;
+    LV.forEach(function (P) { var R = rec.data.levels[P.id]; if (R.passed) pr.passed.push(P.n); else if (R.skipped) pr.skipped.push(P.n); });
+    if (X && X.on) X.list().forEach(function (Q) { var x = X.stat(Q.id); if (x.passed) pr.passed.push(Q.n); else if (x.skipped) pr.skipped.push(Q.n); });
+    var nx = nextOpen(rec), ai = nx < 0 && X ? X.open() : null;
+    pr.next = nx > -1 ? LV[nx].n : ai ? ai.n : null;
+    return pr;
+  }`],
+  ['选关页：每章列的是真有的关',
+    "    var pr = prog || SEL.progress[key] || SEL.progress['select-new'];",
+    "    var pr = prog || SEL.progress[key] || SEL.progress['select-new'], LIST = selList();"],
+  ['选关页：“已通过 N / 共几关”按真有的关算',
+    "      passedLine: '已通过 ' + pr.passed.length + ' / ' + SEL.levels.length + ' 关',",
+    "      passedLine: '已通过 ' + LIST.filter(function (L) { return pr.passed.indexOf(L.n) > -1; }).length + ' / ' + LIST.length + ' 关',"],
+  ['选关页：一关都没有的章不画（二十关版只有两章，双击打开的完整版没有第四章）',
+    "      chapters: SEL.chapters.map(function (ch) {\n"
+      + "        return { title: ch.title, range: ch.range, note: ch.note, levels: SEL.levels.filter(function (L) { return L.n >= ch.from && L.n <= ch.to; }).map(function (L) {",
+    "      chapters: SEL.chapters.filter(function (ch) { return LIST.some(function (L) { return L.n >= ch.from && L.n <= ch.to; }); }).map(function (ch) {\n"
+      + "        return { title: ch.title, range: ch.range, note: ch.note, levels: LIST.filter(function (L) { return L.n >= ch.from && L.n <= ch.to; }).map(function (L) {"],
+  ['选关页：点一关就进去；第四章的关去 AI 页',
+    "  function goSel(c, n) { // 点一关：进去；过了的关重玩一遍（这一关的界面从头来，记录里还算通过）\n"
+      + "    var k = SEL_PROTO.indexOf(n);\n"
+      + "    if (k < 0) return;\n"
+      + "    c._rec.enter(LV[k].id);\n"
+      + "    mut(c, function (g) { g.lv = g.lv.slice(); g.lv[k] = freshLevel(LV[k]); g.screen = 'level'; g.cur = k; g.code = false; g.drag = null; g.fly = null; });\n"
+      + "  }",
+    "  function goSel(c, n) { // 点一关：进去（玩过了、跳过了的关从头再来一遍，见 enter）；第四章的关去 AI 页的那一关\n"
+      + "    var k = -1;\n"
+      + "    LV.forEach(function (P, j) { if (P.n === n) k = j; });\n"
+      + "    if (k > -1) enter(c, k);\n"
+      + "    else if (window.JZNEXT) window.JZNEXT.goLevel(n);\n"
+      + "  }"],
+  // 有了选关页，玩过的关也进得去了（选关页点进去，或者重玩一关以后点“下一关”）：这一关已经过了、跳过了，界面从头来；
+  // 还没玩完的关照原样接着玩
+  ['进一关时，玩过了、跳过了的关从头再来',
+    "  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { g.screen = 'level'; g.cur = i;",
+    "  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { if (g.lv[i].done) g.lv[i] = freshLevel(LV[i]); g.screen = 'level'; g.cur = i;"],
 ];
 
 // 结束页的进度圆点一行最多放 24 个（框宽 350，左边是返回按钮）：多了就在第 20 关后面换行
@@ -626,7 +673,7 @@ const AI_CSS = `/* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC�
 .jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }`;
 
 const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE], 'D-Game.dc.html'));
-const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : [])], 'jz-game.js');
+const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : []), ...SELECT_LOGIC], 'jz-game.js');
 // 设计稿只列了六关的画面；新加的关卡在这里补上（?s=L9-strict 这样打开）
 const states = [...((dc.props.initial && dc.props.initial.options) || ['start']), 'L2', 'L7', 'L7-loose', 'L8', 'L8-loose', 'L9', 'L9-strict', 'L10', 'L10-loose',
   'L11', 'L11-strict', 'L12', 'L12-strict', 'L13', 'L13-win', 'L14', 'L14-strict', 'L15', 'L15-win', 'L16', 'L16-win',
@@ -702,7 +749,6 @@ const store = `window.JZSTORE = (function () {
     recorder: function () { return wrap(J.recorder(load())); },
     fresh: function () { flush(); if (!preview) { try { localStorage.removeItem(KEY); } catch (e) { /* 同上 */ } } return wrap(J.recorder()); },
     preview: function () { preview = true; },
-    get logOn() { return !!LOG && !preview; },
   };
 })();`;
 
@@ -743,6 +789,21 @@ const nextJs = `window.JZNEXT = (function () {
       if (location.hash !== '#end') return false;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
       return on && !open();
+    },
+    // 选关页（见 SELECT_LOGIC）：第四章列哪几关（知道 AI 页在哪就列；?s= 预览时也列，只是点了不去）、每关的成绩、
+    // 点一关去 AI 页的那一关（?l=关卡 id）；地址带 #select（AI 页点进度点回来）时去掉 #select，打开选关页
+    list: function () { return PAGE ? LEVELS : []; },
+    stat: stat,
+    goLevel: function (n) {
+      var Q = LEVELS.filter(function (L) { return L.n === n; })[0];
+      if (!on || !Q) return false;
+      location.href = PAGE + (PAGE.indexOf('?') > -1 ? '&' : '?') + 'l=' + encodeURIComponent(Q.id);
+      return true;
+    },
+    wantSelect: function () {
+      if (location.hash !== '#select') return false;
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
+      return on;
     },
     dots: function () {
       return all().map(function (Q) { var x = stat(Q.id), st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo'; return { n: Q.n, cls: 'jz-dot is-' + st, done: st === 'done', skip: st === 'skip', cur: false }; });
@@ -868,4 +929,4 @@ const html = shell
 const outPath = OUT.startsWith('/') ? OUT : root + OUT;
 mkdirSync(outPath.replace(/[^/]*$/, ''), { recursive: true });
 writeFileSync(outPath, html);
-console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);
+console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}、${SELECT_LOGIC.length} 处选关页补丁都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);

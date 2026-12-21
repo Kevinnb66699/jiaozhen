@@ -19,7 +19,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const TOKEN = 'test-token-' + Math.random().toString(36).slice(2);
 const NEEDS = Object.fromEntries(CH3_LEVELS.map((L) => [L.id, L.needs]));
 const KEY = 'jiaozhen_d_v2';
-const NOTE = '你的作答会自动发给主持人';
+const NOTE = '你的作答会自动发给主持人'; // 开始页原来最下面的一行灰字，2026-12-21 去掉了
 
 const checks = [];
 const errors = [];
@@ -76,7 +76,7 @@ try {
     return A;
   };
   let A = await newPage(BASE + '/');
-  ok(squash(await A.text()).includes(squash(NOTE)), '开始页写着“你的作答会自动发给主持人，用来改进游戏。”');
+  ok(!squash(await A.text()).includes(squash(NOTE)), '开始页不写“你的作答会自动发给主持人”（2026-12-21 起去掉了），照样自动上报（见下面）');
   await A.F.evaluate((key) => {
     localStorage.clear();
     const R = window.Jiaozhen.recorder();

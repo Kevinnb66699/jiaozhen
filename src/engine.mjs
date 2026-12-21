@@ -304,25 +304,27 @@ export function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
     const open = (S) => !S.passed && !S.skipped;
     const status = (id) => { const S = lv(id); return S.passed ? '通过' : S.skipped ? '跳过' : '未完成'; };
     const time = (id) => { const S = lv(id); return S.t0 && S.tEnd ? fmtDur(S.tEnd - S.t0) : '—'; };
+    // 有了选关页（2026-12-21 起），玩过的关还能再进去：过了的关再玩一遍不记（提交、提示都不算，还是通过）；
+    // 跳过的关回来做对了，算通过（AI 页的 jiaozhen_ai_rec 也是这样）
     return {
       data: R,
       enter(id) { const S = lv(id); if (!R.startedAt) R.startedAt = Date.now(); if (!S.t0) S.t0 = Date.now(); },
-      hint(id) { lv(id).hints += 1; },
+      hint(id) { const S = lv(id); if (!S.passed) S.hints += 1; },
       sawLean(id) { lv(id).leanSeen = true; },
       submitBuild(id, result) {
         const S = lv(id);
-        if (!open(S)) return;
+        if (S.passed) return;
         S.attempts += 1;
         const mark = { loose: '✗太松', strict: '✗太严', false: '✗有一条不对', unsure: '✗有一条不一定', short: '✗理由不够' };
         S.log.push(`${result.sentence}${result.pass ? '✓' : mark[result.kind]}`);
-        if (result.pass) { S.passed = true; S.tEnd = Date.now(); }
+        if (result.pass) { S.passed = true; S.skipped = false; S.tEnd = Date.now(); }
       },
       submitHunt(id, result) {
         const S = lv(id);
-        if (!open(S)) return;
+        if (S.passed) return;
         S.attempts += 1;
         S.log.push(`情况 ${result.w} ${result.caught ? '✓' : '✗'}`);
-        if (result.caught) { S.passed = true; S.tEnd = Date.now(); }
+        if (result.caught) { S.passed = true; S.skipped = false; S.tEnd = Date.now(); }
       },
       skip(id) { const S = lv(id); if (open(S)) { S.skipped = true; S.tEnd = Date.now(); } },
       setTester(name) { R.tester = String(name || ''); },

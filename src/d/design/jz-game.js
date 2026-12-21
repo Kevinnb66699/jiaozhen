@@ -38,7 +38,7 @@
       ? { placement: P.slots.map(function () { return null; }), pop: P.slots.map(function () { return 0; }), hints: 0, sheet: null, fails: 0, done: false }
       : { facts: J.blankFacts(P.id), hints: 0, sheet: null, fails: 0, done: false };
   }
-  function freshGame() { return { screen: 'start', cur: 0, host: false, lv: LV.map(freshLevel), drag: null, fly: null, code: false, copy: '', copyBox: false, armed: false }; }
+  function freshGame() { return { screen: 'start', cur: 0, lv: LV.map(freshLevel), drag: null, fly: null, code: false, copy: '', copyBox: false, armed: false }; }
   function bools(o) { return JSON.parse(JSON.stringify(o), function (k, v) { return v === 1 ? true : v === 0 ? false : v; }); }
 
   // 画板里用的预设：直接停在某一屏（判定一样来自 Jiaozhen）
@@ -65,7 +65,7 @@
   function preset(c) {
     var ini = c.props.initial || 'start', g = freshGame(), rec = J.recorder();
     c._rec = rec;
-    if (ini === 'host') g.host = true;
+    if (/^select-/.test(ini)) { g.screen = 'select'; g.selKey = ini; g.selFrom = 'start'; c._selScroll = true; } // 选关页的三种状态
     var m = /^L(\d)/.exec(ini);
     if (m) {
       var i = +m[1] - 1, P = LV[i], L = g.lv[i], pr = PRE[ini] || {};
@@ -161,7 +161,7 @@
   function kb(fn) { return function (e) { if (!e || e.detail === 0) fn(e); }; } // 键盘回车、空格；手指和鼠标的点由 down 处理
 
   // ---------- 流程 ----------
-  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { g.screen = 'level'; g.cur = i; g.host = false; g.code = false; g.drag = null; g.fly = null; }); }
+  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { g.screen = 'level'; g.cur = i; g.code = false; g.drag = null; g.fly = null; }); }
   function nextOpen(rec) { var n = -1; LV.forEach(function (P, k) { var R = rec.data.levels[P.id]; if (n < 0 && !R.passed && !R.skipped) n = k; }); return n; }
   function goNext(c) {
     var g = S(c);
@@ -233,11 +233,8 @@
     var nx = nextOpen(rec), left = P.hints.length - L.hints;
     var v = {
       uid: c._jzId, isStart: g.screen === 'start', isLevel: isLevel, isEnd: g.screen === 'end', isBuild: isBuild, isHunt: isHunt,
-      host: g.host,
-      openHost: function () { mut(c, function (g2) { g2.host = true; }); },
-      closeHost: function () { mut(c, function (g2) { g2.host = false; }); },
       startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',
-      startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); else enter(c, n); },
+      startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; }); else enter(c, n); },
       home: function () { mut(c, function (g2) { g2.screen = 'start'; g2.drag = null; }); },
       progress: '关卡进度：第 ' + P.n + ' 关，共 ' + LV.length + ' 关',
       dots: LV.map(function (Q, k) {
@@ -366,10 +363,98 @@
         clearTimeout(c._t2); c._rec = J.recorder(); c.setState({ g: freshGame() });
       };
     }
+
+    // 选关页：三个入口共用 openSelect；selBack 回到打开它的那一屏
+    v.isSelect = g.screen === 'select';
+    v.openSelect = function () { openSel(c); };
+    v.selBack = function () { mut(c, function (g2) { g2.screen = g2.selFrom || 'start'; }); };
+    v.sel = v.isSelect ? selVM(g.selKey, g.selKey ? null : selProgressLive(rec)) : { passedLine: '', chapters: [] };
+    v.sel.chapters.forEach(function (ch) { ch.levels.forEach(function (L) { L.go = function () { goSel(c, L.n); }; }); });
+    if (c._selScroll) { c._selScroll = false; clearTimeout(c._t3); c._t3 = setTimeout(function () { scrollSel(c); }, 120); }
     return v;
   }
 
+  // ---------- 选关页：32 关的清单和进度（设计稿用这份数据，不接判定；落地时换成真记录） ----------
+  // progress 里：passed 通过，skipped 跳过，没列出的都算“还没过”；next 是开始页“继续第 N 关”的那一关，都玩完了写 null。
+  var SEL = {
+    chapters: [
+      { title: '第一章', range: '第 1–10 关', note: '说准它、挑错：“每个”“有一个”“只有……才……”，还有先说谁。', from: 1, to: 10 },
+      { title: '第二章', range: '第 11–20 关', note: '说准它、挑错：“不是每个”“不止一个”“最多一个”“正好一个”。', from: 11, to: 20 },
+      { title: '第三章', range: '第 21–25 关', note: '说服它：挑理由卡，说服较真。', from: 21, to: 25 },
+      { title: '第四章', range: '第 26–32 关', note: 'AI 关、找反例：用自己的话说服较真，再换你来较真。', from: 26, to: 32 }
+    ],
+    levels: [
+      { n: 1, name: '倒垃圾', mode: '说准它' }, { n: 2, name: '同一把钥匙', mode: '说准它' }, { n: 3, name: '送礼物', mode: '说准它' },
+      { n: 4, name: '迟到罚款', mode: '说准它' }, { n: 5, name: '谁交了罚款', mode: '说准它' }, { n: 6, name: '没用的钥匙', mode: '说准它' },
+      { n: 7, name: '下雨天', mode: '说准它' }, { n: 8, name: '有来有往', mode: '说准它' }, { n: 9, name: '钥匙', mode: '挑错' },
+      { n: 10, name: '下雨', mode: '挑错' },
+      { n: 11, name: '不是每个人', mode: '说准它' }, { n: 12, name: '漏网之鱼', mode: '说准它' }, { n: 13, name: '也有人', mode: '挑错' },
+      { n: 14, name: '不止一个', mode: '说准它' }, { n: 15, name: '最多一个', mode: '挑错' }, { n: 16, name: '正好一扇', mode: '挑错' },
+      { n: 17, name: '打不开的门', mode: '说准它' }, { n: 18, name: '收礼物', mode: '挑错' }, { n: 19, name: '同一个人', mode: '说准它' },
+      { n: 20, name: '正好对上', mode: '挑错' },
+      { n: 21, name: '生日', mode: '说服它' }, { n: 22, name: '光荣榜', mode: '说服它' }, { n: 23, name: '倒垃圾', mode: '说服它' },
+      { n: 24, name: '钥匙和门', mode: '说服它' }, { n: 25, name: '握手', mode: '说服它' },
+      { n: 26, name: '花瓶', mode: 'AI 关' }, { n: 27, name: '公园', mode: 'AI 关' }, { n: 28, name: '上学路上', mode: 'AI 关' },
+      { n: 29, name: '蛋糕', mode: 'AI 关' }, { n: 30, name: '感冒了', mode: '找反例' }, { n: 31, name: '游乐园', mode: '找反例' },
+      { n: 32, name: '跳绳比赛', mode: '找反例' }
+    ],
+    progress: {
+      'select-new': { passed: [], skipped: [], next: 1 },
+      'select-mid': { passed: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12], skipped: [9], next: 13 },
+      'select-done': { passed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32], skipped: [16, 28], next: null }
+    }
+  };
+  var SEL_WORD = { passed: '通过', skipped: '跳过', todo: '还没过', next: '下一关' };
+  // 给选关页模板的值：每章一块，每关带上状态（st）和读屏读的那句话（aria）
+  // key 是 select-new / select-mid / select-done；prog 是真记录换算出来的进度（有它就用它）
+  function selVM(key, prog) {
+    var pr = prog || SEL.progress[key] || SEL.progress['select-new'];
+    var stOf = function (n) { return n === pr.next ? 'next' : pr.passed.indexOf(n) > -1 ? 'passed' : pr.skipped.indexOf(n) > -1 ? 'skipped' : 'todo'; };
+    return {
+      passedLine: '已通过 ' + pr.passed.length + ' / ' + SEL.levels.length + ' 关',
+      chapters: SEL.chapters.map(function (ch) {
+        return { title: ch.title, range: ch.range, note: ch.note, levels: SEL.levels.filter(function (L) { return L.n >= ch.from && L.n <= ch.to; }).map(function (L) {
+          var st = stOf(L.n);
+          return { n: L.n, name: L.name, mode: L.mode, st: st, cls: 'is-' + st, passed: st === 'passed', skipped: st === 'skipped', next: st === 'next',
+            aria: '第 ' + L.n + ' 关，' + L.name + '，' + L.mode + '，' + SEL_WORD[st] };
+        }) };
+      })
+    };
+  }
+
+  // 选关这一屏（B 一行一关）：从开始页、关卡页右上角的进度点、结束页打开；“返回”回到打开它的那一屏。
+  // 设计稿的判定接口只有 6 关（L1–L6），它们在 32 关里是第 1、2、3、4、9、10 关；别的关点了没反应，落地时都能进。
+  var SEL_PROTO = [1, 2, 3, 4, 9, 10];
+  function selProgressLive(rec) { // 用这 6 关的真记录换算成选关页的进度
+    var pr = { passed: [], skipped: [], next: null };
+    LV.forEach(function (P, k) { var R = rec.data.levels[P.id]; if (R.passed) pr.passed.push(SEL_PROTO[k]); else if (R.skipped) pr.skipped.push(SEL_PROTO[k]); });
+    var nx = nextOpen(rec);
+    pr.next = nx < 0 ? null : SEL_PROTO[nx];
+    return pr;
+  }
+  function openSel(c) {
+    mut(c, function (g) { if (g.screen !== 'select') g.selFrom = g.screen; g.screen = 'select'; g.drag = null; g.fly = null; });
+    clearTimeout(c._t3); c._t3 = setTimeout(function () { scrollSel(c); }, 80);
+  }
+  function goSel(c, n) { // 点一关：进去；过了的关重玩一遍（这一关的界面从头来，记录里还算通过）
+    var k = SEL_PROTO.indexOf(n);
+    if (k < 0) return;
+    c._rec.enter(LV[k].id);
+    mut(c, function (g) { g.lv = g.lv.slice(); g.lv[k] = freshLevel(LV[k]); g.screen = 'level'; g.cur = k; g.code = false; g.drag = null; g.fly = null; });
+  }
+  function scrollSel(c) { // 打开时：“下一关”已经在一屏里就不滚；不在，就滚到它落在屏幕上三分之一处
+    var root = document.querySelector('[data-jz="' + c._jzId + '"]');
+    var box = root && root.querySelector('[data-sel-scroll]'), t = box && box.querySelector('[data-sel="next"]');
+    if (!t) return;
+    var br = box.getBoundingClientRect(), s = (br.height / box.offsetHeight) || 1;
+    var y = (t.getBoundingClientRect().top - br.top) / s + box.scrollTop;
+    if (y + t.offsetHeight <= box.clientHeight - 16) return;
+    box.scrollTop = Math.max(0, y - 0.35 * box.clientHeight);
+  }
+
   function update(c, prev) { if (prev && prev.initial !== c.props.initial) { c._g0 = preset(c); c.setState({ g: c._g0 }); } }
-  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); }
+  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); }
   window.JG = { vals: vals, update: update, unmount: unmount };
+  window.JG.selVM = selVM;
+  window.JG.SEL = SEL;
 })();

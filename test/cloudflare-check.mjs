@@ -25,7 +25,7 @@ const PW = 'pw-' + Math.random().toString(36).slice(2);
 const NEEDS = Object.fromEntries(CH3_LEVELS.map((L) => [L.id, L.needs]));
 const KEY = 'jiaozhen_d_v2', OLD_KEY = 'jiaozhen-d-v2'; // 2026-12-15 起键名以 jiaozhen_ 开头，旧键名的存档打开时搬过来
 const J = '/jiaozhen';
-const NOTE = '你的作答会自动发给主持人';
+const NOTE = '你的作答会自动发给主持人'; // 开始页原来最下面的一行灰字，2026-12-21 去掉了
 const ENV = { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true', NO_COLOR: '1' };
 const AI_SECRET = 'ai-' + Math.random().toString(36).slice(2);
 // 较真改过的时间（AI_CACHE_SINCE）：设成一天前，再放一行两天前判的结果，看同一句话会不会重新判
@@ -280,7 +280,7 @@ try {
     return A;
   };
   let A = await newPage(BASE + J + '/');
-  ok(squash(await A.text()).includes(squash(NOTE)), '开始页写着“你的作答会自动发给主持人，用来改进游戏。”');
+  ok(!squash(await A.text()).includes(squash(NOTE)), '开始页不写“你的作答会自动发给主持人”（2026-12-21 起去掉了），照样自动上报（见下面）');
   // 搬家前在根路径玩的人：存档在旧键名 jiaozhen-d-v2 下，里面有匿名编号（localStorage 按域名分，/jiaozhen/ 读得到）
   const OLD_SID = 'oldsid-before-move-01';
   await A.F.evaluate((key, sid) => {

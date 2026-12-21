@@ -14,7 +14,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width: 3130px; height: 1942px; box-sizing: border-box; padding: 48px 56px; background: #E9E6DF; color: #1E1E1E; font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 48px; row-gap: 64px; align-content: start">
+<div style="width: 3130px; height: 2900px; box-sizing: border-box; padding: 48px 56px; background: #E9E6DF; color: #1E1E1E; font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 48px; row-gap: 64px; align-content: start">
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">第 1 关 · 关卡页</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L1" hint-size="390px,844px"></dc-import></div></div>
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">第 1 关 · 太松（倒垃圾）</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L1-loose" hint-size="390px,844px"></dc-import></div></div>
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">第 3 关 · 关卡页</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L3" hint-size="390px,844px"></dc-import></div></div>
@@ -28,9 +28,16 @@ body{margin:0}
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">第 6 关 · 挑错：拨开关</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L6" hint-size="390px,844px"></dc-import></div></div>
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">第 6 关 · 抓到了（下雨）</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L6-win" hint-size="390px,844px"></dc-import></div></div>
 <div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">结束页</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="end" hint-size="390px,844px"></dc-import></div></div>
+<div aria-hidden="true"></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">选关 · 新玩家（select-new）</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="select-new" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">选关 · 玩到一半（select-mid）</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="select-mid" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">选关 · 全玩完（select-done）</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="select-done" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">入口 · 开始页主按钮右边</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="start" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">入口 · 关卡页右上角的进度点</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="L3" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="font-size: 22px; font-weight: 800">入口 · 结束页小结下面</div><div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 30px rgba(30,30,30,.16)"><dc-import name="D-Game" initial="end" hint-size="390px,844px"></dc-import></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3130,"height":1942}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3130,"height":2900}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

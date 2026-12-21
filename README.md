@@ -18,6 +18,8 @@ AI 关后面是找反例（第 30–32 关：感冒了、游乐园、跳绳比�
 
 每种玩法第一次出现时（第 1、9、21、26、30 关）有新手指引：一只手在真界面上带着做一遍，旁边一句话说明，可以跳过，看过的不再出。代码在 `src/guide/`。
 
+开始页、关卡页右上角的进度点和结束页都能打开选关页：每关一行，看得到哪些过了、哪些跳过了、下一关是哪关，每一关都能点进去重玩。
+
 ## 判定从哪来
 
 每关的场景都很小（比如 3 个人、3 把钥匙），可能的情况能全部列出来。`build/gen.mjs` 和 `build/gen-ch3.mjs` 会把关卡写成 Lean 文件（`lean/Jiaozhen.lean`、`lean/Ch3.lean`），让 Lean 算出每句话在每种情况下成不成立，为每种错误说法证明一个反例，为每种正确说法证明它和原话等价，再把网页里的求值器和 Lean 的结果逐个核对。证明里不用 `sorry`，也不用 `native_decide`。只依赖 Lean 4.35 核心库，不需要 Mathlib。AI 关里 Claude 只管翻译和解释，判定由 Lean 在场景的全部情况（最多 64 种）上算出来，再写成定理用 `decide` 复查。
@@ -51,6 +53,7 @@ LEAN=/path/to/lean node build/build-refute.mjs --demo   # 找反例：用 Lean �
 node test/engine-check.mjs                  # 判定接口全量检查
 CHROME=/path/to/chrome node test/play-full.mjs dist/jiaozhen-full.html   # 需要 puppeteer-core
 CHROME=/path/to/chrome node test/guide-check.mjs   # 新手指引
+CHROME=/path/to/chrome node test/select-check.mjs  # 选关页（先打包，再 cd cloudflare && node scripts/build-site.mjs）
 ```
 
 ## 部署

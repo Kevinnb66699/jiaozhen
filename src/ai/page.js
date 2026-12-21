@@ -162,6 +162,8 @@
     vase: '<svg viewBox="0 0 30 28" width="30" height="28" aria-hidden="true" style="margin-bottom:16px"><path d="M10 2 H18 M11.2 2 V5 C7.5 6.5 6.6 11 8 15 L9.4 17.6 L12 15.6 L14 18.4 L16.4 15.8 L19 17.4 C20.6 12.2 20 6.8 16.8 5 V2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 27 L6.6 23.2 L9.4 27 Z M15 27 L17.2 23.8 L20.8 27 Z M23 27 L24.8 24.6 L27 27 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   };
   var BACK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // 进度点旁边的小图标：点进度点去选关页（和主游戏关卡页右上角一样，设计稿 D-Game.dc.html 的 jz-sel-dots）
+  var LIST = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="flex: none"><path d="M5.5 4 H13.5 M5.5 8 H13.5 M5.5 12 H13.5 M2.5 4 H2.6 M2.5 8 H2.6 M2.5 12 H2.6" fill="none" stroke="#55534E" stroke-width="2" stroke-linecap="round"/></svg>';
   var STAMP = '<div class="jz-stamp"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"/><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"/><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(60 60) scale(.86) translate(-60 -60)"><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></g></svg></div>';
   function dots() { return h('span', { class: 'jz-dots', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]); }
   function wait(text) { return h('div', { class: 'jz-wait jz-fade' }, [text, dots()]); }
@@ -202,12 +204,14 @@
     var main = h('div', { class: 'jz-main' });
     ui = { main: main };
 
-    // 标题行：回到开始页、第几关、这一章的进度点
+    // 标题行：回到开始页、第几关、这一章的进度点。和主游戏放在一起时（有 jz-home），进度点外面一圈浅色圆角框，
+    // 整块能点，去主游戏的选关页（地址后面加 #select，见 build/build-d.mjs 的 JZNEXT.wantSelect）
     var back = HOME ? h('a', { class: 'jz-back', href: HOME, 'aria-label': '回到开始页' }, [art(BACK)]) : null;
     ui.prog = h('ol', { class: 'jz-prog', 'aria-label': '关卡进度：第 ' + L.no + ' 关，' + T.tag + '共 ' + LEVELS.length + ' 关' });
     paintProg();
+    var prog = HOME ? h('a', { class: 'jz-sel-dots', href: HOME + '#select', 'aria-label': '选关' }, [ui.prog, art(LIST)]) : ui.prog;
     main.appendChild(h('div', { class: 'jz-top' }, [back,
-      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), ui.prog]));
+      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), prog]));
 
     var folk = h('div', { class: 'jz-folk' }, (L.mode === 'claims' ? [] : L.people).map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
     if (ART[L.art]) folk.appendChild(art(ART[L.art]));
