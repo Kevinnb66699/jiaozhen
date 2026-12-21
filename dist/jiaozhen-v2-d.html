@@ -2552,6 +2552,8 @@ window.JZSTORE = (function () {
       v.allPassed = passed === LV.length; v.notAll = !v.allPassed;
       v.passedLine = '通过了 ' + passed + ' 关。最后三个小问题：';
       v.endTitle = (function (n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n === 2 ? '两' : n < 10 ? d[n] : n < 20 ? '十' + d[n % 10] : n < 100 ? d[Math.floor(n / 10)] + '十' + d[n % 10] : n + ' '; })(LV.length) + '关都玩完了！';
+      var left = LV.filter(function (Q) { var R = D.levels[Q.id]; return !R.passed && !R.skipped; }).length + (window.JZNEXT && window.JZNEXT.left ? window.JZNEXT.left() : 0);
+      if (left) v.endTitle = '还有 ' + left + ' 关没玩完';
       v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;
       var opts = function (key, list) {
         return list.map(function (o) { var on = D.survey[key] === o; return { o: o, cls: 'jz-chip' + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', pick: function () { c._rec.setSurvey(key, o); c.forceUpdate(); } }; });

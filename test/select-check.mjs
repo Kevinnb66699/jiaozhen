@@ -3,7 +3,8 @@
 //   和真记录对得上；点一关进去（玩过的从头来；过了的再过一遍，记录不变；跳过的回来做对了，算通过），第四章的关去 AI 页的那一关，
 //   AI 页右上角的进度点回到选关页；?s=select-new / select-mid / select-done 三种预览（不读不写记录）；
 //   双击打开的完整版只列 25 关、二十关的试玩版只列 20 关；开始页没有“主持人须知”和“你的作答会自动发给主持人”那行字；
-//   关卡页标题里五个字的关名排成一行（进度点外面多了一圈框）；新手指引在选关页不出，回到关卡接着带。
+//   关卡页标题里五个字的关名排成一行（进度点外面多了一圈框）；新手指引在选关页不出，回到关卡接着带；
+//   从选关页直接去最后一关（第 32 关），过了点“看看成绩”到结束页（不回开始页），标题写还有几关没玩完。
 // 网页用打包好的 cloudflare/public/jiaozhen/（index.html、ai.html），这里起一个只发这两个文件的小服务器，地址和线上一样：
 // /jiaozhen/、/jiaozhen/ai，/jiaozhen/api/ 下的上报一律回 204。
 // 用法：node build/build-d.mjs、node build/build-full.mjs、node build/build-ai.mjs、（cd cloudflare && node scripts/build-site.mjs）以后，
@@ -333,6 +334,61 @@ for (const [url, count, chapters, what] of [[FULL, '已通过 0 / 25 关', 3, '�
   await tapSel(P, '[data-jz] .jz-sel-back');
   t0 = Date.now(); while (!(await on()) && Date.now() - t0 < 5000) await wait(100);
   ok(await on(), '回到第 1 关，指引接着带（还没看完）');
+  await P.close();
+}
+
+// ================= 7. 跳着玩：从选关页直接去第 32 关，过了点“看看成绩”到结束页 =================
+{
+  const P = await open(SITE);
+  await P.evaluate(() => localStorage.clear()); // 新玩家
+  await P.reload({ waitUntil: 'load' }); await P.waitForSelector('[data-jz] button'); await wait(200); await settle(P);
+  await tapBtn(P, '选关');
+  let nav = P.waitForNavigation({ waitUntil: 'load' });
+  await tapRow(P, 32);
+  await nav;
+  await P.waitForFunction(() => window.JZAI && window.JZAI.claim, { timeout: 20000 });
+  ok(await P.evaluate(() => window.JZAI.level) === FOURTH[FOURTH.length - 1].id, `选关页点第 32 关，到 AI 页的第 32 关（${FOURTH[FOURTH.length - 1].name}）`);
+  // 照答案玩一轮（和 test/play-full.mjs 的 claimRound 一样：没毛病的点“这句没毛病”，有漏洞的摆出反例）
+  const sheetButtons = () => P.evaluate(() => [...document.querySelectorAll('.jz-sheet:not(.is-out) button')].map((b) => b.textContent));
+  const Q = await P.evaluate(() => { const x = window.JZ_AI.levels.find((q) => q.id === window.JZAI.level); return { round: x.rounds[0], claims: x.claims.map((c) => ({ id: c.id, valid: c.valid, example: c.example })) }; });
+  let bs = [];
+  for (const id of Q.round) {
+    const c = Q.claims.find((x) => x.id === id);
+    if (c.valid) await P.evaluate(() => window.JZAI.ok());
+    else await P.evaluate((w) => { window.JZAI.setWorld(w); window.JZAI.check(); }, c.example);
+    await wait(200);
+    bs = await sheetButtons();
+    const nx = bs.find((b) => b === '下一句' || b === '这一轮说完了');
+    if (!nx) break;
+    await P.evaluate((t) => { const sh = document.querySelector('.jz-sheet:not(.is-out)'); window.__jzTapped = sh; [...sh.querySelectorAll('button')].find((b) => b.textContent === t).click(); }, nx);
+    await P.waitForFunction(() => !window.__jzTapped.isConnected, { timeout: 5000 });
+  }
+  await wait(200);
+  bs = await sheetButtons();
+  ok(bs.includes('看看成绩'), `第 32 关一轮全对，面板上的按钮是“看看成绩”（${bs.join('、')}）`);
+  nav = P.waitForNavigation({ waitUntil: 'load' });
+  await P.evaluate(() => [...document.querySelectorAll('.jz-sheet:not(.is-out) button')].find((b) => b.textContent === '看看成绩').click());
+  await nav;
+  await P.waitForSelector('[data-jz] button'); await wait(200); await settle(P);
+  const t = squash(await text(P));
+  ok(t.includes('还有31关没玩完') && t.includes('通过了1关') && !t.includes('都玩完了') && !t.includes('话说得不够准'),
+    '“看看成绩”到结束页，不回开始页：标题写“还有 31 关没玩完”，“通过了 1 关”');
+  ok(!P.url().includes('#end'), '地址里的 #end 去掉了（刷新不会又跳到结束页）');
+  const rows = await P.evaluate(() => [...document.querySelectorAll('[data-jz] ol li')].map((li) => li.innerText.replace(/\s+/g, '')).filter((x) => /^\d+/.test(x)));
+  ok(rows.length === 32 && rows.filter((r) => r.includes('通过')).length === 1 && rows.find((r) => r.startsWith('32')).includes('通过') && rows.filter((r) => r.includes('没玩完')).length === 31,
+    '成绩表 32 关：第 32 关通过，别的 31 关写“没玩完”');
+  await tapSel(P, '[data-jz] .jz-sel-endbtn');
+  S = await sel(P);
+  const st = S ? stOf(S) : {};
+  ok(S && S.count === '已通过 1 / 32 关' && st[32] === 'passed' && st[1] === 'next', '结束页点“选关”：已通过 1 / 32 关，第 32 关打勾，下一关是第 1 关');
+  await tapSel(P, '[data-jz] .jz-sel-back');
+  ok(squash(await text(P)).includes('还有31关没玩完'), '“返回”回到结束页');
+  // 都玩完了（过了或跳过了）再回来：标题照旧“三十二关都玩完了！”
+  await seed(P, { passed: range(1, 24), skipped: [25] }, { passed: FOURTH.map((x) => x.id), skipped: [] });
+  await P.goto('about:blank'); // 同一个地址只改 #end 不会重新打开网页
+  await P.goto(SITE + '#end', { waitUntil: 'load' });
+  await P.waitForSelector('[data-jz] button'); await wait(200); await settle(P);
+  ok(squash(await text(P)).includes('三十二关都玩完了'), '都玩完了（第 25 关跳过）再从 AI 页回来：标题照旧“三十二关都玩完了！”');
   await P.close();
 }
 

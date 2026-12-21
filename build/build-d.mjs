@@ -576,9 +576,11 @@ const AI_LINK_LOGIC = [
   ['开始页：点“继续第 26 关”去 AI 关的网页',
     "startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; }); else enter(c, n); },",
     "startGame: function () { var n = nextOpen(c._rec); if (n < 0) { if (!JZNEXT.go()) mut(c, function (g2) { g2.screen = 'end'; }); } else enter(c, n); },"],
-  ['从 AI 关回来（地址带 #end）：都玩完了就直接打开结束页',
+  // 2026-12-21 起有了选关页，可以跳着玩：最后一关过了点“看看成绩”，前面还有没玩完的关也打开结束页（标题写还有几关没玩完，见 SELECT_LOGIC），
+  // 不再回开始页
+  ['从 AI 关回来（地址带 #end）：打开结束页',
     "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    return g;",
-    "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n    return g;"],
+    "rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }\n    if (ini === 'start' && JZNEXT.wantEnd()) g.screen = 'end';\n    return g;"],
   ['结束页：通过了几关、进度圆点把 AI 关也算上（一行放不下时分两行：前两章一行，第三、四章一行，样式见下面的 AI_CSS）',
     "    if (g.screen === 'end') {\n      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length;",
     "    if (g.screen === 'end') {\n      var passed = LV.filter(function (Q) { return D.levels[Q.id].passed; }).length + JZNEXT.passed();\n      v.dots = v.dots.concat(JZNEXT.dots());\n"
@@ -602,8 +604,8 @@ const AI_LINK_LOGIC = [
     "clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });",
     "clearTimeout(c._t2); JZNEXT.clear(); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });", 2],
   ['从 AI 页点进度点回来（地址带 #select，见 src/ai/page.js）：打开选关页，“返回”回开始页',
-    "    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n    return g;",
-    "    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';\n"
+    "    if (ini === 'start' && JZNEXT.wantEnd()) g.screen = 'end';\n    return g;",
+    "    if (ini === 'start' && JZNEXT.wantEnd()) g.screen = 'end';\n"
       + "    if (ini === 'start' && JZNEXT.wantSelect()) { g.screen = 'select'; g.selFrom = 'start'; c._selScroll = true; }\n    return g;"],
 ];
 
@@ -614,6 +616,7 @@ const AI_LINK_LOGIC = [
 //   进度：前几章看这里的记录，第四章看 AI 页记的（JZNEXT.stat）；“下一关”就是开始页“继续第 N 关”的那一关。
 //   点一关：前几章进那一关（玩过了、跳过了的关从头再来一遍；没玩完的照原样接着玩），第四章去 AI 页的那一关（?l=关卡 id）。
 //   过了的关再玩一遍，记录不变，还算通过；跳过的关回来做对了，算通过（src/engine.mjs 的 recorder）。
+//   跳着玩到最后一关（第 20 / 25 / 32 关）过了，点“看看成绩”照样到结束页；还有没玩完的关时标题写“还有 N 关没玩完”。
 const SELECT_LOGIC = [
   ['选关页：列这个网页真有的关，进度看真记录',
     "  var SEL_PROTO = [1, 2, 3, 4, 9, 10];\n"
@@ -665,6 +668,12 @@ const SELECT_LOGIC = [
   ['进一关时，玩过了、跳过了的关从头再来',
     "  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { g.screen = 'level'; g.cur = i;",
     "  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { if (g.lv[i].done) g.lv[i] = freshLevel(LV[i]); g.screen = 'level'; g.cur = i;"],
+  // 跳着玩到最后一关，过了点“看看成绩”也到结束页：前面还有没玩完的关（没过也没跳过），标题不写“都玩完了”，写还有几关没玩完
+  ['结束页：还有没玩完的关时，标题写“还有 N 关没玩完”',
+    "      v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;",
+    "      var left = LV.filter(function (Q) { var R = D.levels[Q.id]; return !R.passed && !R.skipped; }).length + (window.JZNEXT && window.JZNEXT.left ? window.JZNEXT.left() : 0);\n"
+      + "      if (left) v.endTitle = '还有 ' + left + ' 关没玩完';\n"
+      + "      v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;"],
 ];
 
 // 结束页的进度圆点一行最多放 24 个（框宽 350，左边是返回按钮）：多了就在第 20 关后面换行
@@ -784,12 +793,14 @@ const nextJs = `window.JZNEXT = (function () {
     passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
     // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
     go: function () { if (!open()) return false; location.href = PAGE; return true; },
-    // 地址带 #end（AI 关玩完了回来）：去掉 #end，AI 关也都玩完了就该打开结束页
+    // 地址带 #end（AI 页最后一关过了点“看看成绩”回来）：去掉 #end，打开结束页（还有没玩完的关也打开，标题写还有几关）
     wantEnd: function () {
       if (location.hash !== '#end') return false;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
-      return on && !open();
+      return on;
     },
+    // 第四章还有几关没玩完（没过也没跳过）：结束页标题用
+    left: function () { return all().filter(function (Q) { var x = stat(Q.id); return !x.passed && !x.skipped; }).length; },
     // 选关页（见 SELECT_LOGIC）：第四章列哪几关（知道 AI 页在哪就列；?s= 预览时也列，只是点了不去）、每关的成绩、
     // 点一关去 AI 页的那一关（?l=关卡 id）；地址带 #select（AI 页点进度点回来）时去掉 #select，打开选关页
     list: function () { return PAGE ? LEVELS : []; },

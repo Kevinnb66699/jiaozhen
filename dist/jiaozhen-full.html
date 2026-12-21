@@ -3010,12 +3010,14 @@ window.JZNEXT = (function () {
     passed: function () { return all().filter(function (Q) { return stat(Q.id).passed; }).length; },
     // 去 AI 关（AI 页自己挑第一个没玩完的关）；AI 关都玩完了（或者没接上）就不去，返回 false
     go: function () { if (!open()) return false; location.href = PAGE; return true; },
-    // 地址带 #end（AI 关玩完了回来）：去掉 #end，AI 关也都玩完了就该打开结束页
+    // 地址带 #end（AI 页最后一关过了点“看看成绩”回来）：去掉 #end，打开结束页（还有没玩完的关也打开，标题写还有几关）
     wantEnd: function () {
       if (location.hash !== '#end') return false;
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* 去不掉就算了 */ }
-      return on && !open();
+      return on;
     },
+    // 第四章还有几关没玩完（没过也没跳过）：结束页标题用
+    left: function () { return all().filter(function (Q) { var x = stat(Q.id); return !x.passed && !x.skipped; }).length; },
     // 选关页（见 SELECT_LOGIC）：第四章列哪几关（知道 AI 页在哪就列；?s= 预览时也列，只是点了不去）、每关的成绩、
     // 点一关去 AI 页的那一关（?l=关卡 id）；地址带 #select（AI 页点进度点回来）时去掉 #select，打开选关页
     list: function () { return PAGE ? LEVELS : []; },
@@ -3182,7 +3184,7 @@ window.JZNEXT = (function () {
       if (pr.judge) { var h = J.judge(P.id, L.facts); rec.submitHunt(P.id, h); L.sheet = { type: 'hunt', r: h }; L.done = h.caught; L.fails += h.caught ? 0 : 1; }
     }
     if (ini === 'end') { LV.forEach(function (Q, k) { play(rec, g, k); }); g.screen = 'end'; rec.setSurvey('prefer', '挑较真的错'); rec.setSurvey('more', '想'); }
-    if (ini === 'start' && JZNEXT.wantEnd() && nextOpen(rec) < 0) g.screen = 'end';
+    if (ini === 'start' && JZNEXT.wantEnd()) g.screen = 'end';
     if (ini === 'start' && JZNEXT.wantSelect()) { g.screen = 'select'; g.selFrom = 'start'; c._selScroll = true; }
     return g;
   }
@@ -3633,6 +3635,8 @@ window.JZNEXT = (function () {
       v.allPassed = passed === LV.length + JZNEXT.count(); v.notAll = !v.allPassed;
       v.passedLine = '通过了 ' + passed + ' 关。最后三个小问题：';
       v.endTitle = (function (n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n === 2 ? '两' : n < 10 ? d[n] : n < 20 ? '十' + d[n % 10] : n < 100 ? d[Math.floor(n / 10)] + '十' + d[n % 10] : n + ' '; })(LV.length + JZNEXT.count()) + '关都玩完了！';
+      var left = LV.filter(function (Q) { var R = D.levels[Q.id]; return !R.passed && !R.skipped; }).length + (window.JZNEXT && window.JZNEXT.left ? window.JZNEXT.left() : 0);
+      if (left) v.endTitle = '还有 ' + left + ' 关没玩完';
       v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;
       var opts = function (key, list) {
         return list.map(function (o) { var on = D.survey[key] === o; return { o: o, cls: 'jz-chip' + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', pick: function () { c._rec.setSurvey(key, o); c.forceUpdate(); } }; });

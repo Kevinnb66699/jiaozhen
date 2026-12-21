@@ -6,6 +6,7 @@
 //   2. 用无头 Chrome 打开 /jiaozhen/：没有报错；放一份旧键名（jiaozhen-d-v2）的存档，刷新后搬到新键名，
 //      点“继续第 21 关”，网页把记录发到 /jiaozhen/api/log。AI 关看旧键名搬家和状态，不交作答（不花钱）；
 //      前 25 关都过了的记录（没有编号，不上报）在开始页写“继续第 26 关”，点了到 AI 关；AI 页右上角的进度点回游戏的选关页；
+//      带 #end 回来（AI 页最后一关的“看看成绩”）时还有没玩完的关也到结束页；
 //      找反例（接在 AI 关后面）打开第一关看看，不交答案
 //   3. 用 wrangler 在 D1 里查到这份记录（编号 livecheck- 开头），查完删掉。别的数据不碰，最后列出三张表各有几行。
 // 本机试这个脚本：JZ_SITE=http://127.0.0.1:端口 JZ_D1="--local --persist-to 目录" node scripts/live-check.mjs
@@ -196,6 +197,14 @@ async function inBrowser() {
     });
     ok(sp.url === `${SITE}${J}/` && sp.count === `已通过 25 / ${25 + CH4.length} 关` && sp.rows === 25 + CH4.length && sp.next === '26',
       `点 AI 页右上角的进度点回到游戏的选关页：已通过 25 / ${25 + CH4.length} 关，下一关是第 26 关`, sp);
+
+    // 跳着玩到最后一关、过了点“看看成绩”（地址带 #end 回来）：还有没玩完的关也到结束页，标题写还有几关（这里第 26–32 关都没玩完）
+    await P.goto('about:blank'); // 同一个地址只改 #end 不会重新打开网页
+    await P.goto(SITE + J + '/#end', { waitUntil: 'load' });
+    F = await findFrame(P);
+    await pageApi(P, F).settle();
+    const endT = await F.evaluate(() => { const h = document.querySelector('[data-jz] h1'); return { h1: h ? h.textContent : null, url: location.href }; });
+    ok(endT.h1 === `还有 ${CH4.length} 关没玩完` && endT.url === `${SITE}${J}/`, `从 AI 页“看看成绩”回来、还有没玩完的关：到结束页，标题“还有 ${CH4.length} 关没玩完”`, endT);
 
     // 找反例：直接打开第一关（?l=），只看打不打得开，不交答案（找反例只查网页里的表，不发请求）
     await P.goto(SITE + J + '/ai?l=' + R0.id, { waitUntil: 'load' });
