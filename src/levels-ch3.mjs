@@ -56,6 +56,8 @@ const WRAPS = {
   k1: '每把钥匙|最多开一扇门', k2: '楼里|有四扇门', k3: '钥匙|只有三把', k4: '有一把钥匙|能开所有门', k5: '钥匙 A|能开 1 号门', k6: '每把钥匙|都能开一扇门',
   s1: '每次握手|都是两个人握的', s2: '每人记的都是|自己握手的次数', s3: '每两个人|最多握一次手', s4: '一共来了|四个人', s5: '每个人|都握过手', s6: '每个人握手的次数|都是双数',
 };
+// order 是理由卡在积木区的先后（两张一行）。要用的卡别总放在同一个位置（2026-12-22 打乱过一次）；
+// 第 21 关第一张留着用不上的“一年有 12 个月”：新手指引的手示范拖的是第一张。
 const blocksOf = (cards, order) => order.map((id) => {
   const text = cards.find((c) => c.id === id).text;
   if (!WRAPS[id]) return { id, group: 'why', text };
@@ -118,7 +120,7 @@ export const BIRTHDAY = {
   aiSays: '我不信。凭什么一定有？',
   task: TASK,
   groupNames: { why: '' }, // 积木区不写组名
-  blocks: blocksOf(BIRTHDAY_CARDS, ['c4', 'c1', 'c6', 'c3', 'c5', 'c2']),
+  blocks: blocksOf(BIRTHDAY_CARDS, ['c4', 'c6', 'c1', 'c5', 'c3', 'c2']),
   slots: slots3(),
   hints: [
     '较真很较真：大家常说的话，不一定每一年都对。',
@@ -255,7 +257,7 @@ export const HONOR = {
   aiSays: '我不信。你又没看见他几点到的。',
   task: TASK,
   groupNames: { why: '' },
-  blocks: blocksOf(HONOR_CARDS, ['h4', 'h1', 'h5', 'h3', 'h2', 'h6']),
+  blocks: blocksOf(HONOR_CARDS, ['h3', 'h4', 'h6', 'h1', 'h2', 'h5']),
   slots: slots3(),
   hints: [
     '从“小明上了光荣榜”往回想。',
@@ -362,7 +364,7 @@ export const TRASH = {
   aiSays: '我不信。每人倒十次，不也差不多吗？',
   task: TASK,
   groupNames: { why: '' },
-  blocks: blocksOf(TRASH_CARDS, ['t3', 't1', 't4', 't5', 't2', 't6']),
+  blocks: blocksOf(TRASH_CARDS, ['t5', 't3', 't6', 't1', 't2', 't4']),
   slots: slots3(),
   hints: [
     '要是三个人都不到 11 次，一共最多能倒几次？',
@@ -490,7 +492,7 @@ export const KEYDOORS = {
   aiSays: '我不信。说不定哪扇门都有钥匙能开。',
   task: TASK,
   groupNames: { why: '' },
-  blocks: blocksOf(KEYS_CARDS, ['k4', 'k1', 'k5', 'k2', 'k6', 'k3']),
+  blocks: blocksOf(KEYS_CARDS, ['k1', 'k4', 'k3', 'k5', 'k6', 'k2']),
   slots: slots3(),
   hints: [
     '三把钥匙，每把最多开一扇门，最多能开几扇？',
@@ -643,7 +645,7 @@ export const SHAKE = {
   aiSays: '我不信。大家想怎么握就怎么握，凭什么？',
   task: TASK,
   groupNames: { why: '' },
-  blocks: blocksOf(SHAKE_CARDS, ['s3', 's1', 's5', 's2', 's6', 's4']),
+  blocks: blocksOf(SHAKE_CARDS, ['s3', 's1', 's6', 's5', 's2', 's4']),
   slots: slots3(),
   // 这关要连想两步：结论不变，只加引导，提示一步一步带到两条理由
   hints: [

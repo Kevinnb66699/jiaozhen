@@ -4,6 +4,10 @@
 // 每关的积木都用大白话写；每块积木背后对应一段逻辑（语法树），由 build() 拼成完整的命题交给 Lean。
 // 每关的 reason / intentReason / aiReason 用大白话解释“这句话在这种情况下对不对、为什么”，
 // 构建时会逐个情况核对：它们判断的对错必须和 Lean 算出来的完全一致。
+//
+// blocks 里的先后就是积木区里的先后：同一组排在一起，组的先后看这一组第一块排在哪。
+// 对的那块别总放在每组第一个，玩家会看出规律（2026-12-22 打乱过一次，现在分散在第 1 到第 4 个）。
+// 第 1 关第一组的“每个人都”留在最前面：新手指引的手示范拖的是第一格能放的第一块积木。
 
 export const PEOPLE = ['小明', '小红', '小刚'];
 export const KEYS = ['A', 'B', 'C'];
@@ -203,8 +207,8 @@ function reasonKeys(order, kq, dq, w) {
 // 钥匙和门的“说准它”关（第 2 关、第 8 关）：积木、拼法、原因都一样，只有原话不同。
 const KEY_PUZZLE = {
   blocks: [
-    { id: 'kE', group: 'key', text: '有一把钥匙', q: 'ex' },
     { id: 'kA', group: 'key', text: '每一把钥匙', q: 'all' },
+    { id: 'kE', group: 'key', text: '有一把钥匙', q: 'ex' },
     { id: 'dA', group: 'door', text: '每一扇门', q: 'all' },
     { id: 'dE', group: 'door', text: '有一扇门', q: 'ex' },
   ],
@@ -257,12 +261,12 @@ const paidOf = (w) => (x) => has(w, LA, 'Paid', x);
 // 迟到和罚款的“说准它”关（第 4 关、第 7 关）：积木、拼法、原因都一样，只有原话不同。
 const LATE_PUZZLE = {
   blocks: [
-    { id: 'lateAll', group: 'who', text: '每个迟到的人', q: 'all', only: 'late' },
-    { id: 'paidAll', group: 'who', text: '每个交了罚款的人', q: 'all', only: 'paid' },
     { id: 'all', group: 'who', text: '每个人', q: 'all', only: null },
+    { id: 'lateAll', group: 'who', text: '每个迟到的人', q: 'all', only: 'late' },
     { id: 'lateEx', group: 'who', text: '有个迟到的人', q: 'ex', only: 'late' },
-    { id: 'paid', group: 'what', text: '交了罚款' },
+    { id: 'paidAll', group: 'who', text: '每个交了罚款的人', q: 'all', only: 'paid' },
     { id: 'late', group: 'what', text: '迟到了' },
+    { id: 'paid', group: 'what', text: '交了罚款' },
     { id: 'both', group: 'what', text: '迟到了，也交了罚款' },
   ],
   slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'what', accepts: ['what'], hint: '怎么样' }],
@@ -458,8 +462,8 @@ export const LEVELS = [
     blocks: [
       { id: 'all', group: 'who', text: '每个人都', q: 'all' },
       { id: 'some', group: 'who', text: '有人', q: 'ex' },
-      { id: 'did', group: 'what', text: '倒过垃圾' },
       { id: 'didnt', group: 'what', text: '没倒过垃圾' },
+      { id: 'did', group: 'what', text: '倒过垃圾' },
     ],
     slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'what', accepts: ['what'], hint: '怎么样' }],
     segments: () => [{ slot: 'who' }, { slot: 'what' }, '。'],
@@ -513,11 +517,11 @@ export const LEVELS = [
     scene: '过年了，小明、小红、小刚互相送礼物。也有人顺手给自己买了一份，但给自己买的不算送礼。',
     original: '每个人都送过礼物。',
     blocks: [
-      { id: 'all', group: 'who', text: '每个人都', q: 'all' },
       { id: 'some', group: 'who', text: '有人', q: 'ex' },
-      { id: 'other', group: 'whom', text: '给另一个人' },
+      { id: 'all', group: 'who', text: '每个人都', q: 'all' },
       { id: 'any', group: 'whom', text: '给某个人（自己也算）' },
       { id: 'every', group: 'whom', text: '给其他每一个人' },
+      { id: 'other', group: 'whom', text: '给另一个人' },
     ],
     slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'whom', accepts: ['whom'], hint: '给谁' }],
     segments: () => [{ slot: 'who' }, { slot: 'whom' }, '送过礼物。'],
@@ -651,10 +655,10 @@ export const LEVELS = [
     scene: '我们记下了周一到周三，每天下没下雨、地上湿不湿。',
     original: '下雨的日子，地上都是湿的。',
     blocks: [
-      { id: 'rainD', group: 'day', text: '下雨的日子', topic: 'rain', c: true },
-      { id: 'noRainD', group: 'day', text: '没下雨的日子', topic: 'rain', c: false },
       { id: 'wetD', group: 'day', text: '地上湿的日子', topic: 'ground', c: true },
+      { id: 'noRainD', group: 'day', text: '没下雨的日子', topic: 'rain', c: false },
       { id: 'dryD', group: 'day', text: '地上干的日子', topic: 'ground', c: false },
+      { id: 'rainD', group: 'day', text: '下雨的日子', topic: 'rain', c: true },
       { id: 'rained', group: 'what', text: '都下了雨', topic: 'rain', v: true },
       { id: 'noRain', group: 'what', text: '都没下雨', topic: 'rain', v: false },
       { id: 'dry', group: 'what', text: '地上都是干的', topic: 'ground', v: false },
@@ -683,12 +687,12 @@ export const LEVELS = [
     scene: '过年了，小明、小红、小刚互相送礼物。也有人顺手给自己买了一份，但给自己买的不算送礼。',
     original: '送出去的礼物，都有回礼。',
     blocks: [
-      { id: 'got', group: 'who', text: '每个收到过别人礼物的人' },
       { id: 'gave', group: 'who', text: '每个送过别人礼物的人' },
       { id: 'all', group: 'who', text: '每个人' },
+      { id: 'got', group: 'who', text: '每个收到过别人礼物的人' },
       { id: 'back', group: 'what', text: '都给送他礼物的人回了礼' },
-      { id: 'gaveW', group: 'what', text: '都送过别人礼物' },
       { id: 'gotW', group: 'what', text: '都收到过别人礼物' },
+      { id: 'gaveW', group: 'what', text: '都送过别人礼物' },
     ],
     slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'what', accepts: ['what'], hint: '怎么样' }],
     segments: (c) => [{ slot: 'who' }, c.who && c.who.id === 'all' ? '' : '，', { slot: 'what' }, '。'],
@@ -840,8 +844,8 @@ export const LEVELS = [
       { id: 'all', group: 'who', text: '每个人都', q: 'all' },
       { id: 'some', group: 'who', text: '有人', q: 'ex' },
       { id: 'none', group: 'who', text: '没有人', q: 'none' },
-      { id: 'did', group: 'what', text: '倒过垃圾' },
       { id: 'didnt', group: 'what', text: '没倒过垃圾' },
+      { id: 'did', group: 'what', text: '倒过垃圾' },
     ],
     slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'what', accepts: ['what'], hint: '怎么样' }],
     segments: () => [{ slot: 'who' }, { slot: 'what' }, '。'],
@@ -881,10 +885,10 @@ export const LEVELS = [
     scene: '小明、小红、小刚在一个班。班长记下了这周谁迟到了、谁交了罚款。',
     original: '迟到的人，并不是个个都交了罚款。',
     blocks: [
-      { id: 'lateAll', group: 'who', text: '每个迟到的人', q: 'all', late: true },
       { id: 'lateEx', group: 'who', text: '有个迟到的人', q: 'ex', late: true },
-      { id: 'all', group: 'who', text: '每个人', q: 'all', late: false },
+      { id: 'lateAll', group: 'who', text: '每个迟到的人', q: 'all', late: true },
       { id: 'some', group: 'who', text: '有人', q: 'ex', late: false },
+      { id: 'all', group: 'who', text: '每个人', q: 'all', late: false },
       { id: 'paid', group: 'what', text: '交了罚款' },
       { id: 'unpaid', group: 'what', text: '没交罚款' },
     ],
@@ -970,9 +974,9 @@ export const LEVELS = [
     scene: '小明、小红、小刚住一间宿舍。',
     original: '倒过垃圾的，不止一个人。',
     blocks: [
-      { id: 'atLeast2', group: 'who', text: '至少两个人' },
-      { id: 'exactly2', group: 'who', text: '正好两个人' },
       { id: 'only1', group: 'who', text: '只有一个人' },
+      { id: 'exactly2', group: 'who', text: '正好两个人' },
+      { id: 'atLeast2', group: 'who', text: '至少两个人' },
       { id: 'all', group: 'who', text: '每个人都' },
       { id: 'did', group: 'what', text: '倒过垃圾' },
       { id: 'didnt', group: 'what', text: '没倒过垃圾' },
@@ -1063,8 +1067,8 @@ export const LEVELS = [
     original: '不是每扇门，都有钥匙能打开。',
     blocks: [
       ...KEY_PUZZLE.blocks,
-      { id: 'can', group: 'verb', text: '能打开', open: true },
       { id: 'cannot', group: 'verb', text: '打不开', open: false },
+      { id: 'can', group: 'verb', text: '能打开', open: true },
     ],
     slots: [
       { id: 'a', accepts: ['key', 'door'], hint: '先说' },
@@ -1152,12 +1156,12 @@ export const LEVELS = [
     scene: '过年了，小明、小红、小刚互相送礼物。给自己买的不算送礼。',
     original: '大家都给同一个人送过礼物。',
     blocks: [
-      { id: 'one', group: 'who', text: '有一个人', q: 'ex' },
       { id: 'every', group: 'who', text: '每个人', q: 'all' },
-      { id: 'fromAll', group: 'what', text: '收到过其他每个人的礼物' },
+      { id: 'one', group: 'who', text: '有一个人', q: 'ex' },
       { id: 'fromSome', group: 'what', text: '收到过别人的礼物' },
       { id: 'toAll', group: 'what', text: '给其他每个人送过礼物' },
       { id: 'toSome', group: 'what', text: '给别人送过礼物' },
+      { id: 'fromAll', group: 'what', text: '收到过其他每个人的礼物' },
     ],
     slots: [{ id: 'who', accepts: ['who'], hint: '谁' }, { id: 'what', accepts: ['what'], hint: '怎么样' }],
     segments: (c) => [{ slot: 'who' }, c.who && c.who.q === 'all' ? '都' : '', { slot: 'what' }, '。'],
