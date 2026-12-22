@@ -105,6 +105,8 @@
     meh: { bl: 'M27 37 L42 32', br: 'M73 37 L58 32', el: 'M29 47 L41 47', er: 'M59 47 L71 47', m: 'M41 62 Q45.5 59 50 62 Q54.5 65 59 62', sweat: 1 },
   };
   function head(face, w) {
+    // 60 宽以上的换成插图，放进原来头像的位置、一样大，旁边的气泡不变
+    if (w >= 60) return art('<img src="' + window.JZ_ART[face] + '" width="' + w + '" height="' + Math.round(w * 112 / 128) + '" alt="" style="flex:none">');
     var f = FACES[face];
     return art('<svg viewBox="0 0 128 112" width="' + w + '" height="' + Math.round(w * 112 / 128) + '" aria-hidden="true" style="flex:none">' +
       '<path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"/><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"/>' +
@@ -816,7 +818,7 @@
       if (!C.res[C.i]) C.res[C.i] = 'caught';
       sh = claimSheet(K.caught.title, 'meh', true); col = sh.col;
       col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, false)]));
-      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: c.caught })]));
+      col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('huff', 60), h('div', { class: 'jz-quip', text: c.caught })]));
       leanBox('这条定理打包时就用 Lean 查过了（你摆的这种情况也在里面）：', claimLean(L, c, i)).forEach(function (el) { col.appendChild(el); });
       col.appendChild(onBtn());
     }

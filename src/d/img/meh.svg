@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" fill="#1E1E1E" stroke-linecap="round" stroke-linejoin="round"><style>
+[class^=jz-]{transform-box:fill-box;transform-origin:center}
+.jz-ball{animation:ball 2.6s ease-in-out infinite}
+@keyframes ball{50%{fill:#5E2118}}
+@media (prefers-reduced-motion:reduce){[class^=jz-]{animation:none!important}}
+.jz-prop-1{transform-origin:33% 18%;animation:dangle 3.4s ease-in-out infinite}
+.jz-mark{animation:drip 3.4s infinite}
+.jz-prop-2{animation:snap 5.1s infinite}
+.jz-brows{animation:sigh 5.1s ease-in-out infinite}
+@keyframes dangle{0%,100%{transform:none}25%{transform:rotate(-3deg)}75%{transform:rotate(8deg)}}
+@keyframes drip{0%,30%{transform:none;opacity:1}62%{transform:translateY(95%);opacity:1}72%{transform:translateY(120%);opacity:0}73%{transform:translateY(-30%) scale(.4);opacity:0}90%,100%{transform:none;opacity:1}}
+@keyframes snap{0%,46%,100%{transform:none}56%,66%{transform:translateY(-17%)}68.5%{transform:translateY(3%)}71%{transform:none}}
+@keyframes sigh{0%,30%,80%,100%{transform:none}50%,64%{transform:translateY(-75%)}}
+</style>
+  <path d="M364 593C272 730 133 682 144 469M1060 579C1163 703 1208 485 1289 379" fill="none" stroke="#1E1E1E" stroke-width="27" />
+  <g transform="translate(720 565) rotate(7) scale(1.76) translate(-360 -330)">
+    <path d="M360 70V148" fill="none" stroke="#1E1E1E" stroke-width="15" />
+    <circle cx="360" cy="70" r="25" class="jz-ball" fill="#D23F24" stroke="#1E1E1E" stroke-width="12.5" />
+    <path d="M360 120C493 120 590 209 590 330C590 459.1 489.5 540 360 540C300 540 249 525.2 210 495L130 540L155 455C133 425 125 384 125 330C125 208 228 120 360 120Z" />
+    <ellipse cx="360" cy="330" rx="185" ry="155" fill="#FFFFFF" />
+    <path d="M275 302L330.4 283.5M389.6 283.5L445 302" fill="none" stroke="#1E1E1E" stroke-width="12.6" class="jz-brows" />
+    <path d="M282.3 338.9H326.7M393.3 338.9H437.7" fill="none" stroke="#1E1E1E" stroke-width="12.6" class="jz-eyes" />
+    <path d="M326.7 394.4Q343.4 383.3 360 394.4T393.3 394.4" fill="none" stroke="#1E1E1E" stroke-width="12.6" />
+    <path d="M493.2 268.6Q467.3 305.6 493.2 320.4Q519.1 305.6 493.2 268.6Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="8.6" class="jz-mark" />
+  </g>
+  <g class="jz-prop-1">
+    <path d="M1310 545L1326 672" fill="none" stroke="#1E1E1E" stroke-width="48" />
+    <path d="M1273 265L1310 545" fill="none" stroke="#1E1E1E" stroke-width="86" />
+    <path d="M1273 265L1310 545" fill="none" stroke="#FFFFFF" stroke-width="45.6" />
+    <circle cx="1338" cy="754" r="147" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="28" />
+    <g transform="translate(1338 754)">
+      <path d="M-111 -11A111.5 111.5 0 0 1 -66.5 -87.5M-110.5 10.5L-110.1 14.5" fill="none" stroke="#E1E2E3" stroke-width="10" />
+    </g>
+  </g>
+  <circle cx="144" cy="469" r="70" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="25" />
+  <circle cx="1289" cy="379" r="70" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="25" />
+  <g transform="translate(171 216) rotate(-10)">
+    <path d="M-69 65V-20V-74A69 69 0 0 1 69 -74V-20V65" fill="none" stroke="#1E1E1E" stroke-width="29" class="jz-prop-2" />
+    <path d="M-88 -42H88Q118 -42 118 -12V89Q118 119 88 119H-88Q-118 119 -118 89V-12Q-118 -42 -88 -42Z" fill="#D23F24" stroke="#1E1E1E" stroke-width="24" />
+    <circle cx="0" cy="24" r="27" fill="#FFFFFF" />
+    <path d="M-13 34H13L20 83H-20Z" fill="#FFFFFF" />
+  </g>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" fill="#1E1E1E" stroke-linecap="round" stroke-linejoin="round"><style>
+[class^=jz-]{transform-box:fill-box;transform-origin:center}
+.jz-ball{animation:ball 2.6s ease-in-out infinite}
+@keyframes ball{50%{fill:#5E2118}}
+@media (prefers-reduced-motion:reduce){[class^=jz-]{animation:none!important}}
+.jz-prop-1{animation:toss 4.8s infinite}
+.jz-prop-2{animation:whizz 4.8s infinite}
+.jz-brows{animation:brows 4.8s infinite}
+.jz-eyes{animation:blink 4.8s infinite}
+.jz-mark{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes toss{0%,8%,46%,100%{transform:none}13%,40%{transform:translateY(8%)}15%{animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+ 27%{transform:translateY(-13%) rotate(12deg);animation-timing-function:cubic-bezier(.6,0,.8,.3)}}
+@keyframes whizz{0%,8%,46%,100%{opacity:1}13%,17%,38%{opacity:0}24%,32%{opacity:1}}
+@keyframes brows{0%,14%,44%,100%{transform:none}22%,36%{transform:translateY(-15%)}}
+@keyframes blink{0%,70%,75%,79%,84%,100%{transform:none}72.5%,81.5%{transform:scaleY(.14)}}
+@keyframes twinkle{50%{transform:scale(.72) rotate(18deg)}}
+</style>
+  <path d="M208 701L202 730C196 901 341 882.5 363 724M1050 705C1160 786.8 1276.2 739 1286 622V579" fill="none" stroke="#1E1E1E" stroke-width="27" />
+  <g transform="translate(720 565) rotate(-6) scale(1.76) translate(-360 -330)">
+    <path d="M360 70V148" fill="none" stroke="#1E1E1E" stroke-width="15" />
+    <circle cx="360" cy="70" r="25" class="jz-ball" fill="#D23F24" stroke="#1E1E1E" stroke-width="12.5" />
+    <path d="M360 120C493 120 590 209 590 330C590 459.1 489.5 540 360 540C300 540 249 525.2 210 495L130 540L155 455C133 425 125 384 125 330C125 208 228 120 360 120Z" />
+    <ellipse cx="360" cy="330" rx="185" ry="155" fill="#FFFFFF" />
+    <path d="M502 216.5L511.5 238.5L533.5 248L511.5 257.5L502 279.5L492.5 257.5L470.5 248L492.5 238.5Z" fill="#D23F24" stroke="#D23F24" stroke-width="6.6" class="jz-mark" />
+    <path d="M325 395Q370 420.4 415 376" fill="none" stroke="#1E1E1E" stroke-width="13" />
+  </g>
+  <circle cx="1286" cy="579" r="70" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="25" />
+  <g class="jz-prop-1">
+    <g transform="translate(1260 295) rotate(15)">
+      <path d="M-96 -115H-36C-16.5 -115 -43.5 -137 -43.5 -159C-43.5 -183 -24 -200.5 0 -200.5S43.5 -183 43.5 -159C43.5 -137 16.5 -115 36 -115H96C106.5 -115 115 -106.5 115 -96V-36C115 -16.5 137 -43.5 159 -43.5C183 -43.5 200.5 -24 200.5 0S183 43.5 159 43.5C137 43.5 115 16.5 115 36V96C115 106.5 106.5 115 96 115H34C15.3 115 42 95 42 69C42 46 24 28.5 0 28.5S-42 46 -42 69C-42 95 -15.3 115 -34 115H-96C-106.5 115 -115 106.5 -115 96V-96C-115 -106.5 -106.5 -115 -96 -115Z" fill="#D23F24" stroke="#1E1E1E" stroke-width="23.2" />
+      <g transform="translate(-12 -39) rotate(-15)">
+        <path d="M-44.5 22C-52 16 -54 9 -54 0C-54 -22 -31 -38 0 -38C32 -38 53.5 -22 53.5 0C53.5 23 30 38 0 38Q-11 38 -24 34L-52.4 48Z" fill="#FFFFFF" />
+      </g>
+    </g>
+  </g>
+  <path d="M1403 130L1432 85M1423 176L1468 157" fill="none" stroke="#1E1E1E" stroke-width="18" class="jz-prop-2" />
+  <circle cx="361.2" cy="615.9" r="58" fill="#FFFFFF" />
+  <path d="M306.8 579.8L333.1 565.2L389.4 666.6L324 703Q308 656 306.8 579.8Z" fill="#FFFFFF" />
+  <path d="M361 616L458 562" fill="none" stroke="#FFFFFF" stroke-width="78" />
+  <circle cx="558" cy="507" r="176" fill="#FFFFFF" />
+  <path d="M361 616L458 562" fill="none" stroke="#1E1E1E" stroke-width="48" />
+  <path d="M109 756L361.2 615.7" fill="none" stroke="#1E1E1E" stroke-width="86" />
+  <path d="M109 756L361.2 615.7" fill="none" stroke="#FFFFFF" stroke-width="45.6" />
+  <circle cx="558" cy="507" r="147" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="28" />
+  <g transform="translate(558 507)">
+    <path d="M-111 -11A111.5 111.5 0 0 1 -66.5 -87.5M-110.5 10.5L-110.1 14.5" fill="none" stroke="#E1E2E3" stroke-width="10" />
+  </g>
+  <g transform="translate(720 565) rotate(-6) scale(1.76) translate(-360 -330)">
+    <g class="jz-brows">
+      <path d="M230.3 258.7Q267.5 226.8 310 249" fill="none" stroke="#1E1E1E" stroke-width="14.7" />
+      <path d="M390 302Q420 294.7 450 302" fill="none" stroke="#1E1E1E" stroke-width="12.6" />
+    </g>
+    <g class="jz-eyes">
+      <path d="M240 292H305Q314 292 314 301Q314 341 272.5 341Q231 341 231 301Q231 292 240 292Z" />
+      <path d="M395 322H445Q452 322 452 329Q452 360 420 360Q388 360 388 329Q388 322 395 322Z" />
+    </g>
+  </g>
+  <circle cx="208" cy="701" r="70" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="25" />
+</svg>

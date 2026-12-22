@@ -8,6 +8,7 @@
 //
 // 网页代码和 AI 关共用 src/ai/page.*（mode 'claims' 是找反例的画法）。较真的话是事先想好的，玩家摆的每种情况对不对，
 // 查的是打包时 Lean 算好的表，所以这一页不联网，也不调 Claude。
+import { ART } from './jz-art.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -49,7 +50,7 @@ const names = REFUTE_LEVELS.map((L) => L.name).join('、');
 html = html.replace(/<meta name="claude:search" content="[^"]*">/, `<meta name="claude:search" content="《较真》“找反例”玩法：手机竖屏的中文逻辑解谜小游戏。爱较真的小机器人一句句下结论（${names}三关），玩家在情况图上点一点，摆出和场景对得上、他的话却不成立的情况；每句话有没有漏洞都事先用 Lean 查过。这一页不用联网。黑白灰加朱红的简洁界面。">`);
 put('/*CSS*/', src('page.css'));
 put('/*DATA*/', json);
-put('/*JS*/', src('page.js').replace(/<\/script/gi, '<\\/script'));
+put('/*JS*/', ('window.JZ_ART = ' + JSON.stringify(ART) + ';\n' + src('page.js')).replace(/<\/script/gi, '<\\/script'));
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, html);
 console.log(`找反例的网页：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关，${levels.reduce((n, l) => n + l.theorems, 0)} 条定理）`);

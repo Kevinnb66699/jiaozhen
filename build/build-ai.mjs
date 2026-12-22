@@ -13,6 +13,7 @@
 //     较真说的话（sit、proofText、quip）是这里事先写好的，模仿 Claude 会说的样子。
 // 和主游戏放在一起时（play.s2i2.si、server/server.mjs），服务器还会加 <meta name="jz-home" content="主游戏的地址">：
 // 网页左上角能回主游戏，最后一关过了回主游戏的结束页（见 src/ai/page.js）。
+import { ART } from './jz-art.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
@@ -158,7 +159,7 @@ const GUIDE = (process.env.JZ_GUIDE ?? GUIDE_DEFAULT).split(',').map((v) => v.tr
 const guideSrc = (f) => readFileSync(join(root, 'src/guide', f), 'utf8');
 put('/*CSS*/', src('page.css') + (GUIDE.length ? '\n' + guideSrc('guide.css') : ''));
 put('/*DATA*/', json);
-put('/*JS*/', (src('page.js') + (GUIDE.length ? `\n;window.JZ_GUIDE_CFG = ${JSON.stringify({ page: 'ai', variants: GUIDE })};\n` + guideSrc('guide.js') : '')).replace(/<\/script/gi, '<\\/script'));
+put('/*JS*/', ('window.JZ_ART = ' + JSON.stringify(ART) + ';\n' + src('page.js') + (GUIDE.length ? `\n;window.JZ_GUIDE_CFG = ${JSON.stringify({ page: 'ai', variants: GUIDE })};\n` + guideSrc('guide.js') : '')).replace(/<\/script/gi, '<\\/script'));
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, html);
 console.log(`AI 关的网页${GUIDE.length ? `（带新手指引 ${GUIDE.join('、')}）` : ''}：${OUT}（${(html.length / 1024).toFixed(0)} KB，${levels.length} 关：AI 关 ${aiLevels.length} 关（演示 ${aiLevels.map((l) => l.demo.length).join('+')} 句），找反例 ${refute.length} 关）`);

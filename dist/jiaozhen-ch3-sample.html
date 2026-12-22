@@ -42,6 +42,30 @@ body{margin:0}
 .jd .jz-in{width:100%;border:2px solid #1E1E1E;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;background:#fff;color:#1E1E1E} .jd .jz-st{font-weight:800;color:#6B6860} .jd .jz-st.is-ok{color:#1E1E1E}
 .jd .jz-scrim{animation:jzFade .2s ease-out} .jd .jz-sheet{animation:jzUp .26s cubic-bezier(.2,.8,.2,1)} @keyframes jzFade{from{opacity:0}} @keyframes jzUp{from{transform:translateY(100%)}}
 .jd .jz-stamp{animation:jzStamp .3s .12s cubic-bezier(.3,1.5,.5,1) both;transform:rotate(-8deg)} @keyframes jzStamp{from{transform:scale(2.2) rotate(-22deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:1}}
+/* 选关页（新加，只用 jz-sel- 开头的 class） */
+.jd .jz-sel{position:absolute;inset:0;overflow-y:auto;padding:0 18px 28px;display:flex;flex-direction:column;gap:18px}
+.jd .jz-sel-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -18px;padding:8px 18px 10px;background:#F6F4EF}
+.jd .jz-sel-back{flex:none;width:44px;height:44px;border-radius:14px;border:2px solid #1E1E1E;background:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.jd .jz-sel-heading{min-width:0} .jd .jz-sel-title{margin:0;font-size:24px;line-height:1.2;font-weight:900} .jd .jz-sel-count{margin:0;font-size:16px;line-height:1.4;color:#55534E}
+.jd .jz-sel-ch{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:2px solid #1E1E1E}
+.jd .jz-sel-chhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px} .jd .jz-sel-chtitle{margin:0;font-size:20px;line-height:1.3;font-weight:900} .jd .jz-sel-range{font-size:14px;font-weight:700;color:#55534E}
+.jd .jz-sel-note{margin:0 0 4px;font-size:16px;line-height:1.5;color:#55534E}
+.jd .jz-sel-list{display:flex;flex-direction:column;gap:6px}
+.jd .jz-sel-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid #1E1E1E;background:#FFFFFF;color:#1E1E1E;box-shadow:0 3px 0 #1E1E1E;text-align:left;cursor:pointer} .jd .jz-sel-row:active{transform:translateY(2px);box-shadow:0 1px 0 #1E1E1E}
+.jd .jz-sel-no{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.jd .jz-sel-txt{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px} .jd .jz-sel-rname{font-size:17px;font-weight:800;white-space:nowrap} .jd .jz-sel-rmode{font-size:14px;font-weight:700;color:#6B6860;white-space:nowrap}
+.jd .jz-sel-ok{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1E1E1E;color:#FFFFFF;font-size:13px;font-weight:900;line-height:1}
+.jd .jz-sel-tag{flex:none;display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:800;line-height:1.4;white-space:nowrap}
+.jd .jz-sel-row.is-skipped{background:#E4E1DA;border-color:#A8A49B;color:#55534E;box-shadow:0 3px 0 #A8A49B} .jd .jz-sel-row.is-skipped .jz-sel-rmode{color:#55534E} .jd .is-skipped .jz-sel-tag{background:#F6F4EF;color:#55534E;border:1.5px solid #A8A49B}
+.jd .jz-sel-row.is-next{background:#D23F24;color:#FFFFFF} .jd .jz-sel-row.is-next .jz-sel-rmode{color:#FFFFFF} .jd .is-next .jz-sel-tag{background:#FFFFFF;color:#B23219}
+.jd .jz-sel-head,.jd .jz-sel-ch{animation:jzSelUp .28s ease-out both} .jd .jz-sel-ch:nth-of-type(1){animation-delay:.04s} .jd .jz-sel-ch:nth-of-type(2){animation-delay:.08s} .jd .jz-sel-ch:nth-of-type(3){animation-delay:.12s} .jd .jz-sel-ch:nth-of-type(n+4){animation-delay:.16s}
+@keyframes jzSelUp{from{transform:translateY(16px);opacity:0}}
+/* 选关的三个入口：开始页主按钮右边的“选关”；关卡页右上角进度点外的浅色圆角框（整块能点）；结束页小结下面的“选关” */
+.jd .jz-sel-startrow{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px} .jd .jz-sel-startbtn{height:56px;padding:0 18px;font-size:18px}
+.jd .jz-sel-dots{position:relative;flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 10px;border:2px solid #D9D6CF;border-radius:999px;background:#FFFFFF} .jd .jz-sel-dots:hover{border-color:#1E1E1E}
+.jd .jz-sel-dotsbtn{position:absolute;inset:-2px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer}
+.jd .jz-sel-endbtn{width:100%}
+@media (prefers-reduced-motion: reduce){.jd .jz-sel-head,.jd .jz-sel-ch{animation:none}}
 /* ===== 动画：落地时在设计稿之外加的 =====
    设计稿自带的几个动画（积木放进句子时弹一下、点积木时飞过去、结果面板滑上来、过关盖章）原样保留，这里补上其余的。
    规矩：
@@ -69,21 +93,20 @@ body{margin:0}
 @keyframes moDown { to { transform: translateY(100%); } }
 @keyframes moOut { to { opacity: 0; } }
 @keyframes moFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@keyframes moGlow { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 @keyframes moTick { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
 /* ---------- 开始页：标题、介绍卡片依次升上来，“开始”按钮最后；较真轻轻浮动，天线上的灯一闪一闪 ---------- */
+/* 2026-12-21 去掉了最上面那一行小链接，第 1 个是标题、第 2 个是简介、第 3 个是三张介绍卡片，时间照旧 */
 .jd .mo-start > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-.jd .mo-start > :nth-child(2) { animation-delay: .05s; }
-.jd .mo-start > :nth-child(3) { animation-delay: .12s; }
-.jd .mo-start > :nth-child(4) { animation: none; }
-.jd .mo-start > :nth-child(4) > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
-.jd .mo-start > :nth-child(4) > :nth-child(1) { animation-delay: .2s; }
-.jd .mo-start > :nth-child(4) > :nth-child(2) { animation-delay: .28s; }
-.jd .mo-start > :nth-child(4) > :nth-child(3) { animation-delay: .36s; }
+.jd .mo-start > :nth-child(1) { animation-delay: .05s; }
+.jd .mo-start > :nth-child(2) { animation-delay: .12s; }
+.jd .mo-start > :nth-child(3) { animation: none; }
+.jd .mo-start > :nth-child(3) > * { animation: moRise .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .mo-start > :nth-child(3) > :nth-child(1) { animation-delay: .2s; }
+.jd .mo-start > :nth-child(3) > :nth-child(2) { animation-delay: .28s; }
+.jd .mo-start > :nth-child(3) > :nth-child(3) { animation-delay: .36s; }
 .jd .mo-foot { animation: moRise .4s .44s cubic-bezier(.2, .8, .2, 1) backwards; }
 .jd .mo-float { animation: moFloat 3.2s 1s ease-in-out infinite; }
-.jd .mo-float circle[cy="6"] { animation: moGlow 2.6s 1.2s ease-in-out infinite; }
 
 /* ---------- 每一关进场：标题、场景、原话、任务、句子依次出现，原话气泡从尾巴那边弹出来，积木区从底下推上来 ---------- */
 .jd .mo-rise { animation: moRise .34s cubic-bezier(.2, .8, .2, 1) backwards; }
@@ -169,7 +192,7 @@ body{margin:0}
 .jd .mo-end > ol > li:nth-child(5) { animation-delay: .34s; }
 .jd .mo-end > ol > li:nth-child(6) { animation-delay: .39s; }
 
-/* 弹出来的小东西：主持人须知、“已复制”；它们后出现，不跟着排队 */
+/* 弹出来的小东西：“已复制”；它后出现，不跟着排队 */
 .jd .mo-pop, .jd .mo-end > .mo-pop { animation: moPop .3s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: 0s; }
 .jd .mo-end > .mo-drop { animation: moDrop .26s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: 0s; }
 
@@ -224,15 +247,33 @@ body{margin:0}
 /* 人物卡片里的开关：“没交罚款”四个字加图标也排成一行 */
 .jd .jz-hpeople .jz-tog { padding: 0 3px; gap: 3px; white-space: nowrap; }
 
+/* ---- 选关页（2026-12-21 设计稿加的，样式都在设计稿里，这里补两处关卡多了以后才看得出来的） ---- */
+/* 关卡页右上角的进度点外面多了一圈框和小图标：一章十关时，五个字的关名（“同一把钥匙”“不是每个人”）挤成两行。
+   框里的点小一点、靠紧一点，关名那一栏从 105 宽到 127（五个字要 120） */
+.jd .jz-sel-dots { gap: 5px; padding: 0 7px 0 8px; }
+.jd .jz-sel-dots .jz-dots.is-many { gap: 3px !important; }
+.jd .jz-sel-dots .jz-dots.is-many .jz-dot:not(.is-cur) { width: 8px; height: 8px; }
+/* 结束页的“选关”：关多了结束页要往下滚，这个按钮不跟着被压扁 */
+.jd .jz-sel-endbtn { flex: none; }
+
+/* ---------- 卡住时的引导（2026-12-22，见 build/build-d.mjs 的 STUCK_TEMPLATE） ---------- */
+/* 挑错关没抓到时多说的一句（第 15、20 关）：接在灰框里的说明后面，另起一行加粗 */
+.jd .jz-nudge { display: block; margin-top: 6px; font-weight: 800; }
+/* 同一关错了两次：灰框下面问要不要看提示（虚线框，和关卡页的提示框一个样子），等两行对比出来以后再升上来；
+   点了“看提示”，框里换成那条提示 */
+.jd .jz-ask { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; background: #FFFFFF; border: 2px dashed #A8A49B; border-radius: 14px;
+  animation: moRise .3s .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .jz-ask-q { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.45; }
+.jd .jz-ask .jz-ask-btn { flex: none; height: 44px; padding: 0 14px; font-size: 16px; box-shadow: 0 3px 0 #1E1E1E; }
+.jd .jz-ask.is-open { display: block; padding: 10px 14px; animation: none; }
+.jd .jz-ask-a { margin: 0; font-size: 16px; line-height: 1.55; animation: moFade .3s ease-out backwards; }
+
 @media (prefers-reduced-motion: reduce) {
   .jd *, .jd *::before, .jd *::after {
     animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: 1ms !important; transition-delay: 0s !important;
   }
 }
-
-/* 自动收集开着时，开始按钮下面那句话（build-d.mjs 的 JZSTORE、logOn） */
-.jd .jz-lognote { flex: none; margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #8A867E; text-align: center; }
 
 /* 第三章“说服它”（指挥关）的样式。设计稿还没画这种关，照现有的颜色和形状补：
    理由格每格占一整行；面板里的日历每月一格，标出来的格子和前两章的标法一样（浅红底、红边），也闪两下；
@@ -1301,6 +1342,9 @@ const LEVELS = [
     describe: (w) => LEVELS.find((L) => L.id === 'L1').describe(w),
     fixSays: '没倒过垃圾的，要么一个都没有，要么只有一个人。',
     winText: () => '三个人都倒过垃圾，没倒过的一个都没有。原话成立：“最多一个”也包括一个都没有；较真的说法却不成立：它把“最多一个”当成了“正好一个”。',
+    // 没抓到时多说一句引导（结果面板里，接在“两句话都……看不出区别”后面）。it、at：这种情况下原话、较真的说法成不成立（Lean 算的）。
+    // 2026-12-19 的试玩里，三个人有两个先交了“三个人都没倒过”：较真的说法不成立了，可原话也不成立
+    nudge: (w, it) => (it ? '“最多一个”除了正好一个，还包括哪种情况？' : '没倒过的超过一个，原话也不成立了。要抓到较真，得让原话成立、较真的说法不成立。'),
     hints: ['“最多一个”，能不能是零个？', '摆三个人都倒过垃圾。'],
   },
   {
@@ -1523,6 +1567,8 @@ const LEVELS = [
       const t = R3.find((d) => rainOf(w)(d) && !wetOf(w)(d));
       return `${DAYS[t]}下了雨，地上却是干的（比如雨很小，一会儿就干了），原话不成立；可地上湿的日子都下过雨，较真的说法成立。原话要两边正好对上，较真只说了一半。`;
     },
+    // 没抓到时多说一句引导（见第 15 关）。2026-12-19 的试玩里，有人摆的是“地上湿、没下雨”：这正是较真说到的那一半，两句一起不成立
+    nudge: (w, it, at) => (at ? '三天都对得上，所以两句话都成立。摆一天对不上的试试。' : '地上湿却没下雨，较真的说法也不认（它说了“地上湿的日子，都下过雨”）。试试它没说到的那一半。'),
     hints: ['“正好就是”，要两边完全对上。较真只说了哪一半？', '摆一天：下了雨，地上却是干的。'],
   },
 ];
@@ -2658,6 +2704,8 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
       title: caught ? TEXT.huntWin : TEXT.huntMiss,
       quip: caught ? TEXT.huntWinQuip : null,
       summary: caught ? null : TEXT.huntMissSummary.replace('{成立或不成立}', it ? TEXT.yes : TEXT.no),
+      // 没抓到时多说的一句引导（只有几关有，比如第 15、20 关，见 levels.mjs 的 nudge）
+      nudge: !caught && L.nudge ? L.nudge(w, it, at) : null,
       explain: caught ? L.winText(w, it) : null,
       fixSays: caught ? L.fixSays : null,
       situation: situation(id, w, blame, blameMarks),
@@ -2694,25 +2742,28 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
     const open = (S) => !S.passed && !S.skipped;
     const status = (id) => { const S = lv(id); return S.passed ? '通过' : S.skipped ? '跳过' : '未完成'; };
     const time = (id) => { const S = lv(id); return S.t0 && S.tEnd ? fmtDur(S.tEnd - S.t0) : '—'; };
+    // 有了选关页（2026-12-21 起），玩过的关还能再进去：过了的关再玩一遍不记（提交、提示都不算，还是通过）；
+    // 跳过的关回来做对了，算通过（AI 页的 jiaozhen_ai_rec 也是这样）
     return {
       data: R,
       enter(id) { const S = lv(id); if (!R.startedAt) R.startedAt = Date.now(); if (!S.t0) S.t0 = Date.now(); },
-      hint(id) { lv(id).hints += 1; },
+      // via 是 'ask'：玩家同一关错了两次，结果面板主动问要不要看提示，玩家点了“看提示”（2026-12-22 起，另记在 hintsFromAsk）
+      hint(id, via) { const S = lv(id); if (!S.passed) { S.hints += 1; if (via === 'ask') S.hintsFromAsk = (S.hintsFromAsk || 0) + 1; } },
       sawLean(id) { lv(id).leanSeen = true; },
       submitBuild(id, result) {
         const S = lv(id);
-        if (!open(S)) return;
+        if (S.passed) return;
         S.attempts += 1;
         const mark = { loose: '✗太松', strict: '✗太严', false: '✗有一条不对', unsure: '✗有一条不一定', short: '✗理由不够' };
         S.log.push(`${result.sentence}${result.pass ? '✓' : mark[result.kind]}`);
-        if (result.pass) { S.passed = true; S.tEnd = Date.now(); }
+        if (result.pass) { S.passed = true; S.skipped = false; S.tEnd = Date.now(); }
       },
       submitHunt(id, result) {
         const S = lv(id);
-        if (!open(S)) return;
+        if (S.passed) return;
         S.attempts += 1;
         S.log.push(`情况 ${result.w} ${result.caught ? '✓' : '✗'}`);
-        if (result.caught) { S.passed = true; S.tEnd = Date.now(); }
+        if (result.caught) { S.passed = true; S.skipped = false; S.tEnd = Date.now(); }
       },
       skip(id) { const S = lv(id); if (open(S)) { S.skipped = true; S.tEnd = Date.now(); } },
       setTester(name) { R.tester = String(name || ''); },
@@ -2762,13 +2813,22 @@ root.Jiaozhen = makeEngine(VERDICTS, [...LEVELS, ...CH3_LEVELS]);
 </script>
 <script>
 window.JZSTORE = (function () {
-  var KEY = "jiaozhen-d-ch3-sample";
+  var KEY = "jiaozhen-d-ch3-sample", OLD = "jiaozhen-d-ch3-sample";
   var J = window.Jiaozhen;
   var preview = false;
   var meta = document.querySelector('meta[name="jz-log"]');
   var LOG = "" || (meta && meta.getAttribute('content')) || '';
   var timer = 0, pending = null;
-  function load() { if (preview) return null; try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function moveOld() {
+    if (OLD === KEY) return;
+    try {
+      var v = localStorage.getItem(OLD);
+      if (v === null) return;
+      if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, v);
+      localStorage.removeItem(OLD);
+    } catch (e) { /* 存不了就算了，旧的留着 */ }
+  }
+  function load() { if (preview) return null; moveOld(); try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save(d) { if (preview) return; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* 存不了就算了 */ } }
   function newSid() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* 老浏览器 */ }
@@ -2810,7 +2870,6 @@ window.JZSTORE = (function () {
     recorder: function () { return wrap(J.recorder(load())); },
     fresh: function () { flush(); if (!preview) { try { localStorage.removeItem(KEY); } catch (e) { /* 同上 */ } } return wrap(J.recorder()); },
     preview: function () { preview = true; },
-    get logOn() { return !!LOG && !preview; },
   };
 })();
 </script>
@@ -2825,6 +2884,7 @@ window.JZSTORE = (function () {
 
   // ---------- 较真的脸（100×100 的格子里画） ----------
   function face(o) { var f = { spark: 'none', vein: 'none', blush: 'none', sweat: 'none' }; for (var k in o) f[k] = o[k]; return f; }
+  var JZ_ART = {"smug":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTM2IDEwMjQiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHN0eWxlPgpbY2xhc3NePWp6LV17dHJhbnNmb3JtLWJveDpmaWxsLWJveDt0cmFuc2Zvcm0tb3JpZ2luOmNlbnRlcn0KLmp6LWJhbGx7YW5pbWF0aW9uOmJhbGwgMi42cyBlYXNlLWluLW91dCBpbmZpbml0ZX0KQGtleWZyYW1lcyBiYWxsezUwJXtmaWxsOiM1RTIxMTh9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXtbY2xhc3NePWp6LV17YW5pbWF0aW9uOm5vbmUhaW1wb3J0YW50fX0KLmp6LXByb3AtMXthbmltYXRpb246dG9zcyA0LjhzIGluZmluaXRlfQouanotcHJvcC0ye2FuaW1hdGlvbjp3aGl6eiA0LjhzIGluZmluaXRlfQouanotYnJvd3N7YW5pbWF0aW9uOmJyb3dzIDQuOHMgaW5maW5pdGV9Ci5qei1leWVze2FuaW1hdGlvbjpibGluayA0LjhzIGluZmluaXRlfQouanotbWFya3thbmltYXRpb246dHdpbmtsZSAyLjRzIGVhc2UtaW4tb3V0IGluZmluaXRlfQpAa2V5ZnJhbWVzIHRvc3N7MCUsOCUsNDYlLDEwMCV7dHJhbnNmb3JtOm5vbmV9MTMlLDQwJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg4JSl9MTUle2FuaW1hdGlvbi10aW1pbmctZnVuY3Rpb246Y3ViaWMtYmV6aWVyKC4yLC43LC40LDEpfQogMjcle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xMyUpIHJvdGF0ZSgxMmRlZyk7YW5pbWF0aW9uLXRpbWluZy1mdW5jdGlvbjpjdWJpYy1iZXppZXIoLjYsMCwuOCwuMyl9fQpAa2V5ZnJhbWVzIHdoaXp6ezAlLDglLDQ2JSwxMDAle29wYWNpdHk6MX0xMyUsMTclLDM4JXtvcGFjaXR5OjB9MjQlLDMyJXtvcGFjaXR5OjF9fQpAa2V5ZnJhbWVzIGJyb3dzezAlLDE0JSw0NCUsMTAwJXt0cmFuc2Zvcm06bm9uZX0yMiUsMzYle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xNSUpfX0KQGtleWZyYW1lcyBibGlua3swJSw3MCUsNzUlLDc5JSw4NCUsMTAwJXt0cmFuc2Zvcm06bm9uZX03Mi41JSw4MS41JXt0cmFuc2Zvcm06c2NhbGVZKC4xNCl9fQpAa2V5ZnJhbWVzIHR3aW5rbGV7NTAle3RyYW5zZm9ybTpzY2FsZSguNzIpIHJvdGF0ZSgxOGRlZyl9fQo8L3N0eWxlPgogIDxwYXRoIGQ9Ik0yMDggNzAxTDIwMiA3MzBDMTk2IDkwMSAzNDEgODgyLjUgMzYzIDcyNE0xMDUwIDcwNUMxMTYwIDc4Ni44IDEyNzYuMiA3MzkgMTI4NiA2MjJWNTc5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjciIC8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzIwIDU2NSkgcm90YXRlKC02KSBzY2FsZSgxLjc2KSB0cmFuc2xhdGUoLTM2MCAtMzMwKSI+CiAgICA8cGF0aCBkPSJNMzYwIDcwVjE0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjE1IiAvPgogICAgPGNpcmNsZSBjeD0iMzYwIiBjeT0iNzAiIHI9IjI1IiBjbGFzcz0ianotYmFsbCIgZmlsbD0iI0QyM0YyNCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjUiIC8+CiAgICA8cGF0aCBkPSJNMzYwIDEyMEM0OTMgMTIwIDU5MCAyMDkgNTkwIDMzMEM1OTAgNDU5LjEgNDg5LjUgNTQwIDM2MCA1NDBDMzAwIDU0MCAyNDkgNTI1LjIgMjEwIDQ5NUwxMzAgNTQwTDE1NSA0NTVDMTMzIDQyNSAxMjUgMzg0IDEyNSAzMzBDMTI1IDIwOCAyMjggMTIwIDM2MCAxMjBaIiAvPgogICAgPGVsbGlwc2UgY3g9IjM2MCIgY3k9IjMzMCIgcng9IjE4NSIgcnk9IjE1NSIgZmlsbD0iI0ZGRkZGRiIgLz4KICAgIDxwYXRoIGQ9Ik01MDIgMjE2LjVMNTExLjUgMjM4LjVMNTMzLjUgMjQ4TDUxMS41IDI1Ny41TDUwMiAyNzkuNUw0OTIuNSAyNTcuNUw0NzAuNSAyNDhMNDkyLjUgMjM4LjVaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiNEMjNGMjQiIHN0cm9rZS13aWR0aD0iNi42IiBjbGFzcz0ianotbWFyayIgLz4KICAgIDxwYXRoIGQ9Ik0zMjUgMzk1UTM3MCA0MjAuNCA0MTUgMzc2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTMiIC8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjEyODYiIGN5PSI1NzkiIHI9IjcwIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjUiIC8+CiAgPGcgY2xhc3M9Imp6LXByb3AtMSI+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjYwIDI5NSkgcm90YXRlKDE1KSI+CiAgICAgIDxwYXRoIGQ9Ik0tOTYgLTExNUgtMzZDLTE2LjUgLTExNSAtNDMuNSAtMTM3IC00My41IC0xNTlDLTQzLjUgLTE4MyAtMjQgLTIwMC41IDAgLTIwMC41UzQzLjUgLTE4MyA0My41IC0xNTlDNDMuNSAtMTM3IDE2LjUgLTExNSAzNiAtMTE1SDk2QzEwNi41IC0xMTUgMTE1IC0xMDYuNSAxMTUgLTk2Vi0zNkMxMTUgLTE2LjUgMTM3IC00My41IDE1OSAtNDMuNUMxODMgLTQzLjUgMjAwLjUgLTI0IDIwMC41IDBTMTgzIDQzLjUgMTU5IDQzLjVDMTM3IDQzLjUgMTE1IDE2LjUgMTE1IDM2Vjk2QzExNSAxMDYuNSAxMDYuNSAxMTUgOTYgMTE1SDM0QzE1LjMgMTE1IDQyIDk1IDQyIDY5QzQyIDQ2IDI0IDI4LjUgMCAyOC41Uy00MiA0NiAtNDIgNjlDLTQyIDk1IC0xNS4zIDExNSAtMzQgMTE1SC05NkMtMTA2LjUgMTE1IC0xMTUgMTA2LjUgLTExNSA5NlYtOTZDLTExNSAtMTA2LjUgLTEwNi41IC0xMTUgLTk2IC0xMTVaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjMuMiIgLz4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEyIC0zOSkgcm90YXRlKC0xNSkiPgogICAgICAgIDxwYXRoIGQ9Ik0tNDQuNSAyMkMtNTIgMTYgLTU0IDkgLTU0IDBDLTU0IC0yMiAtMzEgLTM4IDAgLTM4QzMyIC0zOCA1My41IC0yMiA1My41IDBDNTMuNSAyMyAzMCAzOCAwIDM4US0xMSAzOCAtMjQgMzRMLTUyLjQgNDhaIiBmaWxsPSIjRkZGRkZGIiAvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgogIDxwYXRoIGQ9Ik0xNDAzIDEzMEwxNDMyIDg1TTE0MjMgMTc2TDE0NjggMTU3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTgiIGNsYXNzPSJqei1wcm9wLTIiIC8+CiAgPGNpcmNsZSBjeD0iMzYxLjIiIGN5PSI2MTUuOSIgcj0iNTgiIGZpbGw9IiNGRkZGRkYiIC8+CiAgPHBhdGggZD0iTTMwNi44IDU3OS44TDMzMy4xIDU2NS4yTDM4OS40IDY2Ni42TDMyNCA3MDNRMzA4IDY1NiAzMDYuOCA1NzkuOFoiIGZpbGw9IiNGRkZGRkYiIC8+CiAgPHBhdGggZD0iTTM2MSA2MTZMNDU4IDU2MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9Ijc4IiAvPgogIDxjaXJjbGUgY3g9IjU1OCIgY3k9IjUwNyIgcj0iMTc2IiBmaWxsPSIjRkZGRkZGIiAvPgogIDxwYXRoIGQ9Ik0zNjEgNjE2TDQ1OCA1NjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSI0OCIgLz4KICA8cGF0aCBkPSJNMTA5IDc1NkwzNjEuMiA2MTUuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9Ijg2IiAvPgogIDxwYXRoIGQ9Ik0xMDkgNzU2TDM2MS4yIDYxNS43IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNDUuNiIgLz4KICA8Y2lyY2xlIGN4PSI1NTgiIGN5PSI1MDciIHI9IjE0NyIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI4IiAvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU1OCA1MDcpIj4KICAgIDxwYXRoIGQ9Ik0tMTExIC0xMUExMTEuNSAxMTEuNSAwIDAgMSAtNjYuNSAtODcuNU0tMTEwLjUgMTAuNUwtMTEwLjEgMTQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTFFMkUzIiBzdHJva2Utd2lkdGg9IjEwIiAvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MjAgNTY1KSByb3RhdGUoLTYpIHNjYWxlKDEuNzYpIHRyYW5zbGF0ZSgtMzYwIC0zMzApIj4KICAgIDxnIGNsYXNzPSJqei1icm93cyI+CiAgICAgIDxwYXRoIGQ9Ik0yMzAuMyAyNTguN1EyNjcuNSAyMjYuOCAzMTAgMjQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTQuNyIgLz4KICAgICAgPHBhdGggZD0iTTM5MCAzMDJRNDIwIDI5NC43IDQ1MCAzMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxMi42IiAvPgogICAgPC9nPgogICAgPGcgY2xhc3M9Imp6LWV5ZXMiPgogICAgICA8cGF0aCBkPSJNMjQwIDI5MkgzMDVRMzE0IDI5MiAzMTQgMzAxUTMxNCAzNDEgMjcyLjUgMzQxUTIzMSAzNDEgMjMxIDMwMVEyMzEgMjkyIDI0MCAyOTJaIiAvPgogICAgICA8cGF0aCBkPSJNMzk1IDMyMkg0NDVRNDUyIDMyMiA0NTIgMzI5UTQ1MiAzNjAgNDIwIDM2MFEzODggMzYwIDM4OCAzMjlRMzg4IDMyMiAzOTUgMzIyWiIgLz4KICAgIDwvZz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMjA4IiBjeT0iNzAxIiByPSI3MCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI1IiAvPgo8L3N2Zz4K","huff":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTM2IDEwMjQiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHN0eWxlPgpbY2xhc3NePWp6LV17dHJhbnNmb3JtLWJveDpmaWxsLWJveDt0cmFuc2Zvcm0tb3JpZ2luOmNlbnRlcn0KLmp6LWJhbGx7YW5pbWF0aW9uOmJhbGwgMi42cyBlYXNlLWluLW91dCBpbmZpbml0ZX0KQGtleWZyYW1lcyBiYWxsezUwJXtmaWxsOiM1RTIxMTh9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXtbY2xhc3NePWp6LV17YW5pbWF0aW9uOm5vbmUhaW1wb3J0YW50fX0KLmp6LW1hcmt7YW5pbWF0aW9uOnRocm9iIDEuM3MgaW5maW5pdGV9Ci5qei1wcm9wLTF7YW5pbWF0aW9uOmdyaXAtbCAzLjJzIGluZmluaXRlfQouanotcHJvcC0ye2FuaW1hdGlvbjpncmlwLXIgMy4ycyBpbmZpbml0ZX0KLmp6LWJyb3dze2FuaW1hdGlvbjpmcm93biAzLjJzIGluZmluaXRlfQouanotZXllc3thbmltYXRpb246YmxpbmsgMy4ycyBpbmZpbml0ZX0KQGtleWZyYW1lcyB0aHJvYnswJSwzMCUsNjAlLDEwMCV7dHJhbnNmb3JtOm5vbmV9MTUlLDQ1JXt0cmFuc2Zvcm06c2NhbGUoMS4zMil9fQpAa2V5ZnJhbWVzIGdyaXAtbHswJSw1NCUsOTAlLDEwMCV7dHJhbnNmb3JtOm5vbmV9NTglLDY4JSw3OCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTQuNSUpIHJvdGF0ZSgtMi41ZGVnKX02MyUsNzMlLDgzJXt0cmFuc2Zvcm06dHJhbnNsYXRlWCgzJSkgcm90YXRlKDEuNWRlZyl9fQpAa2V5ZnJhbWVzIGdyaXAtcnswJSw1NCUsOTAlLDEwMCV7dHJhbnNmb3JtOm5vbmV9NTglLDY4JSw3OCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoNC41JSkgcm90YXRlKDIuNWRlZyl9NjMlLDczJSw4MyV7dHJhbnNmb3JtOnRyYW5zbGF0ZVgoLTMlKSByb3RhdGUoLTEuNWRlZyl9fQpAa2V5ZnJhbWVzIGZyb3duezAlLDUwJSw5NCUsMTAwJXt0cmFuc2Zvcm06bm9uZX01OCUsODYle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDM1JSl9fQpAa2V5ZnJhbWVzIGJsaW5rezAlLDI0JSwzMCUsMTAwJXt0cmFuc2Zvcm06bm9uZX0yNyV7dHJhbnNmb3JtOnNjYWxlWSguMTQpfX0KPC9zdHlsZT4KICA8cGF0aCBkPSJNMzgwIDUyNkM3MCA1MDEgNzkgNzc3IDQzOSA4MDZINDUwTTEwOTAgNTUzQzE0MTYgNTU0IDEzOTYgODA3IDEwNTIgODM2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjciIC8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzIwIDU2NSkgcm90YXRlKC0yKSBzY2FsZSgxLjc2KSB0cmFuc2xhdGUoLTM2MCAtMzMwKSI+CiAgICA8cGF0aCBkPSJNMzYwIDcwVjE0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjE1IiAvPgogICAgPGNpcmNsZSBjeD0iMzYwIiBjeT0iNzAiIHI9IjI1IiBjbGFzcz0ianotYmFsbCIgZmlsbD0iI0QyM0YyNCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjUiIC8+CiAgICA8cGF0aCBkPSJNMzYwIDEyMEM0OTMgMTIwIDU5MCAyMDkgNTkwIDMzMEM1OTAgNDU5LjEgNDg5LjUgNTQwIDM2MCA1NDBDMzAwIDU0MCAyNDkgNTI1LjIgMjEwIDQ5NUwxMzAgNTQwTDE1NSA0NTVDMTMzIDQyNSAxMjUgMzg0IDEyNSAzMzBDMTI1IDIwOCAyMjggMTIwIDM2MCAxMjBaIiAvPgogICAgPGVsbGlwc2UgY3g9IjM2MCIgY3k9IjMzMCIgcng9IjE4NSIgcnk9IjE1NSIgZmlsbD0iI0ZGRkZGRiIgLz4KICAgIDxwYXRoIGQ9Ik0yNzUgMjgzLjVMMzM0IDMwNS43TTM4NiAzMDUuN0w0NDUgMjgzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxMi42IiBjbGFzcz0ianotYnJvd3MiIC8+CiAgICA8ZyBjbGFzcz0ianotZXllcyI+CiAgICAgIDxjaXJjbGUgY3g9IjMwNC41IiBjeT0iMzM1LjIiIHI9IjI2LjciIC8+CiAgICAgIDxjaXJjbGUgY3g9IjQxNS41IiBjeT0iMzM1LjIiIHI9IjI2LjciIC8+CiAgICA8L2c+CiAgICA8ZWxsaXBzZSBjeD0iMjU2LjQiIGN5PSIzNzkuNiIgcng9IjIyLjIiIHJ5PSIxNC44IiBmaWxsPSIjRjRCNUE3IiAvPgogICAgPGVsbGlwc2UgY3g9IjQ2My42IiBjeT0iMzc5LjYiIHJ4PSIyMi4yIiByeT0iMTQuOCIgZmlsbD0iI0Y0QjVBNyIgLz4KICAgIDxwYXRoIGQ9Ik0zMzAuNCA0MDEuOFEzNjAgMzc1LjggMzg5LjYgNDAxLjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxMi42IiAvPgogICAgPHBhdGggZD0iTTQ4NS44IDIxNi42UTUwNC4zIDIxNi42IDUwNC4zIDE5OC4yTTUxOS4xIDE5OC4yUTUxOS4xIDIxNi42IDUzNy42IDIxNi42TTQ4NS44IDIzMS42UTUwNC4zIDIzMS42IDUwNC4zIDI1MC4xTTUxOS4xIDI1MC4xUTUxOS4xIDIzMS42IDUzNy42IDIzMS42IiBmaWxsPSJub25lIiBzdHJva2U9IiNEMjNGMjQiIHN0cm9rZS13aWR0aD0iMTEuMSIgY2xhc3M9Imp6LW1hcmsiIC8+CiAgPC9nPgogIDxnIGNsYXNzPSJqei1wcm9wLTEiPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjc1IDg1MCkgcm90YXRlKC01KSI+CiAgICAgIDxwYXRoIGQ9Ik0yNiAtODlMLTMxIC0yNkwyNSA1TC0xNiA3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjU0IiAvPgogICAgICA8cGF0aCBkPSJNLTE4NSAtOTJIMjhMLTMxIC0yNkwyNSA1TC0zMCA5MkgtMTg1US0yMDcgOTIgLTIwNyA3MFYtNzBRLTIwNyAtOTIgLTE4NSAtOTJaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjMiIC8+CiAgICA8L2c+CiAgICA8Y2lyY2xlIGN4PSI0NTAiIGN5PSI4MDYiIHI9IjcwIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjUiIC8+CiAgPC9nPgogIDxnIGNsYXNzPSJqei1wcm9wLTIiPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODAyIDg2Mykgcm90YXRlKDUpIj4KICAgICAgPHBhdGggZD0iTTI4IC05MkwtMzEgLTI2TDI1IDVMLTExIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNTQiIC8+CiAgICAgIDxwYXRoIGQ9Ik0yOCAtOTJINzNDOTQgLTkyIDY4IC0xMTEgNjggLTEzMkM2OCAtMTU0IDg1IC0xNzIgMTA5IC0xNzJTMTUwIC0xNTQgMTUwIC0xMzJDMTUwIC0xMTEgMTI0IC05MiAxNDUgLTkySDE4NVEyMDcgLTkyIDIwNyAtNzBWNzBRMjA3IDkyIDE4NSA5MkgtMzBMMjUgNUwtMzEgLTI2WiIgZmlsbD0iI0QyM0YyNCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjIzIiAvPgogICAgPC9nPgogICAgPGNpcmNsZSBjeD0iMTA1MiIgY3k9IjgzNiIgcj0iNzAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIyNSIgLz4KICA8L2c+CiAgPHBhdGggZD0iTTIwNSA4MjRMMTQ5IDg1NE0yNDAgODY2TDIxMCA5MTJNMTI0NiA4NDJMMTMwMiA4NzJNMTIxMSA4ODRMMTI0MSA5MzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxOCIgLz4KPC9zdmc+Cg==","meh":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTM2IDEwMjQiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHN0eWxlPgpbY2xhc3NePWp6LV17dHJhbnNmb3JtLWJveDpmaWxsLWJveDt0cmFuc2Zvcm0tb3JpZ2luOmNlbnRlcn0KLmp6LWJhbGx7YW5pbWF0aW9uOmJhbGwgMi42cyBlYXNlLWluLW91dCBpbmZpbml0ZX0KQGtleWZyYW1lcyBiYWxsezUwJXtmaWxsOiM1RTIxMTh9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXtbY2xhc3NePWp6LV17YW5pbWF0aW9uOm5vbmUhaW1wb3J0YW50fX0KLmp6LXByb3AtMXt0cmFuc2Zvcm0tb3JpZ2luOjMzJSAxOCU7YW5pbWF0aW9uOmRhbmdsZSAzLjRzIGVhc2UtaW4tb3V0IGluZmluaXRlfQouanotbWFya3thbmltYXRpb246ZHJpcCAzLjRzIGluZmluaXRlfQouanotcHJvcC0ye2FuaW1hdGlvbjpzbmFwIDUuMXMgaW5maW5pdGV9Ci5qei1icm93c3thbmltYXRpb246c2lnaCA1LjFzIGVhc2UtaW4tb3V0IGluZmluaXRlfQpAa2V5ZnJhbWVzIGRhbmdsZXswJSwxMDAle3RyYW5zZm9ybTpub25lfTI1JXt0cmFuc2Zvcm06cm90YXRlKC0zZGVnKX03NSV7dHJhbnNmb3JtOnJvdGF0ZSg4ZGVnKX19CkBrZXlmcmFtZXMgZHJpcHswJSwzMCV7dHJhbnNmb3JtOm5vbmU7b3BhY2l0eToxfTYyJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg5NSUpO29wYWNpdHk6MX03MiV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoMTIwJSk7b3BhY2l0eTowfTczJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgtMzAlKSBzY2FsZSguNCk7b3BhY2l0eTowfTkwJSwxMDAle3RyYW5zZm9ybTpub25lO29wYWNpdHk6MX19CkBrZXlmcmFtZXMgc25hcHswJSw0NiUsMTAwJXt0cmFuc2Zvcm06bm9uZX01NiUsNjYle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xNyUpfTY4LjUle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDMlKX03MSV7dHJhbnNmb3JtOm5vbmV9fQpAa2V5ZnJhbWVzIHNpZ2h7MCUsMzAlLDgwJSwxMDAle3RyYW5zZm9ybTpub25lfTUwJSw2NCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoLTc1JSl9fQo8L3N0eWxlPgogIDxwYXRoIGQ9Ik0zNjQgNTkzQzI3MiA3MzAgMTMzIDY4MiAxNDQgNDY5TTEwNjAgNTc5QzExNjMgNzAzIDEyMDggNDg1IDEyODkgMzc5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjciIC8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzIwIDU2NSkgcm90YXRlKDcpIHNjYWxlKDEuNzYpIHRyYW5zbGF0ZSgtMzYwIC0zMzApIj4KICAgIDxwYXRoIGQ9Ik0zNjAgNzBWMTQ4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTUiIC8+CiAgICA8Y2lyY2xlIGN4PSIzNjAiIGN5PSI3MCIgcj0iMjUiIGNsYXNzPSJqei1iYWxsIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTIuNSIgLz4KICAgIDxwYXRoIGQ9Ik0zNjAgMTIwQzQ5MyAxMjAgNTkwIDIwOSA1OTAgMzMwQzU5MCA0NTkuMSA0ODkuNSA1NDAgMzYwIDU0MEMzMDAgNTQwIDI0OSA1MjUuMiAyMTAgNDk1TDEzMCA1NDBMMTU1IDQ1NUMxMzMgNDI1IDEyNSAzODQgMTI1IDMzMEMxMjUgMjA4IDIyOCAxMjAgMzYwIDEyMFoiIC8+CiAgICA8ZWxsaXBzZSBjeD0iMzYwIiBjeT0iMzMwIiByeD0iMTg1IiByeT0iMTU1IiBmaWxsPSIjRkZGRkZGIiAvPgogICAgPHBhdGggZD0iTTI3NSAzMDJMMzMwLjQgMjgzLjVNMzg5LjYgMjgzLjVMNDQ1IDMwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjYiIGNsYXNzPSJqei1icm93cyIgLz4KICAgIDxwYXRoIGQ9Ik0yODIuMyAzMzguOUgzMjYuN00zOTMuMyAzMzguOUg0MzcuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjYiIGNsYXNzPSJqei1leWVzIiAvPgogICAgPHBhdGggZD0iTTMyNi43IDM5NC40UTM0My40IDM4My4zIDM2MCAzOTQuNFQzOTMuMyAzOTQuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjYiIC8+CiAgICA8cGF0aCBkPSJNNDkzLjIgMjY4LjZRNDY3LjMgMzA1LjYgNDkzLjIgMzIwLjRRNTE5LjEgMzA1LjYgNDkzLjIgMjY4LjZaIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iOC42IiBjbGFzcz0ianotbWFyayIgLz4KICA8L2c+CiAgPGcgY2xhc3M9Imp6LXByb3AtMSI+CiAgICA8cGF0aCBkPSJNMTMxMCA1NDVMMTMyNiA2NzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSI0OCIgLz4KICAgIDxwYXRoIGQ9Ik0xMjczIDI2NUwxMzEwIDU0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9Ijg2IiAvPgogICAgPHBhdGggZD0iTTEyNzMgMjY1TDEzMTAgNTQ1IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNDUuNiIgLz4KICAgIDxjaXJjbGUgY3g9IjEzMzgiIGN5PSI3NTQiIHI9IjE0NyIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI4IiAvPgogICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMzOCA3NTQpIj4KICAgICAgPHBhdGggZD0iTS0xMTEgLTExQTExMS41IDExMS41IDAgMCAxIC02Ni41IC04Ny41TS0xMTAuNSAxMC41TC0xMTAuMSAxNC41IiBmaWxsPSJub25lIiBzdHJva2U9IiNFMUUyRTMiIHN0cm9rZS13aWR0aD0iMTAiIC8+CiAgICA8L2c+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjE0NCIgY3k9IjQ2OSIgcj0iNzAiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIyNSIgLz4KICA8Y2lyY2xlIGN4PSIxMjg5IiBjeT0iMzc5IiByPSI3MCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI1IiAvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE3MSAyMTYpIHJvdGF0ZSgtMTApIj4KICAgIDxwYXRoIGQ9Ik0tNjkgNjVWLTIwVi03NEE2OSA2OSAwIDAgMSA2OSAtNzRWLTIwVjY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjkiIGNsYXNzPSJqei1wcm9wLTIiIC8+CiAgICA8cGF0aCBkPSJNLTg4IC00Mkg4OFExMTggLTQyIDExOCAtMTJWODlRMTE4IDExOSA4OCAxMTlILTg4US0xMTggMTE5IC0xMTggODlWLTEyUS0xMTggLTQyIC04OCAtNDJaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjQiIC8+CiAgICA8Y2lyY2xlIGN4PSIwIiBjeT0iMjQiIHI9IjI3IiBmaWxsPSIjRkZGRkZGIiAvPgogICAgPHBhdGggZD0iTS0xMyAzNEgxM0wyMCA4M0gtMjBaIiBmaWxsPSIjRkZGRkZGIiAvPgogIDwvZz4KPC9zdmc+Cg=="};
   var FACES = {
     smug: face({ bl: 'M27 33 Q35 26 43 31', br: 'M57 37 Q65 35 73 37', el: 'M28 44 L42 44 Q42 51 35 51 Q28 51 28 44 Z', er: 'M58 44 L72 44 Q72 51 65 51 Q58 51 58 44 Z', m: 'M39 61 Q52 68 64 57', spark: 'inline' }),
     huff: face({ bl: 'M27 32 L43 38', br: 'M73 32 L57 38', el: 'M29.5 46 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0', er: 'M59.5 46 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0', m: 'M42 64 Q50 57 58 64', vein: 'inline', blush: 'inline' }),
@@ -2856,7 +2916,7 @@ window.JZSTORE = (function () {
       ? { placement: P.slots.map(function () { return null; }), pop: P.slots.map(function () { return 0; }), hints: 0, sheet: null, fails: 0, done: false }
       : { facts: J.blankFacts(P.id), hints: 0, sheet: null, fails: 0, done: false };
   }
-  function freshGame() { return { screen: 'start', cur: 0, host: false, lv: LV.map(freshLevel), drag: null, fly: null, code: false, copy: '', copyBox: false, armed: false }; }
+  function freshGame() { return { screen: 'start', cur: 0, lv: LV.map(freshLevel), drag: null, fly: null, code: false, copy: '', copyBox: false, armed: false }; }
   function bools(o) { return JSON.parse(JSON.stringify(o), function (k, v) { return v === 1 ? true : v === 0 ? false : v; }); }
 
   // 画板里用的预设：直接停在某一屏（判定一样来自 Jiaozhen）
@@ -2915,7 +2975,7 @@ window.JZSTORE = (function () {
   function preset(c) {
     var ini = c.props.initial || 'start', g = freshGame(), rec = ini === 'start' ? JZSTORE.recorder() : J.recorder();
     c._rec = rec;
-    if (ini === 'host') g.host = true;
+    if (/^select-/.test(ini)) { g.screen = 'select'; g.selKey = ini; g.selFrom = 'start'; c._selScroll = true; } // 选关页的三种状态
     var m = /^(L\d+)/.exec(ini), i = -1;
     if (m) LV.forEach(function (Q, k) { if (Q.id === m[1]) i = k; });
     if (i > -1) {
@@ -3093,7 +3153,7 @@ window.JZSTORE = (function () {
   function kb(fn) { return function (e) { if (!e || e.detail === 0) fn(e); }; } // 键盘回车、空格；手指和鼠标的点由 down 处理
 
   // ---------- 流程 ----------
-  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { g.screen = 'level'; g.cur = i; g.host = false; g.code = false; g.drag = null; g.fly = null; g.bumps = []; }); }
+  function enter(c, i) { c._rec.enter(LV[i].id); mut(c, function (g) { if (g.lv[i].done) g.lv[i] = freshLevel(LV[i]); g.screen = 'level'; g.cur = i; g.code = false; g.drag = null; g.fly = null; g.bumps = []; }); }
   function nextOpen(rec) { var n = -1; LV.forEach(function (P, k) { var R = rec.data.levels[P.id]; if (n < 0 && !R.passed && !R.skipped) n = k; }); return n; }
   function goNext(c) {
     var g = S(c);
@@ -3210,8 +3270,8 @@ window.JZSTORE = (function () {
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { then(); return; }
     mut(c, function (g) { g.closing = true; });
-    clearTimeout(c._t3);
-    c._t3 = setTimeout(function () { then(); mut(c, function (g) { g.closing = false; }); }, 170);
+    clearTimeout(c._t4);
+    c._t4 = setTimeout(function () { then(); mut(c, function (g) { g.closing = false; }); }, 170);
   }
 
   // ---------- 给模板的值 ----------
@@ -3223,12 +3283,8 @@ window.JZSTORE = (function () {
     var nx = nextOpen(rec), left = P.hints.length - L.hints;
     var v = {
       uid: c._jzId, isStart: g.screen === 'start', isLevel: isLevel, isEnd: g.screen === 'end', isBuild: isBuild, isHunt: isHunt, hasAi: isHunt || !!(isLevel && P.cmd), checkLabel: P.checkLabel || '检查', bankCls: isLevel && P.cmd ? 'is-cmd-bank' : '',
-      host: g.host,
-      openHost: function () { mut(c, function (g2) { g2.host = true; }); },
-      closeHost: function () { mut(c, function (g2) { g2.host = false; }); },
       startLabel: !D.startedAt ? '开始' : nx < 0 ? '看看成绩' : '继续第 ' + (nx + 1) + ' 关',
-      logOn: !!(window.JZSTORE && window.JZSTORE.logOn),
-      startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; g2.host = false; }); else enter(c, n); },
+      startGame: function () { var n = nextOpen(c._rec); if (n < 0) mut(c, function (g2) { g2.screen = 'end'; }); else enter(c, n); },
       home: function () { mut(c, function (g2) { g2.screen = 'start'; g2.drag = null; }); },
       progress: '关卡进度：第 ' + P.n + ' 关，共 ' + LV.length + ' 关',
       dotsCls: LV.length > 6 ? 'jz-dots is-many' : 'jz-dots',
@@ -3344,18 +3400,27 @@ window.JZSTORE = (function () {
     v.shCaught = !!(sh && sh.type === 'build' && !r.pass); v.shPass = !!(sh && sh.type === 'build' && r.pass);
     v.shMiss = !!(sh && sh.type === 'hunt' && !r.caught); v.shWin = !!(sh && sh.type === 'hunt' && r.caught);
     v.sheetCls = (v.shPass ? 'is-pass' : v.shWin ? 'is-win' : v.shCaught ? 'is-caught' : 'is-miss') + (g.closing ? ' is-closing' : '') + (isLevel && P.cmd ? ' is-cmd' : ''); v.scrimCls = g.closing ? ' is-closing' : '';
-    v.r = r ? { title: r.title, summary: r.summary || '', explain: r.explain || '', quip: r.quip || '', fix: r.fixSays ? '正确的说法应该是：「' + r.fixSays + '」' : '',
+    v.r = r ? { title: r.title, summary: r.summary || '', nudge: r.nudge || '', hasNudge: !!r.nudge, explain: r.explain || '', quip: r.quip || '', fix: r.fixSays ? '正确的说法应该是：「' + r.fixSays + '」' : '',
       mine: r.sentence ? (r.mineLabel || '你的句子') + '：「' + r.sentence + '」' : '', lead: r.lead || '你看这种情况：', said: r.sentence ? '「' + r.sentence + '」' : '', sit: r.situation ? r.situation.text : '' } : {};
     v.sit = r && r.situation ? sitVM(P, r.situation.facts, r.situation.highlight) : sitVM(P, blank(P));
     var pair = r && !r.pass ? (r.rows || [r.original, r.yours || r.ai]) : [];
     v.rows = pair.filter(Boolean).map(function (x) { return { who: x.label, mark: x.ok ? '✓ ' + T.yes : '✗ ' + T.no, why: x.text, cls: 'jz-row ' + (x.ok ? 'is-ok' : 'is-no') }; });
     v.lean = r && r.lean ? (r.lean.code ? [{ label: '', code: r.lean.code }] : [{ label: '原话', code: r.lean.original }, { label: '较真的说法', code: r.lean.ai }]) : [];
     v.leanNote = r && r.lean ? r.lean.note || '' : ''; v.leanLegend = r && r.lean ? r.lean.legend || '' : '';
-    v.faceSheet = v.shPass ? FACES.meh : v.shWin ? FACES.huff : FACES.smug; v.faceMeh = FACES.meh;
+    v.faceSheet = v.shPass ? FACES.meh : v.shWin ? FACES.huff : FACES.smug; v.faceMeh = FACES.meh; v.artSheet = JZ_ART[v.shPass ? 'meh' : v.shWin ? 'huff' : 'smug']; v.artMeh = JZ_ART.meh;
     v.notPass = v.sheetOpen && !v.shPass; v.sheetDone = v.shPass || v.shWin; v.jzSays = r ? (v.shWin ? r.quip : r.title) : '';
     v.codeOpen = g.code; v.codeExpanded = g.code ? 'true' : 'false';
     v.toggleCode = function () { var g2 = S(c); if (!g2.code) c._rec.sawLean(LV[g2.cur].id); mut(c, function (g3) { g3.code = !g3.code; }); };
     v.retry = function () { closeSheet(c, function () { mut(c, function (g2, L2) { if (!L2.done) L2.sheet = null; }); }); };
+    var asked = sh && sh.asked, wrong = v.shCaught || v.shMiss; // asked：这个面板里看了第几条提示
+    v.ask = { show: !!(wrong && (asked || (L.fails >= 2 && L.hints < P.hints.length))), q: !asked, a: !!asked, cls: asked ? ' is-open' : '',
+      text: asked ? '提示 ' + asked + '：' + P.hints[asked - 1] : '卡住了？要不要' + (L.hints ? '再' : '') + '看一条提示？',
+      take: function () {
+        var g2 = S(c), L2 = g2.lv[g2.cur], P2 = LV[g2.cur];
+        if (!L2.sheet || L2.sheet.asked || L2.hints >= P2.hints.length) return;
+        c._rec.hint(P2.id, 'ask');
+        mut(c, function (g3, L3) { L3.hints += 1; L3.sheet = Object.assign({}, L3.sheet, { asked: L3.hints }); });
+      } };
     v.next = function () { closeSheet(c, function () { goNext(c); }); };
     v.nextLabel = i === LV.length - 1 ? '看看成绩' : '下一关';
 
@@ -3378,6 +3443,8 @@ window.JZSTORE = (function () {
       v.allPassed = passed === LV.length; v.notAll = !v.allPassed;
       v.passedLine = '通过了 ' + passed + ' 关。最后三个小问题：';
       v.endTitle = (function (n) { var d = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n === 2 ? '两' : n < 10 ? d[n] : n < 20 ? '十' + d[n % 10] : n < 100 ? d[Math.floor(n / 10)] + '十' + d[n % 10] : n + ' '; })(LV.length) + '关都玩完了！';
+      var left = LV.filter(function (Q) { var R = D.levels[Q.id]; return !R.passed && !R.skipped; }).length + (window.JZNEXT && window.JZNEXT.left ? window.JZNEXT.left() : 0);
+      if (left) v.endTitle = '还有 ' + left + ' 关没玩完';
       v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;
       var opts = function (key, list) {
         return list.map(function (o) { var on = D.survey[key] === o; return { o: o, cls: 'jz-chip' + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', pick: function () { c._rec.setSurvey(key, o); c.forceUpdate(); } }; });
@@ -3403,12 +3470,105 @@ window.JZSTORE = (function () {
         clearTimeout(c._t2); c._rec = JZSTORE.fresh(); c.setState({ g: freshGame() });
       };
     }
+
+    // 选关页：三个入口共用 openSelect；selBack 回到打开它的那一屏
+    v.isSelect = g.screen === 'select';
+    v.openSelect = function () { openSel(c); };
+    v.selBack = function () { mut(c, function (g2) { g2.screen = g2.selFrom || 'start'; }); };
+    v.sel = v.isSelect ? selVM(g.selKey, g.selKey ? null : selProgressLive(rec)) : { passedLine: '', chapters: [] };
+    v.sel.chapters.forEach(function (ch) { ch.levels.forEach(function (L) { L.go = function () { goSel(c, L.n); }; }); });
+    if (c._selScroll) { c._selScroll = false; clearTimeout(c._t3); c._t3 = setTimeout(function () { scrollSel(c); }, 120); }
     return v;
   }
 
+  // ---------- 选关页：32 关的清单和进度（设计稿用这份数据，不接判定；落地时换成真记录） ----------
+  // progress 里：passed 通过，skipped 跳过，没列出的都算“还没过”；next 是开始页“继续第 N 关”的那一关，都玩完了写 null。
+  var SEL = {
+    chapters: [
+      { title: '第一章', range: '第 1–10 关', note: '说准它、挑错：“每个”“有一个”“只有……才……”，还有先说谁。', from: 1, to: 10 },
+      { title: '第二章', range: '第 11–20 关', note: '说准它、挑错：“不是每个”“不止一个”“最多一个”“正好一个”。', from: 11, to: 20 },
+      { title: '第三章', range: '第 21–25 关', note: '说服它：挑理由卡，说服较真。', from: 21, to: 25 },
+      { title: '第四章', range: '第 26–32 关', note: 'AI 关、找反例：用自己的话说服较真，再换你来较真。', from: 26, to: 32 }
+    ],
+    levels: [
+      { n: 1, name: '倒垃圾', mode: '说准它' }, { n: 2, name: '同一把钥匙', mode: '说准它' }, { n: 3, name: '送礼物', mode: '说准它' },
+      { n: 4, name: '迟到罚款', mode: '说准它' }, { n: 5, name: '谁交了罚款', mode: '说准它' }, { n: 6, name: '没用的钥匙', mode: '说准它' },
+      { n: 7, name: '下雨天', mode: '说准它' }, { n: 8, name: '有来有往', mode: '说准它' }, { n: 9, name: '钥匙', mode: '挑错' },
+      { n: 10, name: '下雨', mode: '挑错' },
+      { n: 11, name: '不是每个人', mode: '说准它' }, { n: 12, name: '漏网之鱼', mode: '说准它' }, { n: 13, name: '也有人', mode: '挑错' },
+      { n: 14, name: '不止一个', mode: '说准它' }, { n: 15, name: '最多一个', mode: '挑错' }, { n: 16, name: '正好一扇', mode: '挑错' },
+      { n: 17, name: '打不开的门', mode: '说准它' }, { n: 18, name: '收礼物', mode: '挑错' }, { n: 19, name: '同一个人', mode: '说准它' },
+      { n: 20, name: '正好对上', mode: '挑错' },
+      { n: 21, name: '生日', mode: '说服它' }, { n: 22, name: '光荣榜', mode: '说服它' }, { n: 23, name: '倒垃圾', mode: '说服它' },
+      { n: 24, name: '钥匙和门', mode: '说服它' }, { n: 25, name: '握手', mode: '说服它' },
+      { n: 26, name: '花瓶', mode: 'AI 关' }, { n: 27, name: '公园', mode: 'AI 关' }, { n: 28, name: '上学路上', mode: 'AI 关' },
+      { n: 29, name: '蛋糕', mode: 'AI 关' }, { n: 30, name: '感冒了', mode: '找反例' }, { n: 31, name: '游乐园', mode: '找反例' },
+      { n: 32, name: '跳绳比赛', mode: '找反例' }
+    ],
+    progress: {
+      'select-new': { passed: [], skipped: [], next: 1 },
+      'select-mid': { passed: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12], skipped: [9], next: 13 },
+      'select-done': { passed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32], skipped: [16, 28], next: null }
+    }
+  };
+  var SEL_WORD = { passed: '通过', skipped: '跳过', todo: '还没过', next: '下一关' };
+  // 给选关页模板的值：每章一块，每关带上状态（st）和读屏读的那句话（aria）
+  // key 是 select-new / select-mid / select-done；prog 是真记录换算出来的进度（有它就用它）
+  function selVM(key, prog) {
+    var pr = prog || SEL.progress[key] || SEL.progress['select-new'], LIST = selList();
+    var stOf = function (n) { return n === pr.next ? 'next' : pr.passed.indexOf(n) > -1 ? 'passed' : pr.skipped.indexOf(n) > -1 ? 'skipped' : 'todo'; };
+    return {
+      passedLine: '已通过 ' + LIST.filter(function (L) { return pr.passed.indexOf(L.n) > -1; }).length + ' / ' + LIST.length + ' 关',
+      chapters: SEL.chapters.filter(function (ch) { return LIST.some(function (L) { return L.n >= ch.from && L.n <= ch.to; }); }).map(function (ch) {
+        return { title: ch.title, range: ch.range, note: ch.note, levels: LIST.filter(function (L) { return L.n >= ch.from && L.n <= ch.to; }).map(function (L) {
+          var st = stOf(L.n);
+          return { n: L.n, name: L.name, mode: L.mode, st: st, cls: 'is-' + st, passed: st === 'passed', skipped: st === 'skipped', next: st === 'next',
+            aria: '第 ' + L.n + ' 关，' + L.name + '，' + L.mode + '，' + SEL_WORD[st] };
+        }) };
+      })
+    };
+  }
+
+  // 选关这一屏（B 一行一关）：从开始页、关卡页右上角的进度点、结束页打开；“返回”回到打开它的那一屏。
+  // 设计稿的判定接口只有 6 关（L1–L6），它们在 32 关里是第 1、2、3、4、9、10 关；别的关点了没反应，落地时都能进。
+  function selList() { // 这个网页真有的关：前几章（LV），加上接得上的第四章（在 AI 页，点了去那一页）
+    var more = window.JZNEXT ? window.JZNEXT.list() : [];
+    return LV.map(function (P) { return { n: P.n, name: P.name, mode: P.tag }; })
+      .concat(more.map(function (Q) { return { n: Q.n, name: Q.name, mode: Q.tag }; }));
+  }
+  function selProgressLive(rec) { // 真记录换算成选关页的进度：前几章看这里的记录，第四章看 AI 页记的
+    var pr = { passed: [], skipped: [], next: null }, X = window.JZNEXT;
+    LV.forEach(function (P) { var R = rec.data.levels[P.id]; if (R.passed) pr.passed.push(P.n); else if (R.skipped) pr.skipped.push(P.n); });
+    if (X && X.on) X.list().forEach(function (Q) { var x = X.stat(Q.id); if (x.passed) pr.passed.push(Q.n); else if (x.skipped) pr.skipped.push(Q.n); });
+    var nx = nextOpen(rec), ai = nx < 0 && X ? X.open() : null;
+    pr.next = nx > -1 ? LV[nx].n : ai ? ai.n : null;
+    return pr;
+  }
+  function openSel(c) {
+    mut(c, function (g) { if (g.screen !== 'select') g.selFrom = g.screen; g.screen = 'select'; g.drag = null; g.fly = null; });
+    clearTimeout(c._t3); c._t3 = setTimeout(function () { scrollSel(c); }, 80);
+  }
+  function goSel(c, n) { // 点一关：进去（玩过了、跳过了的关从头再来一遍，见 enter）；第四章的关去 AI 页的那一关
+    var k = -1;
+    LV.forEach(function (P, j) { if (P.n === n) k = j; });
+    if (k > -1) enter(c, k);
+    else if (window.JZNEXT) window.JZNEXT.goLevel(n);
+  }
+  function scrollSel(c) { // 打开时：“下一关”已经在一屏里就不滚；不在，就滚到它落在屏幕上三分之一处
+    var root = document.querySelector('[data-jz="' + c._jzId + '"]');
+    var box = root && root.querySelector('[data-sel-scroll]'), t = box && box.querySelector('[data-sel="next"]');
+    if (!t) return;
+    var br = box.getBoundingClientRect(), s = (br.height / box.offsetHeight) || 1;
+    var y = (t.getBoundingClientRect().top - br.top) / s + box.scrollTop;
+    if (y + t.offsetHeight <= box.clientHeight - 16) return;
+    box.scrollTop = Math.max(0, y - 0.35 * box.clientHeight);
+  }
+
   function update(c, prev) { if (prev && prev.initial !== c.props.initial) { c._g0 = preset(c); c.setState({ g: c._g0 }); } }
-  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); }
+  function unmount(c) { clearTimeout(c._t1); clearTimeout(c._t2); clearTimeout(c._t3); clearTimeout(c._t4); }
   window.JG = { vals: vals, update: update, unmount: unmount };
+  window.JG.selVM = selVM;
+  window.JG.SEL = SEL;
 })();
 
 </script>
@@ -3421,10 +3581,9 @@ window.JZSTORE = (function () {
 
 ${v.isStart ? html`
 <div style="position: absolute; inset: 0; display: flex; flex-direction: column">
-<div class="mo-start" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px 12px; display: flex; flex-direction: column; gap: 16px">
-<div style="display: flex; justify-content: flex-end"><button type="button" class="a-link" onClick=${v.openHost}>主持人须知</button></div>
+<div class="mo-start" style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; align-items: center; gap: 12px">
-<svg class="mo-float" viewBox="0 0 128 112" width="124" height="108" aria-hidden="true"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d=${v.faceStart?.bl}></path><path d=${v.faceStart?.br}></path><path d=${v.faceStart?.el} fill="#1E1E1E"></path><path d=${v.faceStart?.er} fill="#1E1E1E"></path><path d=${v.faceStart?.m}></path><path display=${v.faceStart?.spark} d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path></g><path d="M108 64 L116 52" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="119" cy="43" r="8" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"></circle></svg>
+<img class="mo-float" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTM2IDEwMjQiIGZpbGw9IiMxRTFFMUUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHN0eWxlPgpbY2xhc3NePWp6LV17dHJhbnNmb3JtLWJveDpmaWxsLWJveDt0cmFuc2Zvcm0tb3JpZ2luOmNlbnRlcn0KLmp6LWJhbGx7YW5pbWF0aW9uOmJhbGwgMi42cyBlYXNlLWluLW91dCBpbmZpbml0ZX0KQGtleWZyYW1lcyBiYWxsezUwJXtmaWxsOiM1RTIxMTh9fQpAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXtbY2xhc3NePWp6LV17YW5pbWF0aW9uOm5vbmUhaW1wb3J0YW50fX0KLmp6LXByb3AtMXthbmltYXRpb246dG9zcyA0LjhzIGluZmluaXRlfQouanotcHJvcC0ye2FuaW1hdGlvbjp3aGl6eiA0LjhzIGluZmluaXRlfQouanotYnJvd3N7YW5pbWF0aW9uOmJyb3dzIDQuOHMgaW5maW5pdGV9Ci5qei1leWVze2FuaW1hdGlvbjpibGluayA0LjhzIGluZmluaXRlfQouanotbWFya3thbmltYXRpb246dHdpbmtsZSAyLjRzIGVhc2UtaW4tb3V0IGluZmluaXRlfQpAa2V5ZnJhbWVzIHRvc3N7MCUsOCUsNDYlLDEwMCV7dHJhbnNmb3JtOm5vbmV9MTMlLDQwJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg4JSl9MTUle2FuaW1hdGlvbi10aW1pbmctZnVuY3Rpb246Y3ViaWMtYmV6aWVyKC4yLC43LC40LDEpfQogMjcle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xMyUpIHJvdGF0ZSgxMmRlZyk7YW5pbWF0aW9uLXRpbWluZy1mdW5jdGlvbjpjdWJpYy1iZXppZXIoLjYsMCwuOCwuMyl9fQpAa2V5ZnJhbWVzIHdoaXp6ezAlLDglLDQ2JSwxMDAle29wYWNpdHk6MX0xMyUsMTclLDM4JXtvcGFjaXR5OjB9MjQlLDMyJXtvcGFjaXR5OjF9fQpAa2V5ZnJhbWVzIGJyb3dzezAlLDE0JSw0NCUsMTAwJXt0cmFuc2Zvcm06bm9uZX0yMiUsMzYle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xNSUpfX0KQGtleWZyYW1lcyBibGlua3swJSw3MCUsNzUlLDc5JSw4NCUsMTAwJXt0cmFuc2Zvcm06bm9uZX03Mi41JSw4MS41JXt0cmFuc2Zvcm06c2NhbGVZKC4xNCl9fQpAa2V5ZnJhbWVzIHR3aW5rbGV7NTAle3RyYW5zZm9ybTpzY2FsZSguNzIpIHJvdGF0ZSgxOGRlZyl9fQo8L3N0eWxlPgogIDxwYXRoIGQ9Ik0yMDggNzAxTDIwMiA3MzBDMTk2IDkwMSAzNDEgODgyLjUgMzYzIDcyNE0xMDUwIDcwNUMxMTYwIDc4Ni44IDEyNzYuMiA3MzkgMTI4NiA2MjJWNTc5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjciIC8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzIwIDU2NSkgcm90YXRlKC02KSBzY2FsZSgxLjc2KSB0cmFuc2xhdGUoLTM2MCAtMzMwKSI+CiAgICA8cGF0aCBkPSJNMzYwIDcwVjE0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjE1IiAvPgogICAgPGNpcmNsZSBjeD0iMzYwIiBjeT0iNzAiIHI9IjI1IiBjbGFzcz0ianotYmFsbCIgZmlsbD0iI0QyM0YyNCIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjEyLjUiIC8+CiAgICA8cGF0aCBkPSJNMzYwIDEyMEM0OTMgMTIwIDU5MCAyMDkgNTkwIDMzMEM1OTAgNDU5LjEgNDg5LjUgNTQwIDM2MCA1NDBDMzAwIDU0MCAyNDkgNTI1LjIgMjEwIDQ5NUwxMzAgNTQwTDE1NSA0NTVDMTMzIDQyNSAxMjUgMzg0IDEyNSAzMzBDMTI1IDIwOCAyMjggMTIwIDM2MCAxMjBaIiAvPgogICAgPGVsbGlwc2UgY3g9IjM2MCIgY3k9IjMzMCIgcng9IjE4NSIgcnk9IjE1NSIgZmlsbD0iI0ZGRkZGRiIgLz4KICAgIDxwYXRoIGQ9Ik01MDIgMjE2LjVMNTExLjUgMjM4LjVMNTMzLjUgMjQ4TDUxMS41IDI1Ny41TDUwMiAyNzkuNUw0OTIuNSAyNTcuNUw0NzAuNSAyNDhMNDkyLjUgMjM4LjVaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiNEMjNGMjQiIHN0cm9rZS13aWR0aD0iNi42IiBjbGFzcz0ianotbWFyayIgLz4KICAgIDxwYXRoIGQ9Ik0zMjUgMzk1UTM3MCA0MjAuNCA0MTUgMzc2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTMiIC8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjEyODYiIGN5PSI1NzkiIHI9IjcwIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjUiIC8+CiAgPGcgY2xhc3M9Imp6LXByb3AtMSI+CiAgICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjYwIDI5NSkgcm90YXRlKDE1KSI+CiAgICAgIDxwYXRoIGQ9Ik0tOTYgLTExNUgtMzZDLTE2LjUgLTExNSAtNDMuNSAtMTM3IC00My41IC0xNTlDLTQzLjUgLTE4MyAtMjQgLTIwMC41IDAgLTIwMC41UzQzLjUgLTE4MyA0My41IC0xNTlDNDMuNSAtMTM3IDE2LjUgLTExNSAzNiAtMTE1SDk2QzEwNi41IC0xMTUgMTE1IC0xMDYuNSAxMTUgLTk2Vi0zNkMxMTUgLTE2LjUgMTM3IC00My41IDE1OSAtNDMuNUMxODMgLTQzLjUgMjAwLjUgLTI0IDIwMC41IDBTMTgzIDQzLjUgMTU5IDQzLjVDMTM3IDQzLjUgMTE1IDE2LjUgMTE1IDM2Vjk2QzExNSAxMDYuNSAxMDYuNSAxMTUgOTYgMTE1SDM0QzE1LjMgMTE1IDQyIDk1IDQyIDY5QzQyIDQ2IDI0IDI4LjUgMCAyOC41Uy00MiA0NiAtNDIgNjlDLTQyIDk1IC0xNS4zIDExNSAtMzQgMTE1SC05NkMtMTA2LjUgMTE1IC0xMTUgMTA2LjUgLTExNSA5NlYtOTZDLTExNSAtMTA2LjUgLTEwNi41IC0xMTUgLTk2IC0xMTVaIiBmaWxsPSIjRDIzRjI0IiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMjMuMiIgLz4KICAgICAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEyIC0zOSkgcm90YXRlKC0xNSkiPgogICAgICAgIDxwYXRoIGQ9Ik0tNDQuNSAyMkMtNTIgMTYgLTU0IDkgLTU0IDBDLTU0IC0yMiAtMzEgLTM4IDAgLTM4QzMyIC0zOCA1My41IC0yMiA1My41IDBDNTMuNSAyMyAzMCAzOCAwIDM4US0xMSAzOCAtMjQgMzRMLTUyLjQgNDhaIiBmaWxsPSIjRkZGRkZGIiAvPgogICAgICA8L2c+CiAgICA8L2c+CiAgPC9nPgogIDxwYXRoIGQ9Ik0xNDAzIDEzMEwxNDMyIDg1TTE0MjMgMTc2TDE0NjggMTU3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTgiIGNsYXNzPSJqei1wcm9wLTIiIC8+CiAgPGNpcmNsZSBjeD0iMzYxLjIiIGN5PSI2MTUuOSIgcj0iNTgiIGZpbGw9IiNGRkZGRkYiIC8+CiAgPHBhdGggZD0iTTMwNi44IDU3OS44TDMzMy4xIDU2NS4yTDM4OS40IDY2Ni42TDMyNCA3MDNRMzA4IDY1NiAzMDYuOCA1NzkuOFoiIGZpbGw9IiNGRkZGRkYiIC8+CiAgPHBhdGggZD0iTTM2MSA2MTZMNDU4IDU2MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9Ijc4IiAvPgogIDxjaXJjbGUgY3g9IjU1OCIgY3k9IjUwNyIgcj0iMTc2IiBmaWxsPSIjRkZGRkZGIiAvPgogIDxwYXRoIGQ9Ik0zNjEgNjE2TDQ1OCA1NjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSI0OCIgLz4KICA8cGF0aCBkPSJNMTA5IDc1NkwzNjEuMiA2MTUuNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9Ijg2IiAvPgogIDxwYXRoIGQ9Ik0xMDkgNzU2TDM2MS4yIDYxNS43IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNDUuNiIgLz4KICA8Y2lyY2xlIGN4PSI1NTgiIGN5PSI1MDciIHI9IjE0NyIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI4IiAvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU1OCA1MDcpIj4KICAgIDxwYXRoIGQ9Ik0tMTExIC0xMUExMTEuNSAxMTEuNSAwIDAgMSAtNjYuNSAtODcuNU0tMTEwLjUgMTAuNUwtMTEwLjEgMTQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTFFMkUzIiBzdHJva2Utd2lkdGg9IjEwIiAvPgogIDwvZz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MjAgNTY1KSByb3RhdGUoLTYpIHNjYWxlKDEuNzYpIHRyYW5zbGF0ZSgtMzYwIC0zMzApIj4KICAgIDxnIGNsYXNzPSJqei1icm93cyI+CiAgICAgIDxwYXRoIGQ9Ik0yMzAuMyAyNTguN1EyNjcuNSAyMjYuOCAzMTAgMjQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRTFFMUUiIHN0cm9rZS13aWR0aD0iMTQuNyIgLz4KICAgICAgPHBhdGggZD0iTTM5MCAzMDJRNDIwIDI5NC43IDQ1MCAzMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUUxRSIgc3Ryb2tlLXdpZHRoPSIxMi42IiAvPgogICAgPC9nPgogICAgPGcgY2xhc3M9Imp6LWV5ZXMiPgogICAgICA8cGF0aCBkPSJNMjQwIDI5MkgzMDVRMzE0IDI5MiAzMTQgMzAxUTMxNCAzNDEgMjcyLjUgMzQxUTIzMSAzNDEgMjMxIDMwMVEyMzEgMjkyIDI0MCAyOTJaIiAvPgogICAgICA8cGF0aCBkPSJNMzk1IDMyMkg0NDVRNDUyIDMyMiA0NTIgMzI5UTQ1MiAzNjAgNDIwIDM2MFEzODggMzYwIDM4OCAzMjlRMzg4IDMyMiAzOTUgMzIyWiIgLz4KICAgIDwvZz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iMjA4IiBjeT0iNzAxIiByPSI3MCIgZmlsbD0iI0ZGRkZGRiIgc3Ryb2tlPSIjMUUxRTFFIiBzdHJva2Utd2lkdGg9IjI1IiAvPgo8L3N2Zz4K" width="180" height="120" alt="" style="flex: none; margin: 0 -8px 0 -10px" />
 <h1 style="margin: 0; font-size: 64px; line-height: 1; letter-spacing: 6px; font-weight: 900">较真</h1>
 </div>
 <p style="margin: 0; font-size: 18px; line-height: 1.6; font-weight: 600">话说得不够准，就会被人钻空子。看看你能不能把话说准。</p>
@@ -3444,9 +3603,11 @@ ${v.isStart ? html`
 </div>
 </div>
 <div class="mo-foot" style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">
+<div class="jz-sel-startrow">
 <button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick=${v.startGame}>${v.startLabel}</button>
+<button type="button" class="a-btn jz-sel-startbtn" onClick=${v.openSelect}>选关</button>
+</div>
 ${v.hasRecord ? html`<button type="button" class="a-link" style="align-self: center; flex: none" onClick=${v.restart}>${v.restartLabel}</button>` : null}
-${v.logOn ? html`<p class="jz-lognote">你的作答会自动发给主持人，用来改进游戏。</p>` : null}
 </div>
 </div>
 ` : null}
@@ -3457,7 +3618,11 @@ ${v.isLevel ? html`
 <div class="mo-rise" style="display: flex; align-items: center; gap: 10px">
 <button type="button" aria-label="回到开始页" onClick=${v.home} style="flex: none; width: 44px; height: 44px; border-radius: 14px; border: 2px solid #1E1E1E; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
 <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 700; color: #55534E">${v.lv?.tag}</div><h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 900">${v.lv?.name}</h1></div>
+<div class="jz-sel-dots">
 <ol aria-label=${v.progress} class=${v.dotsCls} style="flex: none; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none">${(v.dots || []).map((d) => html`<li class=${d?.cls} aria-hidden="true">${d?.done ? html`✓` : null}${d?.skip ? html`–` : null}${d?.cur ? html`${d?.n}` : null}</li>`)}</ol>
+<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="flex: none"><path d="M5.5 4 H13.5 M5.5 8 H13.5 M5.5 12 H13.5 M2.5 4 H2.6 M2.5 8 H2.6 M2.5 12 H2.6" fill="none" stroke="#55534E" stroke-width="2" stroke-linecap="round"></path></svg>
+<button type="button" class="jz-sel-dotsbtn" aria-label="选关" onClick=${v.openSelect}></button>
+</div>
 </div>
 ${v.isBuild ? html`
 <div class="mo-rise mo-d1" style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 16px">
@@ -3535,14 +3700,14 @@ ${v.shPass ? html`
 <p style="margin: 0; text-align: center; font-size: 18px; font-weight: 800">${v.r?.said}</p>
 <p style="margin: 0; font-size: 16px; line-height: 1.65">${v.r?.explain}</p>
 <div style="display: flex; align-items: center; gap: 10px">
-<svg class="mo-jz" viewBox="0 0 128 112" width="60" height="53" aria-hidden="true" style="flex: none"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d=${v.faceSheet?.bl}></path><path d=${v.faceSheet?.br}></path><path d=${v.faceSheet?.el} fill="#1E1E1E"></path><path d=${v.faceSheet?.er} fill="#1E1E1E"></path><path d=${v.faceSheet?.m}></path><path display=${v.faceSheet?.sweat} d="M86 28 Q93 38 86 42 Q79 38 86 28 Z" fill="#FFFFFF" stroke-width="2"></path></g></svg>
+<img class="mo-jz" src=${v.artSheet} width="60" height="53" alt="" style="flex: none" />
 <div class="mo-say" style="flex: 1; background: #ECE9E2; padding: 10px 14px; border-radius: 16px; font-size: 17px; font-weight: 700; line-height: 1.5"><span class="mo-say-t">${v.r?.quip}</span></div>
 </div>
 ` : null}
 ${v.shWin ? html`<h2 style="margin: 0; text-align: center; font-size: 34px; font-weight: 900">${v.r?.title}</h2>` : null}
 ${v.notPass ? html`
 <div style="display: flex; align-items: center; gap: 10px">
-<svg class="mo-jz" viewBox="0 0 128 112" width="64" height="56" aria-hidden="true" style="flex: none"><path d="M64 4 V16" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="64" cy="6" r="5" fill="#D23F24" stroke="#1E1E1E" stroke-width="2.5"></circle><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d=${v.faceSheet?.bl}></path><path d=${v.faceSheet?.br}></path><path d=${v.faceSheet?.el} fill="#1E1E1E"></path><path d=${v.faceSheet?.er} fill="#1E1E1E"></path><path d=${v.faceSheet?.m}></path><path display=${v.faceSheet?.spark} d="M88 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#D23F24" stroke="#D23F24" stroke-width="2"></path><path display=${v.faceSheet?.vein} d="M84 14 q5 0 5 -5 M93 9 q0 5 5 5 M98 18 q-5 0 -5 5 M89 23 q0 -5 -5 -5" stroke="#D23F24" stroke-width="3"></path><g display=${v.faceSheet?.blush} fill="#F3B6A8" stroke="none"><ellipse cx="22" cy="58" rx="6" ry="4"></ellipse><ellipse cx="78" cy="58" rx="6" ry="4"></ellipse></g></g><path d="M108 64 L116 52" stroke="#1E1E1E" stroke-width="3" stroke-linecap="round"></path><circle cx="119" cy="43" r="8" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3"></circle></svg>
+<img class="mo-jz" src=${v.artSheet} width="64" height="56" alt="" style="flex: none" />
 <div class="mo-say" style="position: relative; background: #1E1E1E; color: #FFFFFF; padding: 9px 16px; border-radius: 16px; font-size: 20px; font-weight: 900"><span class="mo-say-t">${v.jzSays}</span><div style="position: absolute; left: -6px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: #1E1E1E; transform: rotate(45deg)"></div></div>
 </div>
 ` : null}
@@ -3570,8 +3735,8 @@ ${v.sit?.vCal ? html`<div class="jz-cal">${(v.sit?.months || []).map((mo) => htm
 <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #55534E">${v.r?.sit}</p>
 <div style="display: flex; flex-direction: column; gap: 8px">${(v.rows || []).map((row) => html`<div class=${row?.cls}><span style="font-weight: 900">${row?.who}<span class="jz-mark">${row?.mark}</span></span><span>${row?.why}</span></div>`)}</div>
 ` : null}
-${v.shCaught ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再改改</button>` : null}
-${v.shMiss ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再试试</button>` : null}
+${v.shCaught ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p>${v.ask?.show ? html`<div class="jz-ask${v.ask?.cls}" aria-live="polite">${v.ask?.q ? html`<span class="jz-ask-q">${v.ask?.text}</span><button type="button" class="a-btn jz-ask-btn" onClick=${v.ask?.take}>看提示</button>` : null}${v.ask?.a ? html`<p class="jz-ask-a">${v.ask?.text}</p>` : null}</div>` : null}<button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再改改</button>` : null}
+${v.shMiss ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}${v.r?.hasNudge ? html`<b class="jz-nudge">${v.r?.nudge}</b>` : null}</p>${v.ask?.show ? html`<div class="jz-ask${v.ask?.cls}" aria-live="polite">${v.ask?.q ? html`<span class="jz-ask-q">${v.ask?.text}</span><button type="button" class="a-btn jz-ask-btn" onClick=${v.ask?.take}>看提示</button>` : null}${v.ask?.a ? html`<p class="jz-ask-a">${v.ask?.text}</p>` : null}</div>` : null}<button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再试试</button>` : null}
 ${v.shWin ? html`<p style="margin: 0; font-size: 16px; line-height: 1.65">${v.r?.explain}</p><p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 17px; font-weight: 800; line-height: 1.55">${v.r?.fix}</p>` : null}
 ${v.sheetDone ? html`
 <button type="button" class="a-link" style="align-self: center" aria-expanded=${v.codeExpanded} onClick=${v.toggleCode}>想看看 Lean 里怎么写？</button>
@@ -3590,12 +3755,13 @@ ${v.isEnd ? html`
 </div>
 <div style="display: flex; align-items: center; gap: 12px">
 ${v.allPassed ? html`<div class="jz-stamp mo-stamp" style="flex: none; width: 76px; height: 76px; position: relative"><span class="mo-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 120 120" width="76" height="76" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#FFFFFF" stroke="#D23F24" stroke-width="5"></circle><circle cx="60" cy="60" r="45" fill="none" stroke="#D23F24" stroke-width="1.8"></circle><g transform="translate(60 60) scale(0.86) translate(-60 -60)"><path d="M45 36 L55 46 L75 27" fill="none" stroke="#D23F24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><text x="60" y="74" text-anchor="middle" font-size="25" font-weight="900" fill="#D23F24">Lean</text><text x="60" y="94" text-anchor="middle" font-size="15" font-weight="800" fill="#D23F24">检查通过</text></g></svg></div>` : null}
-${v.notAll ? html`<svg viewBox="0 0 128 112" width="76" height="66" aria-hidden="true" style="flex: none"><path d="M64 16 C92 16 110 34 110 58 C110 84 90 100 64 100 C52 100 42 97 34 91 L18 100 L23 83 C18 76 17 67 17 58 C17 34 36 16 64 16 Z" fill="#1E1E1E"></path><ellipse cx="64" cy="58" rx="37" ry="31" fill="#FFFFFF"></ellipse><g transform="translate(27 25) scale(0.74)" fill="none" stroke="#1E1E1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d=${v.faceMeh?.bl}></path><path d=${v.faceMeh?.br}></path><path d=${v.faceMeh?.el}></path><path d=${v.faceMeh?.er}></path><path d=${v.faceMeh?.m}></path></g></svg>` : null}
+${v.notAll ? html`<img src=${v.artMeh} width="76" height="66" alt="" style="flex: none" />` : null}
 <div><h1 style="margin: 0; font-size: ${v.endTitleFs}px; line-height: 1.2; font-weight: 900">${v.endTitle}</h1><p style="margin: 4px 0 0; font-size: 16px; color: #55534E">${v.passedLine}</p></div>
 </div>
 <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
 ${(v.endRows || []).map((e) => html`<li style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #FFFFFF; border: 2px solid #D9D6CF; border-radius: 12px"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1E1E1E; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">${e?.n}</span><span style="flex: 1; min-width: 0; font-size: 16px; font-weight: 800">${e?.name} <span style="font-size: 13px; font-weight: 600; color: #6B6860">${e?.tag}</span></span><span class=${e?.cls} style="font-size: 15px">${e?.st}</span><span style="font-size: 14px; color: #55534E; white-space: nowrap">${e?.meta}</span></li>`)}
 </ol>
+<button type="button" class="a-btn jz-sel-endbtn" onClick=${v.openSelect}>选关</button>
 <div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">哪种关更好玩？</p><div style="display: flex; flex-wrap: wrap; gap: 8px">${(v.q1 || []).map((q) => html`<button type="button" class=${q?.cls} aria-pressed=${q?.pressed} onClick=${q?.pick}>${q?.o}</button>`)}</div></div>
 <div><p style="margin: 0 0 8px; font-size: 16px; font-weight: 800">再出 10 关，你还想玩吗？</p><div style="display: flex; flex-wrap: wrap; gap: 8px">${(v.q2 || []).map((q) => html`<button type="button" class=${q?.cls} aria-pressed=${q?.pressed} onClick=${q?.pick}>${q?.o}</button>`)}</div></div>
 <div style="display: flex; flex-direction: column; gap: 8px"><label for="note${v.uid}" style="font-size: 16px; font-weight: 800">哪里卡住了，或者哪里觉得有意思？（可不填）</label><textarea id="note${v.uid}" class="jz-in" rows="3" value=${v.note} onInput=${v.onNote}></textarea></div>
@@ -3609,18 +3775,19 @@ ${v.copyBox ? html`<textarea class="jz-in mo-drop" rows="8" readOnly=${true} val
 </div>
 ` : null}
 
-${v.host ? html`
-<div class="jz-scrim" style="position: absolute; inset: 0; z-index: 30; background: rgba(30,30,30,.45); display: flex; align-items: center; justify-content: center; padding: 24px">
-<div role="dialog" aria-modal="true" aria-label="主持人须知" class="mo-pop" style="width: 100%; background: #FFFFFF; border: 2px solid #1E1E1E; border-radius: 22px; padding: 22px; box-shadow: 4px 6px 0 rgba(30,30,30,.2)">
-<h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 900">主持人须知</h2>
-<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 8px">
-<li>让试玩者自己读、自己玩，主持人不讲解。</li>
-<li>卡住超过 3 分钟，可以提醒一句“可以点提示”。</li>
-<li>记下前 3 关有没有靠讲解才过。</li>
-<li>玩完请试玩者点“复制结果”，把那段文字发给你。</li>
-</ul>
-<button type="button" class="a-btn" style="width: 100%; margin-top: 18px" onClick=${v.closeHost}>知道了</button>
+${v.isSelect ? html`
+<div class="jz-sel" data-sel-scroll="1">
+<div class="jz-sel-head">
+<button type="button" class="jz-sel-back" aria-label="返回" onClick=${v.selBack}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#1E1E1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div class="jz-sel-heading"><h1 class="jz-sel-title">选关</h1><p class="jz-sel-count">${v.sel?.passedLine}</p></div>
 </div>
+${(v.sel?.chapters || []).map((ch) => html`
+<section class="jz-sel-ch">
+<div class="jz-sel-chhead"><h2 class="jz-sel-chtitle">${ch?.title}</h2><span class="jz-sel-range">${ch?.range}</span></div>
+<p class="jz-sel-note">${ch?.note}</p>
+<div class="jz-sel-list">${(ch?.levels || []).map((L) => html`<button type="button" class="jz-sel-row ${L?.cls}" data-sel=${L?.st} aria-label=${L?.aria} onClick=${L?.go}><span class="jz-sel-no">${L?.n}</span><span class="jz-sel-txt"><span class="jz-sel-rname">${L?.name}</span><span class="jz-sel-rmode">${L?.mode}</span></span>${L?.passed ? html`<span class="jz-sel-ok" aria-hidden="true">✓</span>` : null}${L?.skipped ? html`<span class="jz-sel-tag" aria-hidden="true">跳过</span>` : null}${L?.next ? html`<span class="jz-sel-tag" aria-hidden="true">下一关</span>` : null}</button>`)}</div>
+</section>
+`)}
 </div>
 ` : null}
 
@@ -3630,7 +3797,7 @@ ${v.ghost?.show ? html`
 ${(v.bumps || []).map((bmp) => html`<div key=${bmp?.key} class=${bmp?.cls} aria-hidden="true" onAnimationEnd=${bmp?.end} style="position: absolute; left: ${bmp?.x}px; top: ${bmp?.y}px; z-index: 39; pointer-events: none; width: ${bmp?.w}px; height: ${bmp?.h}px; opacity: ${bmp?.op}; --fx: ${bmp?.fx}px; --fy: ${bmp?.fy}px; --o0: ${bmp?.o0}">${bmp?.text}</div>`)}
 </div>`;
 };
-  var STATES = ["start","host","L1","L1-loose","L2-pass","L3","L3-loose","L4","L4-strict","L5","L5-miss","L5-win","L6","L6-win","end","L2","L7","L7-loose","L8","L8-loose","L9","L9-strict","L10","L10-loose","L11","L11-strict","L12","L12-strict","L13","L13-win","L14","L14-strict","L15","L15-win","L16","L16-win","L17","L17-loose","L18","L18-miss","L18-win","L19","L19-loose","L20","L20-win","L21","L21-false","L21-short","L21-pass","L22","L22-unsure","L22-short","L22-pass","L23","L23-false","L23-unsure","L23-short","L23-short2","L23-pass","L24","L24-false","L24-unsure","L24-short","L24-short2","L24-pass","L25","L25-unsure","L25-short","L25-short2","L25-pass"];
+  var STATES = ["start","L1","L1-loose","L2-pass","L3","L3-loose","L4","L4-strict","L5","L5-miss","L5-win","L6","L6-win","end","select-new","select-mid","select-done","L2","L7","L7-loose","L8","L8-loose","L9","L9-strict","L10","L10-loose","L11","L11-strict","L12","L12-strict","L13","L13-win","L14","L14-strict","L15","L15-win","L16","L16-win","L17","L17-loose","L18","L18-miss","L18-win","L19","L19-loose","L20","L20-win","L21","L21-false","L21-short","L21-pass","L22","L22-unsure","L22-short","L22-pass","L23","L23-false","L23-unsure","L23-short","L23-short2","L23-pass","L24","L24-false","L24-unsure","L24-short","L24-short2","L24-pass","L25","L25-unsure","L25-short","L25-short2","L25-pass"];
   var q = new URLSearchParams(location.search).get('s');
   var initial = STATES.indexOf(q) > -1 ? q : "L21";
   if ((q && q !== 'start') || initial !== 'start') window.JZSTORE.preview();

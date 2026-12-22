@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { convertDc } from './dc2htm.mjs';
+import { ART } from './jz-art.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)); // 路径里有空格或中文时也能用
 // JZ_OUT 可以改输出文件（打几个试验版本对比时用）。第三章样品（build/build-ch3.mjs）还会给：
@@ -91,6 +92,9 @@ const TEMPLATE_PATCHES = [
     '<ol aria-label="关卡进度" class="{{ dotsCls }}" style="display: flex; align-items: center; gap: 6px;'],
 ];
 const LOGIC_PATCHES = [
+  ['较真的插图：面板里按结果换一张', 'v.faceMeh = FACES.meh;',
+    "v.faceMeh = FACES.meh; v.artSheet = JZ_ART[v.shPass ? 'meh' : v.shWin ? 'huff' : 'smug']; v.artMeh = JZ_ART.meh;"],
+  ['较真的插图：三张', '  var FACES = {', '  var JZ_ART = ' + JSON.stringify(ART) + ';\n  var FACES = {'],
   ['预设画面：新加的第 5–8 关也有“先错一次再对”的玩法和用时',
     "L6: [{ rain: [0, 0, 0], wet: [1, 0, 0] }] };\n  var SECS = { L1: 52, L2: 96, L3: 75, L4: 128, L5: 64, L6: 41 };",
     "L6: [{ rain: [0, 0, 0], wet: [1, 0, 0] }],\n    L7: [['lateAll', 'paid'], ['paidAll', 'late']], L8: [['dA', 'kE'], ['kA', 'dE']], L9: [['wetD', 'rained'], ['dryD', 'noRain']], L10: [['got', 'gaveW'], ['got', 'back']],\n    L11: [['all', 'didnt'], ['some', 'didnt']], L12: [['lateAll', 'unpaid'], ['lateEx', 'unpaid']],\n    L13: [{ late: [1, 0, 0], paid: [1, 0, 0] }, { late: [1, 0, 0], paid: [0, 1, 0] }], L14: [['exactly2', 'did'], ['atLeast2', 'did']],\n    L15: [{ trash: [1, 1, 0] }, { trash: [1, 1, 1] }], L16: [{ opens: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, { opens: [[1, 1, 0], [0, 1, 0], [0, 0, 1]] }],\n    L17: [['dA', 'kE', 'cannot'], ['dE', 'kA', 'cannot']], L18: [{ gift: [[0, 1, 0], [0, 0, 1], [1, 0, 0]] }, { gift: [[0, 1, 1], [1, 0, 0], [0, 0, 0]] }],\n    L19: [['every', 'toSome'], ['one', 'fromAll']], L20: [{ rain: [1, 0, 0], wet: [1, 0, 0] }, { rain: [1, 0, 0], wet: [0, 0, 0] }] };\n  var SECS = { L1: 52, L2: 96, L3: 75, L4: 128, L5: 64, L6: 41, L7: 83, L8: 70, L9: 112, L10: 135,\n    L11: 47, L12: 91, L13: 58, L14: 66, L15: 49, L16: 77, L17: 154, L18: 88, L19: 121, L20: 62 };"],
@@ -170,11 +174,15 @@ const LOGIC_PATCHES = [
 // 动画补丁：给设计稿的元素加上 mo- 开头的 class（样式在 src/d/motion.css），再加几处配合动画的界面逻辑。
 // 设计稿自带的动画（积木弹一下、点积木飞过去、面板滑上来、盖章）原样保留。
 const BURST = '<span class="mo-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
+// 设计稿里用小头像的几处，换成插图：按宽高找到那一个 <svg>，整个换掉
+const HEAD = (w, h) => read('src/d/design/D-Game.dc.html').match(new RegExp(`<svg viewBox="0 0 128 112" width="${w}" height="${h}"[\\s\\S]*?</svg>`))[0];
 const MOTION_TEMPLATE = [
   ['开始页：介绍依次升上来', '<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">',
     '<div class="mo-start" style="flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 12px; display: flex; flex-direction: column; gap: 16px">'],
-  ['开始页：较真轻轻浮动', '<svg viewBox="0 0 128 112" width="124" height="108" aria-hidden="true">',
-    '<svg class="mo-float" viewBox="0 0 128 112" width="124" height="108" aria-hidden="true">'],
+  ['开始页：较真换成插图，轻轻浮动', HEAD(124, 108),
+    `<img class="mo-float" src="${ART.smug}" width="180" height="120" alt="" style="flex: none; margin: 0 -8px 0 -10px">`],
+  // 插图放进原来头像的位置，宽高和原来的头像一样：人物和对话框（标题）的摆法不变
+  ['结束页的较真换成插图', HEAD(76, 66), '<img src="{{ artMeh }}" width="76" height="66" alt="" style="flex: none">'],
   ['开始页：按钮最后出现', '<div style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">',
     '<div class="mo-foot" style="flex: none; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 2px">'],
   ['每一关换一个 key，进关时重新播放进场动画',
@@ -212,12 +220,10 @@ const MOTION_TEMPLATE = [
   ['结果面板：按结果加 class（过关、抓到、没抓到），关上时滑下去', '<div class="jz-sheet" role="dialog"', '<div class="jz-sheet {{ sheetCls }}" role="dialog"'],
   ['过关的章：波纹和碎纸', '<div class="jz-stamp" style="align-self: center; width: 120px; height: 120px">',
     '<div class="jz-stamp mo-stamp" style="align-self: center; width: 120px; height: 120px; position: relative">' + BURST],
-  ['过关面板里的较真', '<svg viewBox="0 0 128 112" width="60" height="53" aria-hidden="true" style="flex: none">',
-    '<svg class="mo-jz" viewBox="0 0 128 112" width="60" height="53" aria-hidden="true" style="flex: none">'],
+  ['过关面板里的较真换成插图（和原来的头像一样大，旁边的气泡不变）', HEAD(60, 53), '<img class="mo-jz" src="{{ artSheet }}" width="60" height="53" alt="" style="flex: none">'],
   ['过关面板里较真的话（气泡和里面的字分开，字等气泡出来以后再出）', '<div style="flex: 1; background: #ECE9E2; padding: 10px 14px; border-radius: 16px; font-size: 17px; font-weight: 700; line-height: 1.5">{{ r.quip }}</div>',
     '<div class="mo-say" style="flex: 1; background: #ECE9E2; padding: 10px 14px; border-radius: 16px; font-size: 17px; font-weight: 700; line-height: 1.5"><span class="mo-say-t">{{ r.quip }}</span></div>'],
-  ['反驳面板里的较真', '<svg viewBox="0 0 128 112" width="64" height="56" aria-hidden="true" style="flex: none">',
-    '<svg class="mo-jz" viewBox="0 0 128 112" width="64" height="56" aria-hidden="true" style="flex: none">'],
+  ['反驳面板里的较真换成插图（同上）', HEAD(64, 56), '<img class="mo-jz" src="{{ artSheet }}" width="64" height="56" alt="" style="flex: none">'],
   ['反驳面板里较真的话（同上，字单独包一层）', '<div style="position: relative; background: #1E1E1E; color: #FFFFFF; padding: 9px 16px; border-radius: 16px; font-size: 20px; font-weight: 900">{{ jzSays }}',
     '<div class="mo-say" style="position: relative; background: #1E1E1E; color: #FFFFFF; padding: 9px 16px; border-radius: 16px; font-size: 20px; font-weight: 900"><span class="mo-say-t">{{ jzSays }}</span>'],
   ...[0, 1, 2].map((k) => [`送礼图里被标出的人，圈闪两下（${k + 1}）`, `<circle cx="{{ sit.n${k}.x }}" cy="{{ sit.n${k}.y }}" r="35"`,
