@@ -676,13 +676,45 @@ const SELECT_LOGIC = [
       + "      v.endTitleFs = v.endTitle.length > 8 ? 28 : 30;"],
 ];
 
+// 卡住时的引导（2026-12-22 加的。12-19 的试玩汇总里 25 关没人点过提示，第 15、20 关有人一上来就摆错）：
+//   1. 同一关错了两次（这一趟进关以后），答错了的面板里主动问“卡住了？要不要看一条提示？”，还有没看的提示才问；
+//      点“看提示”，下一条提示就出在面板里，关卡页的提示框也多一条（和点下面的“提示”按钮一样记一次，另记 hintsFromAsk）。
+//   2. 挑错关没抓到时，有的关（第 15、20 关，见 src/levels.mjs 的 nudge）在“两句话都……看不出区别”后面多一句引导，加粗。
+// 样式在 src/d/motion.css 末尾（.jz-ask、.jz-nudge）。AI 页（src/ai/page.js）也问，样子一样。
+const ASK = '<sc-if value="{{ ask.show }}"><div class="jz-ask{{ ask.cls }}" aria-live="polite"><sc-if value="{{ ask.q }}"><span class="jz-ask-q">{{ ask.text }}</span>'
+  + '<button type="button" class="a-btn jz-ask-btn" onClick="{{ ask.take }}">看提示</button></sc-if><sc-if value="{{ ask.a }}"><p class="jz-ask-a">{{ ask.text }}</p></sc-if></div></sc-if>';
+const STUCK_TEMPLATE = [
+  ['答错了（说准它、说服较真）：错了两次就问要不要看提示',
+    '{{ r.summary }}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再改改</button>',
+    '{{ r.summary }}</p>' + ASK + '<button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再改改</button>'],
+  ['没抓到（挑错）：有引导的关多说一句；错了两次就问要不要看提示',
+    '{{ r.summary }}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再试试</button>',
+    '{{ r.summary }}<sc-if value="{{ r.hasNudge }}"><b class="jz-nudge">{{ r.nudge }}</b></sc-if></p>' + ASK
+      + '<button type="button" class="a-btn a-main" style="width: 100%" onClick="{{ retry }}">再试试</button>'],
+];
+const STUCK_LOGIC = [
+  ['没抓到时的引导', "summary: r.summary || '',", "summary: r.summary || '', nudge: r.nudge || '', hasNudge: !!r.nudge,"],
+  ['同一关错了两次：面板里问要不要看提示；点了，下一条提示出在面板里',
+    '    v.retry = function () { closeSheet(c, function () { mut(c, function (g2, L2) { if (!L2.done) L2.sheet = null; }); }); };',
+    `    v.retry = function () { closeSheet(c, function () { mut(c, function (g2, L2) { if (!L2.done) L2.sheet = null; }); }); };
+    var asked = sh && sh.asked, wrong = v.shCaught || v.shMiss; // asked：这个面板里看了第几条提示
+    v.ask = { show: !!(wrong && (asked || (L.fails >= 2 && L.hints < P.hints.length))), q: !asked, a: !!asked, cls: asked ? ' is-open' : '',
+      text: asked ? '提示 ' + asked + '：' + P.hints[asked - 1] : '卡住了？要不要' + (L.hints ? '再' : '') + '看一条提示？',
+      take: function () {
+        var g2 = S(c), L2 = g2.lv[g2.cur], P2 = LV[g2.cur];
+        if (!L2.sheet || L2.sheet.asked || L2.hints >= P2.hints.length) return;
+        c._rec.hint(P2.id, 'ask');
+        mut(c, function (g3, L3) { L3.hints += 1; L3.sheet = Object.assign({}, L3.sheet, { asked: L3.hints }); });
+      } };`],
+];
+
 // 结束页的进度圆点一行最多放 24 个（框宽 350，左边是返回按钮）：多了就在第 20 关后面换行
 const AI_CSS = `/* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC）：结束页的进度圆点分两行 ---- */
 .jd .jz-dots.is-two { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 .jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }`;
 
-const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE], 'D-Game.dc.html'));
-const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : []), ...SELECT_LOGIC], 'jz-game.js');
+const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE, ...STUCK_TEMPLATE], 'D-Game.dc.html'));
+const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : []), ...SELECT_LOGIC, ...STUCK_LOGIC], 'jz-game.js');
 // 设计稿只列了六关的画面；新加的关卡在这里补上（?s=L9-strict 这样打开）
 const states = [...((dc.props.initial && dc.props.initial.options) || ['start']), 'L2', 'L7', 'L7-loose', 'L8', 'L8-loose', 'L9', 'L9-strict', 'L10', 'L10-loose',
   'L11', 'L11-strict', 'L12', 'L12-strict', 'L13', 'L13-win', 'L14', 'L14-strict', 'L15', 'L15-win', 'L16', 'L16-win',
@@ -940,4 +972,4 @@ const html = shell
 const outPath = OUT.startsWith('/') ? OUT : root + OUT;
 mkdirSync(outPath.replace(/[^/]*$/, ''), { recursive: true });
 writeFileSync(outPath, html);
-console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}、${SELECT_LOGIC.length} 处选关页补丁都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);
+console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}、${SELECT_LOGIC.length} 处选关页补丁、${STUCK_TEMPLATE.length + STUCK_LOGIC.length} 处卡住时引导的补丁都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);

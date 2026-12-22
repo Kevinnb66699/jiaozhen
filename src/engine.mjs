@@ -268,6 +268,8 @@ export function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
       title: caught ? TEXT.huntWin : TEXT.huntMiss,
       quip: caught ? TEXT.huntWinQuip : null,
       summary: caught ? null : TEXT.huntMissSummary.replace('{成立或不成立}', it ? TEXT.yes : TEXT.no),
+      // 没抓到时多说的一句引导（只有几关有，比如第 15、20 关，见 levels.mjs 的 nudge）
+      nudge: !caught && L.nudge ? L.nudge(w, it, at) : null,
       explain: caught ? L.winText(w, it) : null,
       fixSays: caught ? L.fixSays : null,
       situation: situation(id, w, blame, blameMarks),
@@ -309,7 +311,8 @@ export function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
     return {
       data: R,
       enter(id) { const S = lv(id); if (!R.startedAt) R.startedAt = Date.now(); if (!S.t0) S.t0 = Date.now(); },
-      hint(id) { const S = lv(id); if (!S.passed) S.hints += 1; },
+      // via 是 'ask'：玩家同一关错了两次，结果面板主动问要不要看提示，玩家点了“看提示”（2026-12-22 起，另记在 hintsFromAsk）
+      hint(id, via) { const S = lv(id); if (!S.passed) { S.hints += 1; if (via === 'ask') S.hintsFromAsk = (S.hintsFromAsk || 0) + 1; } },
       sawLean(id) { lv(id).leanSeen = true; },
       submitBuild(id, result) {
         const S = lv(id);

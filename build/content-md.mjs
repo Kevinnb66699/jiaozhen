@@ -96,7 +96,9 @@ LEVELS.forEach((L, i) => {
     samples.fail.forEach((w) => {
       if (v.intentTbl[w] !== v.aiTbl[w]) throw new Error(`${L.id} 情况 ${w} 不是没抓到`);
       P(`  - 例子`);
-      show(w);
+      const iv = show(w);
+      // 有引导的关（第 15、20 关）：没抓到时面板里多说的一句
+      if (L.nudge) P(`    - 多说一句引导：${L.nudge(w, iv, v.aiTbl[w] === '1')}`);
     });
     P('- 抓到了的例子：');
     samples.win.forEach((w) => {

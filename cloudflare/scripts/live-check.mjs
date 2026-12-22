@@ -73,6 +73,8 @@ ok(aiPage.code === 200 && aiPage.body.includes(`<meta name="jz-ai" content="${J}
 ok(aiPage.body.includes(`<meta name="jz-home" content="${J}/">`), `AI 关知道主游戏在 ${J}/（回开始页、玩完回结束页）`);
 ok(aiPage.body.includes("'jz-sel-dots', href: HOME + '#select'"), `AI 关右上角的进度点能回游戏的选关页（${J}/#select）`);
 ok(CH4.every((x) => aiPage.body.includes(`"id":"${x.id}","no":${x.n},`)), `${J}/ai 上有第四章这 ${CH4.length} 关，关号对得上`);
+ok(page.body.includes('jz-ask-btn') && page.body.includes('卡住了？要不要') && page.body.includes('“最多一个”除了正好一个') && aiPage.body.includes('jz-ask-btn'),
+  '卡住时的引导上了：同一关错两次问要不要看提示（游戏和 AI 页），第 15 关点错后多一句引导（2026-12-22）');
 const st = curl(J + '/api/ai/status');
 let stj = {};
 try { stj = JSON.parse(st.body); } catch (e) { /* 下面报 */ }

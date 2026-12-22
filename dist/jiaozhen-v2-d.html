@@ -258,6 +258,18 @@ body{margin:0}
 /* 结束页的“选关”：关多了结束页要往下滚，这个按钮不跟着被压扁 */
 .jd .jz-sel-endbtn { flex: none; }
 
+/* ---------- 卡住时的引导（2026-12-22，见 build/build-d.mjs 的 STUCK_TEMPLATE） ---------- */
+/* 挑错关没抓到时多说的一句（第 15、20 关）：接在灰框里的说明后面，另起一行加粗 */
+.jd .jz-nudge { display: block; margin-top: 6px; font-weight: 800; }
+/* 同一关错了两次：灰框下面问要不要看提示（虚线框，和关卡页的提示框一个样子），等两行对比出来以后再升上来；
+   点了“看提示”，框里换成那条提示 */
+.jd .jz-ask { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; background: #FFFFFF; border: 2px dashed #A8A49B; border-radius: 14px;
+  animation: moRise .3s .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.jd .jz-ask-q { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.45; }
+.jd .jz-ask .jz-ask-btn { flex: none; height: 44px; padding: 0 14px; font-size: 16px; box-shadow: 0 3px 0 #1E1E1E; }
+.jd .jz-ask.is-open { display: block; padding: 10px 14px; animation: none; }
+.jd .jz-ask-a { margin: 0; font-size: 16px; line-height: 1.55; animation: moFade .3s ease-out backwards; }
+
 @media (prefers-reduced-motion: reduce) {
   .jd *, .jd *::before, .jd *::after {
     animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
@@ -1333,6 +1345,9 @@ const LEVELS = [
     describe: (w) => LEVELS.find((L) => L.id === 'L1').describe(w),
     fixSays: '没倒过垃圾的，要么一个都没有，要么只有一个人。',
     winText: () => '三个人都倒过垃圾，没倒过的一个都没有。原话成立：“最多一个”也包括一个都没有；较真的说法却不成立：它把“最多一个”当成了“正好一个”。',
+    // 没抓到时多说一句引导（结果面板里，接在“两句话都……看不出区别”后面）。it、at：这种情况下原话、较真的说法成不成立（Lean 算的）。
+    // 2026-12-19 的试玩里，三个人有两个先交了“三个人都没倒过”：较真的说法不成立了，可原话也不成立
+    nudge: (w, it) => (it ? '“最多一个”除了正好一个，还包括哪种情况？' : '没倒过的超过一个，原话也不成立了。要抓到较真，得让原话成立、较真的说法不成立。'),
     hints: ['“最多一个”，能不能是零个？', '摆三个人都倒过垃圾。'],
   },
   {
@@ -1555,6 +1570,8 @@ const LEVELS = [
       const t = R3.find((d) => rainOf(w)(d) && !wetOf(w)(d));
       return `${DAYS[t]}下了雨，地上却是干的（比如雨很小，一会儿就干了），原话不成立；可地上湿的日子都下过雨，较真的说法成立。原话要两边正好对上，较真只说了一半。`;
     },
+    // 没抓到时多说一句引导（见第 15 关）。2026-12-19 的试玩里，有人摆的是“地上湿、没下雨”：这正是较真说到的那一半，两句一起不成立
+    nudge: (w, it, at) => (at ? '三天都对得上，所以两句话都成立。摆一天对不上的试试。' : '地上湿却没下雨，较真的说法也不认（它说了“地上湿的日子，都下过雨”）。试试它没说到的那一半。'),
     hints: ['“正好就是”，要两边完全对上。较真只说了哪一半？', '摆一天：下了雨，地上却是干的。'],
   },
 ];
@@ -1826,6 +1843,8 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
       title: caught ? TEXT.huntWin : TEXT.huntMiss,
       quip: caught ? TEXT.huntWinQuip : null,
       summary: caught ? null : TEXT.huntMissSummary.replace('{成立或不成立}', it ? TEXT.yes : TEXT.no),
+      // 没抓到时多说的一句引导（只有几关有，比如第 15、20 关，见 levels.mjs 的 nudge）
+      nudge: !caught && L.nudge ? L.nudge(w, it, at) : null,
       explain: caught ? L.winText(w, it) : null,
       fixSays: caught ? L.fixSays : null,
       situation: situation(id, w, blame, blameMarks),
@@ -1867,7 +1886,8 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
     return {
       data: R,
       enter(id) { const S = lv(id); if (!R.startedAt) R.startedAt = Date.now(); if (!S.t0) S.t0 = Date.now(); },
-      hint(id) { const S = lv(id); if (!S.passed) S.hints += 1; },
+      // via 是 'ask'：玩家同一关错了两次，结果面板主动问要不要看提示，玩家点了“看提示”（2026-12-22 起，另记在 hintsFromAsk）
+      hint(id, via) { const S = lv(id); if (!S.passed) { S.hints += 1; if (via === 'ask') S.hintsFromAsk = (S.hintsFromAsk || 0) + 1; } },
       sawLean(id) { lv(id).leanSeen = true; },
       submitBuild(id, result) {
         const S = lv(id);
@@ -2518,7 +2538,7 @@ window.JZSTORE = (function () {
     v.shCaught = !!(sh && sh.type === 'build' && !r.pass); v.shPass = !!(sh && sh.type === 'build' && r.pass);
     v.shMiss = !!(sh && sh.type === 'hunt' && !r.caught); v.shWin = !!(sh && sh.type === 'hunt' && r.caught);
     v.sheetCls = (v.shPass ? 'is-pass' : v.shWin ? 'is-win' : v.shCaught ? 'is-caught' : 'is-miss') + (g.closing ? ' is-closing' : '') + (isLevel && P.cmd ? ' is-cmd' : ''); v.scrimCls = g.closing ? ' is-closing' : '';
-    v.r = r ? { title: r.title, summary: r.summary || '', explain: r.explain || '', quip: r.quip || '', fix: r.fixSays ? '正确的说法应该是：「' + r.fixSays + '」' : '',
+    v.r = r ? { title: r.title, summary: r.summary || '', nudge: r.nudge || '', hasNudge: !!r.nudge, explain: r.explain || '', quip: r.quip || '', fix: r.fixSays ? '正确的说法应该是：「' + r.fixSays + '」' : '',
       mine: r.sentence ? (r.mineLabel || '你的句子') + '：「' + r.sentence + '」' : '', lead: r.lead || '你看这种情况：', said: r.sentence ? '「' + r.sentence + '」' : '', sit: r.situation ? r.situation.text : '' } : {};
     v.sit = r && r.situation ? sitVM(P, r.situation.facts, r.situation.highlight) : sitVM(P, blank(P));
     var pair = r && !r.pass ? (r.rows || [r.original, r.yours || r.ai]) : [];
@@ -2530,6 +2550,15 @@ window.JZSTORE = (function () {
     v.codeOpen = g.code; v.codeExpanded = g.code ? 'true' : 'false';
     v.toggleCode = function () { var g2 = S(c); if (!g2.code) c._rec.sawLean(LV[g2.cur].id); mut(c, function (g3) { g3.code = !g3.code; }); };
     v.retry = function () { closeSheet(c, function () { mut(c, function (g2, L2) { if (!L2.done) L2.sheet = null; }); }); };
+    var asked = sh && sh.asked, wrong = v.shCaught || v.shMiss; // asked：这个面板里看了第几条提示
+    v.ask = { show: !!(wrong && (asked || (L.fails >= 2 && L.hints < P.hints.length))), q: !asked, a: !!asked, cls: asked ? ' is-open' : '',
+      text: asked ? '提示 ' + asked + '：' + P.hints[asked - 1] : '卡住了？要不要' + (L.hints ? '再' : '') + '看一条提示？',
+      take: function () {
+        var g2 = S(c), L2 = g2.lv[g2.cur], P2 = LV[g2.cur];
+        if (!L2.sheet || L2.sheet.asked || L2.hints >= P2.hints.length) return;
+        c._rec.hint(P2.id, 'ask');
+        mut(c, function (g3, L3) { L3.hints += 1; L3.sheet = Object.assign({}, L3.sheet, { asked: L3.hints }); });
+      } };
     v.next = function () { closeSheet(c, function () { goNext(c); }); };
     v.nextLabel = i === LV.length - 1 ? '看看成绩' : '下一关';
 
@@ -2844,8 +2873,8 @@ ${v.sit?.vCal ? html`<div class="jz-cal">${(v.sit?.months || []).map((mo) => htm
 <p style="margin: 0; font-size: 16px; line-height: 1.55; color: #55534E">${v.r?.sit}</p>
 <div style="display: flex; flex-direction: column; gap: 8px">${(v.rows || []).map((row) => html`<div class=${row?.cls}><span style="font-weight: 900">${row?.who}<span class="jz-mark">${row?.mark}</span></span><span>${row?.why}</span></div>`)}</div>
 ` : null}
-${v.shCaught ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再改改</button>` : null}
-${v.shMiss ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p><button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再试试</button>` : null}
+${v.shCaught ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}</p>${v.ask?.show ? html`<div class="jz-ask${v.ask?.cls}" aria-live="polite">${v.ask?.q ? html`<span class="jz-ask-q">${v.ask?.text}</span><button type="button" class="a-btn jz-ask-btn" onClick=${v.ask?.take}>看提示</button>` : null}${v.ask?.a ? html`<p class="jz-ask-a">${v.ask?.text}</p>` : null}</div>` : null}<button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再改改</button>` : null}
+${v.shMiss ? html`<p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 16px; line-height: 1.6">${v.r?.summary}${v.r?.hasNudge ? html`<b class="jz-nudge">${v.r?.nudge}</b>` : null}</p>${v.ask?.show ? html`<div class="jz-ask${v.ask?.cls}" aria-live="polite">${v.ask?.q ? html`<span class="jz-ask-q">${v.ask?.text}</span><button type="button" class="a-btn jz-ask-btn" onClick=${v.ask?.take}>看提示</button>` : null}${v.ask?.a ? html`<p class="jz-ask-a">${v.ask?.text}</p>` : null}</div>` : null}<button type="button" class="a-btn a-main" style="width: 100%" onClick=${v.retry}>再试试</button>` : null}
 ${v.shWin ? html`<p style="margin: 0; font-size: 16px; line-height: 1.65">${v.r?.explain}</p><p style="margin: 0; padding: 10px 14px; background: #EFEDE8; border-radius: 16px; font-size: 17px; font-weight: 800; line-height: 1.55">${v.r?.fix}</p>` : null}
 ${v.sheetDone ? html`
 <button type="button" class="a-link" style="align-self: center" aria-expanded=${v.codeExpanded} onClick=${v.toggleCode}>想看看 Lean 里怎么写？</button>

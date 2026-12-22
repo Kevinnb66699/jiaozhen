@@ -147,6 +147,12 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-hit{color:#D23F24}
 .jz-fade{animation:jzIn .25s ease-out both}
 @keyframes jzIn{from{opacity:0;transform:translateY(6px)}}
+/* 同一关错了两次：面板里问要不要看提示（和主游戏一样，见 build/build-d.mjs 的 STUCK_TEMPLATE）；点了“看提示”，框里换成那条提示 */
+.jz-ask{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#fff;border:2px dashed #A8A49B;border-radius:14px}
+.jz-ask-q{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.45}
+.jz-ask .jz-ask-btn{flex:none;height:44px;padding:0 14px;font-size:16px;box-shadow:0 3px 0 #1E1E1E}
+.jz-ask.is-open{display:block;padding:10px 14px}
+.jz-ask-a{margin:0;font-size:16px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 /* 《较真》新手指引的样式（src/guide/guide.js）。颜色和形状照 D 版：黑 #1E1E1E、白、灰、朱红 #D23F24，2 像素黑边，圆角，平的投影。
@@ -472,7 +478,7 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
     if (S) quit();
     T = L.text || D.text; K = T.kinds;
     var R = rec(L.id);
-    S = { L: L, hints: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status };
+    S = { L: L, hints: 0, fails: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status }; // fails：这一趟进关以后错了几次（askBox 用）
     upd(L.id, function (x) { if (!x.t0) x.t0 = Date.now(); });
     document.title = '较真 · 第 ' + L.no + ' 关：' + L.name + '（' + T.tag + '）';
     if (/^https?:$/.test(location.protocol) && LEVELS.length > 1) {
@@ -574,17 +580,34 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
     ui.clear.disabled = S.busy || !ui.ta.value;
   }
   function say(t) { ui.msg.textContent = t; ui.msg.hidden = !t; }
-  function hint() {
+  // via 是 'ask'：从答错了的面板里问的那句点进来的（另记在 hintsFromAsk，和主游戏一样）；点“提示”按钮时传进来的是点击事件
+  function hint(via) {
     var L = S.L;
     if (S.hints >= L.hints.length) return;
     S.hints += 1;
-    upd(L.id, function (x) { x.hints += 1; });
+    upd(L.id, function (x) { x.hints += 1; if (via === 'ask') x.hintsFromAsk = (x.hintsFromAsk || 0) + 1; });
     empty(ui.hintBox);
     L.hints.slice(0, S.hints).forEach(function (t) { ui.hintBox.appendChild(h('p', { text: t })); });
     ui.hintBox.hidden = false;
     paintBar();
     ui.hintBox.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
   }
+  // 卡住时（2026-12-22，和主游戏一样）：同一关错了两次（这一趟进关以后），面板里主动问要不要看提示，还有没看的提示才问；
+  // 点“看提示”，下一条提示就出在面板里，关卡里的提示框也多一条（和点“提示”按钮一样记一次，另记 hintsFromAsk）。没有要问的就返回 null
+  function askBox() {
+    if (S.fails < 2 || S.hints >= S.L.hints.length) return null;
+    var box = h('div', { class: 'jz-ask jz-fade', 'aria-live': 'polite', style: 'animation-delay:.2s' });
+    box.appendChild(h('span', { class: 'jz-ask-q', text: '卡住了？要不要' + (S.hints ? '再' : '') + '看一条提示？' }));
+    box.appendChild(h('button', { type: 'button', class: 'a-btn jz-ask-btn', text: '看提示', onclick: function () {
+      if (S.hints >= S.L.hints.length) return;
+      hint('ask');
+      empty(box);
+      box.classList.add('is-open');
+      box.appendChild(h('p', { class: 'jz-ask-a jz-fade', text: '提示 ' + S.hints + '：' + S.L.hints[S.hints - 1] }));
+    } }));
+    return box;
+  }
+  function addAsk(col) { S.fails += 1; var a = askBox(); if (a) col.appendChild(a); }
 
   // 这关玩完以后去哪：下一关；最后一关回主游戏的结束页；没有主游戏（双击打开的文件）就只关上面板
   function nextLabel() { return nextOf(S.L) ? '下一关' : HOME ? '看看成绩' : '好的'; }
@@ -816,6 +839,7 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
     if (!pass) {
       if (K[ev.kind].summary) rest.appendChild(h('p', { class: 'jz-sum jz-fade', text: K[ev.kind].summary }));
       if (ev.theorems) rest.appendChild(h('p', { class: 'jz-small', text: '这个判定用 Lean 复查过：' + ev.theorems + ' 条定理，全部通过。' }));
+      addAsk(rest);
       rest.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再改改', onclick: function () { close(function () { ui.ta.focus(); }); } }));
     } else {
       sh.proofWait = wait('较真在照你的话写 Lean 证明');
@@ -1059,6 +1083,7 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
       col.appendChild(h('div', { class: 'jz-lead jz-fade' }, [K.unknown.lead, h('span', { class: 'jz-hit', text: '“' + f.text + '”' })]));
       col.appendChild(boardOf(L, i, blame(L, i, f.table)));
       col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.unknown.summary }));
+      addAsk(col);
       if (canReveal()) col.appendChild(revealBtn());
       col.appendChild(againBtn());
     } else if (holds) {
@@ -1067,6 +1092,7 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
       col.appendChild(h('div', { class: 'jz-rows jz-fade' }, [holdRow(c.reading, true)]));
       col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.holds.summary }));
       if (c.valid && C.tries >= 2) col.appendChild(h('p', { class: 'jz-text jz-fade', text: '要是怎么摆都不行，说不定这句真的没毛病。' }));
+      addAsk(col);
       if (canReveal()) col.appendChild(revealBtn());
       col.appendChild(againBtn());
     } else {
@@ -1099,6 +1125,7 @@ html.jzg-mirroring .jd .jz-ghost:not(.jzg-mirror) { visibility: hidden !importan
     noteC(c, 'missed');
     sh = claimSheet(K.missed.title, 'smug'); col = sh.col;
     col.appendChild(h('p', { class: 'jz-sum jz-fade', text: K.missed.summary }));
+    addAsk(col);
     if (canReveal()) col.appendChild(revealBtn());
     col.appendChild(againBtn('再找找'));
     sh.kind = 'missed';

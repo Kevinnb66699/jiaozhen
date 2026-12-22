@@ -1025,6 +1025,9 @@ const LEVELS = [
     describe: (w) => LEVELS.find((L) => L.id === 'L1').describe(w),
     fixSays: '没倒过垃圾的，要么一个都没有，要么只有一个人。',
     winText: () => '三个人都倒过垃圾，没倒过的一个都没有。原话成立：“最多一个”也包括一个都没有；较真的说法却不成立：它把“最多一个”当成了“正好一个”。',
+    // 没抓到时多说一句引导（结果面板里，接在“两句话都……看不出区别”后面）。it、at：这种情况下原话、较真的说法成不成立（Lean 算的）。
+    // 2026-12-19 的试玩里，三个人有两个先交了“三个人都没倒过”：较真的说法不成立了，可原话也不成立
+    nudge: (w, it) => (it ? '“最多一个”除了正好一个，还包括哪种情况？' : '没倒过的超过一个，原话也不成立了。要抓到较真，得让原话成立、较真的说法不成立。'),
     hints: ['“最多一个”，能不能是零个？', '摆三个人都倒过垃圾。'],
   },
   {
@@ -1247,6 +1250,8 @@ const LEVELS = [
       const t = R3.find((d) => rainOf(w)(d) && !wetOf(w)(d));
       return `${DAYS[t]}下了雨，地上却是干的（比如雨很小，一会儿就干了），原话不成立；可地上湿的日子都下过雨，较真的说法成立。原话要两边正好对上，较真只说了一半。`;
     },
+    // 没抓到时多说一句引导（见第 15 关）。2026-12-19 的试玩里，有人摆的是“地上湿、没下雨”：这正是较真说到的那一半，两句一起不成立
+    nudge: (w, it, at) => (at ? '三天都对得上，所以两句话都成立。摆一天对不上的试试。' : '地上湿却没下雨，较真的说法也不认（它说了“地上湿的日子，都下过雨”）。试试它没说到的那一半。'),
     hints: ['“正好就是”，要两边完全对上。较真只说了哪一半？', '摆一天：下了雨，地上却是干的。'],
   },
 ];
@@ -2382,6 +2387,8 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
       title: caught ? TEXT.huntWin : TEXT.huntMiss,
       quip: caught ? TEXT.huntWinQuip : null,
       summary: caught ? null : TEXT.huntMissSummary.replace('{成立或不成立}', it ? TEXT.yes : TEXT.no),
+      // 没抓到时多说的一句引导（只有几关有，比如第 15、20 关，见 levels.mjs 的 nudge）
+      nudge: !caught && L.nudge ? L.nudge(w, it, at) : null,
       explain: caught ? L.winText(w, it) : null,
       fixSays: caught ? L.fixSays : null,
       situation: situation(id, w, blame, blameMarks),
@@ -2423,7 +2430,8 @@ function makeEngine(VERDICTS, LEVEL_LIST = LEVELS) {
     return {
       data: R,
       enter(id) { const S = lv(id); if (!R.startedAt) R.startedAt = Date.now(); if (!S.t0) S.t0 = Date.now(); },
-      hint(id) { const S = lv(id); if (!S.passed) S.hints += 1; },
+      // via 是 'ask'：玩家同一关错了两次，结果面板主动问要不要看提示，玩家点了“看提示”（2026-12-22 起，另记在 hintsFromAsk）
+      hint(id, via) { const S = lv(id); if (!S.passed) { S.hints += 1; if (via === 'ask') S.hintsFromAsk = (S.hintsFromAsk || 0) + 1; } },
       sawLean(id) { lv(id).leanSeen = true; },
       submitBuild(id, result) {
         const S = lv(id);

@@ -137,4 +137,10 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-hit{color:#D23F24}
 .jz-fade{animation:jzIn .25s ease-out both}
 @keyframes jzIn{from{opacity:0;transform:translateY(6px)}}
+/* 同一关错了两次：面板里问要不要看提示（和主游戏一样，见 build/build-d.mjs 的 STUCK_TEMPLATE）；点了“看提示”，框里换成那条提示 */
+.jz-ask{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:#fff;border:2px dashed #A8A49B;border-radius:14px}
+.jz-ask-q{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.45}
+.jz-ask .jz-ask-btn{flex:none;height:44px;padding:0 14px;font-size:16px;box-shadow:0 3px 0 #1E1E1E}
+.jz-ask.is-open{display:block;padding:10px 14px}
+.jz-ask-a{margin:0;font-size:16px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
