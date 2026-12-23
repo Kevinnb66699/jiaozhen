@@ -144,3 +144,17 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #D23F24;outline-of
 .jz-ask.is-open{display:block;padding:10px 14px}
 .jz-ask-a{margin:0;font-size:16px;line-height:1.55}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* 每日一题（2026-12-23 起，build/build-daily.mjs）：右上角的“往期”，往期列表一天一行 */
+.jz-past{font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:0 10px 0 14px}
+.jz-today{display:flex;flex-direction:column;gap:10px}
+.jz-today p{margin:0}
+.jz-days{display:flex;flex-direction:column;gap:8px}
+.jz-day{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:6px 12px;background:#fff;border:2px solid #D9D6CF;border-radius:14px;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jz-day:hover{border-color:#1E1E1E}
+.jz-day:focus-visible{outline:3px solid #D23F24;outline-offset:2px}
+.jz-day.is-today{border-color:#1E1E1E}
+.jz-day .dt{flex:none;width:64px;font-size:14px;font-weight:700;color:#55534E}
+.jz-day.is-today .dt{color:#D23F24}
+.jz-day svg{flex:none;margin:0!important}
+.jz-day .nm{flex:1;min-width:0;font-size:17px;font-weight:800}
+.jz-soon{flex:none;font-size:13px;color:#8A867E}

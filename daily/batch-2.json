@@ -1,0 +1,3091 @@
+{
+ "note": "第 2 批：程序先挑套路（plan-2.json），Claude 照提纲写场景（batch-2.src.mjs 展开），check.mjs 用 Lean 核对。",
+ "made": "2026-12-23",
+ "puzzles": [
+  {
+   "id": "D19",
+   "sid": "S01",
+   "structure": "0,1,2,3,4,5,6",
+   "name": "小红花",
+   "scene": "周五交作业，小林、小周、小吴都按时交了。发本子时，有人的本子上贴着小红花。",
+   "worldDoc": "每个人交没交作业、本子上有没有小红花",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "hw",
+     "lean": "Hw",
+     "doc": "p 交了作业",
+     "on": "交了",
+     "off": "没交",
+     "ask": "交没交作业",
+     "icon": "book",
+     "iconOff": "bookx"
+    },
+    {
+     "id": "flower",
+     "lean": "Flower",
+     "doc": "p 的本子上有小红花",
+     "on": "有红花",
+     "off": "没红花",
+     "ask": "有没有小红花",
+     "icon": "flower",
+     "iconOff": "flowerx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "三个人都交了作业",
+     "lean": "∀ p : Person, Hw w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人的本子上有小红花",
+     "lean": "∃ p : Person, Flower w p"
+    }
+   ],
+   "aiSays": "谁拿了小红花？我闭着眼都能猜到！",
+   "hints": [
+    "场景只说了“有人”拿到小红花，没说是几个人。",
+    "拿到小红花的，可能是一个，也可能是两个、三个。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "原来“有人”这两个字，能藏这么多种情况。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人拿到了小红花，那小周肯定也拿到了。",
+     "reading": "小周有小红花",
+     "lean": "Flower w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "说不定只有小林和小吴拿到了。"
+    },
+    {
+     "id": "b",
+     "say": "有人拿到了小红花，说明只有一个人拿到。",
+     "reading": "只有一个人有小红花",
+     "lean": "∃ p : Person, Flower w p ∧ ∀ q : Person, Flower w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "“有人”可没说只有一个，三个人都拿到也行。"
+    },
+    {
+     "id": "c",
+     "say": "有人交了作业，还拿到了小红花。",
+     "reading": "有人交了作业又有红花",
+     "lean": "∃ p : Person, Hw w p ∧ Flower w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "大家都交了，拿红花的那个当然也交了。"
+    },
+    {
+     "id": "d",
+     "say": "总有人没拿到小红花吧？",
+     "reading": "有人没有小红花",
+     "lean": "∃ p : Person, ¬ Flower w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "老师心情好，三个人都贴了也不奇怪。"
+    },
+    {
+     "id": "e",
+     "say": "小吴交了作业。",
+     "reading": "小吴交了作业",
+     "lean": "Hw w .xiaowu",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "三个人都交了，小吴当然也交了。"
+    },
+    {
+     "id": "f",
+     "say": "至少两个人拿到了小红花。",
+     "reading": "至少两个人有小红花",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Flower w p ∧ Flower w q",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "说不定只有一个人拿到，别想多了。"
+    }
+   ]
+  },
+  {
+   "id": "D20",
+   "sid": "S02",
+   "structure": "0,1,2,3,9,11,18,19,27",
+   "name": "放学下雨",
+   "scene": "放学突然下起大雨。带了伞的人，回家路上都没淋湿。小林今天带了伞。",
+   "worldDoc": "每个人带没带伞、回家淋没淋湿",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "umbrella",
+     "lean": "Umbrella",
+     "doc": "p 带了伞",
+     "on": "带了伞",
+     "off": "没带伞",
+     "ask": "带没带伞",
+     "icon": "umbrella",
+     "iconOff": "umbrellax"
+    },
+    {
+     "id": "wet",
+     "lean": "Wet",
+     "doc": "p 回家路上淋湿了",
+     "on": "淋湿了",
+     "off": "没淋湿",
+     "ask": "淋没淋湿",
+     "icon": "rain",
+     "iconOff": "fine"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "带了伞的人都没淋湿",
+     "lean": "∀ p : Person, Umbrella w p → ¬ Wet w p"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了伞",
+     "lean": "Umbrella w .xiaolin"
+    }
+   ],
+   "aiSays": "下雨天谁淋湿了，我一猜一个准！",
+   "hints": [
+    "带了伞就不会淋湿，可没说没带伞就一定淋湿。",
+    "场景只说了小林带伞，小周和小吴呢？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "看来没带伞的人，也有办法不淋湿。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "只有小林带了伞，小周肯定没带。",
+     "reading": "小周没带伞",
+     "lean": "¬ Umbrella w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "场景只说了小林，小周说不定也带了。"
+    },
+    {
+     "id": "b",
+     "say": "小林带了伞，所以他没淋湿。",
+     "reading": "小林没淋湿",
+     "lean": "¬ Wet w .xiaolin",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "带伞的都没淋湿，小林带了，那就没湿。"
+    },
+    {
+     "id": "c",
+     "say": "没淋湿的人，肯定都带了伞。",
+     "reading": "没淋湿的人都带了伞",
+     "lean": "∀ p : Person, ¬ Wet w p → Umbrella w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "没带伞也能不淋湿，比如在小卖部等雨停。"
+    },
+    {
+     "id": "d",
+     "say": "小吴淋湿了，那他肯定没带伞。",
+     "reading": "小吴淋湿的话就没带伞",
+     "lean": "Wet w .xiaowu → ¬ Umbrella w .xiaowu",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "带了伞的都没淋湿，淋湿了就是没带。"
+    },
+    {
+     "id": "e",
+     "say": "小周要是没带伞，就一定淋湿了。",
+     "reading": "小周没带伞的话就淋湿了",
+     "lean": "¬ Umbrella w .xiaozhou → Wet w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "caught": "没带伞也可以蹭别人的伞嘛。"
+    },
+    {
+     "id": "f",
+     "say": "至少有一个人没淋湿。",
+     "reading": "有人没淋湿",
+     "lean": "∃ p : Person, ¬ Wet w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小林就没淋湿啊。"
+    }
+   ]
+  },
+  {
+   "id": "D21",
+   "sid": "S03",
+   "structure": "0,9,18,27,36,45,54",
+   "name": "游泳课",
+   "scene": "游泳课上，会游泳的去深水区，不会游泳的留在浅水区，大家都照做了。三个人里有人会游泳。",
+   "worldDoc": "每个人会不会游泳、在深水区还是浅水区",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "swim",
+     "lean": "Swim",
+     "doc": "p 会游泳",
+     "on": "会游泳",
+     "off": "不会游",
+     "ask": "会不会游泳",
+     "icon": "swim",
+     "iconOff": "swimx"
+    },
+    {
+     "id": "deep",
+     "lean": "Deep",
+     "doc": "p 在深水区",
+     "on": "在深水区",
+     "off": "在浅水区",
+     "ask": "在哪个区",
+     "icon": "wave",
+     "iconOff": "wavex"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "会游泳的人都去了深水区",
+     "lean": "∀ p : Person, Swim w p → Deep w p"
+    },
+    {
+     "id": "F2",
+     "text": "不会游泳的人都留在浅水区",
+     "lean": "∀ p : Person, ¬ Swim w p → ¬ Deep w p"
+    },
+    {
+     "id": "F3",
+     "text": "有人会游泳",
+     "lean": "∃ p : Person, Swim w p"
+    }
+   ],
+   "aiSays": "谁会游泳？看看谁在深水区就知道了！",
+   "hints": [
+    "场景只说有人会游泳，没说几个。",
+    "会游泳的，可能是一个人，也可能是三个人。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "深水区里到底几个人，场景可没说。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人会游泳，那小周肯定也会。",
+     "reading": "小周会游泳",
+     "lean": "Swim w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "说不定会游泳的只有小林一个。"
+    },
+    {
+     "id": "b",
+     "say": "会游泳的只有一个人。",
+     "reading": "只有一个人会游泳",
+     "lean": "∃ p : Person, Swim w p ∧ ∀ q : Person, Swim w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "三个人都会游泳，也和场景对得上。"
+    },
+    {
+     "id": "c",
+     "say": "深水区里肯定有人。",
+     "reading": "有人在深水区",
+     "lean": "∃ p : Person, Deep w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "有人会游泳，会游泳的都去了深水区。"
+    },
+    {
+     "id": "d",
+     "say": "总有人在浅水区吧。",
+     "reading": "有人在浅水区",
+     "lean": "∃ p : Person, ¬ Deep w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "要是三个都会游，浅水区就空了。"
+    },
+    {
+     "id": "e",
+     "say": "在深水区的人，都会游泳。",
+     "reading": "在深水区的都会游泳",
+     "lean": "∀ p : Person, Deep w p → Swim w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "不会游的都在浅水区，所以深水区的都会游。"
+    },
+    {
+     "id": "f",
+     "say": "小吴在浅水区的话，他就不会游泳。",
+     "reading": "小吴在浅水区的话就不会游",
+     "lean": "¬ Deep w .xiaowu → ¬ Swim w .xiaowu",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "会游泳的都去深水区了，在浅水区就是不会。"
+    }
+   ]
+  },
+  {
+   "id": "D22",
+   "sid": "S04",
+   "structure": "1,2,3,10,17,33,34,35,42,49",
+   "name": "早读迟到",
+   "scene": "早读课，迟到的人都要在教室门口站着读。今天三个人里有人迟到了，不过小林准时到了。",
+   "worldDoc": "每个人迟没迟到、在不在门口站着读",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "late",
+     "lean": "Late",
+     "doc": "p 早读迟到了",
+     "on": "迟到了",
+     "off": "准时",
+     "ask": "迟没迟到",
+     "icon": "clock",
+     "iconOff": "clockok"
+    },
+    {
+     "id": "stand",
+     "lean": "Stand",
+     "doc": "p 在门口站着读",
+     "on": "站门口",
+     "off": "在座位",
+     "ask": "站没站门口",
+     "icon": "stand",
+     "iconOff": "seat"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "迟到的人都要在门口站着读",
+     "lean": "∀ p : Person, Late w p → Stand w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人迟到了",
+     "lean": "∃ p : Person, Late w p"
+    },
+    {
+     "id": "F3",
+     "text": "小林没迟到",
+     "lean": "¬ Late w .xiaolin"
+    }
+   ],
+   "aiSays": "门口站着谁，我不用看都知道！",
+   "hints": [
+    "小林没迟到，可场景没说另外两个人都迟到了。",
+    "站在门口的人，一定是迟到的吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "看来站在门口的，不一定都是迟到的。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林没迟到，那小周肯定在门口站着。",
+     "reading": "小周在门口站着",
+     "lean": "Stand w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "迟到的可能只有小吴，小周好好坐着呢。"
+    },
+    {
+     "id": "b",
+     "say": "迟到的只有一个人。",
+     "reading": "只有一个人迟到",
+     "lean": "∃ p : Person, Late w p ∧ ∀ q : Person, Late w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "小周和小吴都迟到，也和场景对得上。"
+    },
+    {
+     "id": "c",
+     "say": "门口肯定站着人。",
+     "reading": "有人在门口站着",
+     "lean": "∃ p : Person, Stand w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "有人迟到，迟到的都得站门口。"
+    },
+    {
+     "id": "d",
+     "say": "小吴站在门口，说明他迟到了。",
+     "reading": "小吴站门口的话就是迟到了",
+     "lean": "Stand w .xiaowu → Late w .xiaowu",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小吴说不定是自己想站着读。"
+    },
+    {
+     "id": "e",
+     "say": "至少两个人站在门口。",
+     "reading": "至少两个人站门口",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Stand w p ∧ Stand w q",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "迟到的可能只有一个，门口就站一个。"
+    },
+    {
+     "id": "f",
+     "say": "有人没迟到。",
+     "reading": "有人没迟到",
+     "lean": "∃ p : Person, ¬ Late w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小林就没迟到。"
+    }
+   ]
+  },
+  {
+   "id": "D23",
+   "sid": "S05",
+   "structure": "0,1,2,3,4,5,6,16,17,18,19,20,21,22",
+   "name": "拍合影",
+   "scene": "拍合影那天，小林和小周都戴了红领巾。三个人里，有人戴了帽子。",
+   "worldDoc": "每个人戴没戴帽子、戴没戴红领巾",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "hat",
+     "lean": "Hat",
+     "doc": "p 戴了帽子",
+     "on": "戴帽子",
+     "off": "没戴帽",
+     "ask": "戴没戴帽子",
+     "icon": "hat",
+     "iconOff": "hatx"
+    },
+    {
+     "id": "scarf",
+     "lean": "Scarf",
+     "doc": "p 戴了红领巾",
+     "on": "戴红领巾",
+     "off": "没红领巾",
+     "ask": "戴没戴红领巾",
+     "icon": "scarf",
+     "iconOff": "scarfx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林戴了红领巾",
+     "lean": "Scarf w .xiaolin"
+    },
+    {
+     "id": "F2",
+     "text": "小周戴了红领巾",
+     "lean": "Scarf w .xiaozhou"
+    },
+    {
+     "id": "F3",
+     "text": "有人戴了帽子",
+     "lean": "∃ p : Person, Hat w p"
+    }
+   ],
+   "aiSays": "照片我还没看，谁戴了什么我全知道！",
+   "hints": [
+    "戴帽子的“有人”，是谁、几个，场景都没说。",
+    "小吴戴没戴红领巾，场景也没说。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "一张合影，能有这么多种样子。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人既戴了帽子，又戴了红领巾。",
+     "reading": "有人帽子红领巾都戴了",
+     "lean": "∃ p : Person, Hat w p ∧ Scarf w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "要是只有小吴戴帽子，他又没戴红领巾呢？"
+    },
+    {
+     "id": "b",
+     "say": "总有人没戴帽子吧。",
+     "reading": "有人没戴帽子",
+     "lean": "∃ p : Person, ¬ Hat w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "三个人都戴帽子，照片也挺好看的。"
+    },
+    {
+     "id": "c",
+     "say": "至少两个人戴了红领巾。",
+     "reading": "至少两个人戴了红领巾",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Scarf w p ∧ Scarf w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小林和小周，正好两个。"
+    },
+    {
+     "id": "d",
+     "say": "小林戴了帽子。",
+     "reading": "小林戴了帽子",
+     "lean": "Hat w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "戴帽子的可能是小吴，不是小林。"
+    },
+    {
+     "id": "e",
+     "say": "没戴帽子的人，都戴了红领巾。",
+     "reading": "没戴帽子的都戴了红领巾",
+     "lean": "∀ p : Person, ¬ Hat w p → Scarf w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小吴可能既没戴帽子，也没戴红领巾。"
+    },
+    {
+     "id": "f",
+     "say": "小吴没戴红领巾。",
+     "reading": "小吴没戴红领巾",
+     "lean": "¬ Scarf w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "场景没说小吴，他也可能戴了。"
+    }
+   ]
+  },
+  {
+   "id": "D24",
+   "sid": "S06",
+   "structure": "0,1,2,3,9,11,18,19",
+   "name": "满分奖状",
+   "scene": "期中考试，考了满分的都能领到奖状。三个人里至少两个没考满分；小林没领到奖状。",
+   "worldDoc": "每个人考没考满分、领没领到奖状",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "full",
+     "lean": "Full",
+     "doc": "p 考了满分",
+     "on": "考满分",
+     "off": "没满分",
+     "ask": "考没考满分",
+     "icon": "hundred",
+     "iconOff": "hundredx"
+    },
+    {
+     "id": "award",
+     "lean": "Award",
+     "doc": "p 领到了奖状",
+     "on": "有奖状",
+     "off": "没奖状",
+     "ask": "有没有奖状",
+     "icon": "medal",
+     "iconOff": "nomedal"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "考了满分的都能领到奖状",
+     "lean": "∀ p : Person, Full w p → Award w p"
+    },
+    {
+     "id": "F2",
+     "text": "至少两个人没考满分",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Full w p ∧ ¬ Full w q"
+    },
+    {
+     "id": "F3",
+     "text": "小林没领到奖状",
+     "lean": "¬ Award w .xiaolin"
+    }
+   ],
+   "aiSays": "奖状发给谁，我一算就知道！",
+   "hints": [
+    "满分的都有奖状。小林没奖状，那他考满分了吗？",
+    "“至少两个”也可能是三个。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "满分和奖状，可不是一回事。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林没领到奖状，说明他没考满分。",
+     "reading": "小林没考满分",
+     "lean": "¬ Full w .xiaolin",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "满分的都有奖状，他没有，那就不是满分。"
+    },
+    {
+     "id": "b",
+     "say": "至少两个没满分，那就有一个满分，有人领了奖状。",
+     "reading": "有人领到了奖状",
+     "lean": "∃ p : Person, Award w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "caught": "三个人都没考满分，也说得通。"
+    },
+    {
+     "id": "c",
+     "say": "小林没奖状，那小周肯定有。",
+     "reading": "小周领到了奖状",
+     "lean": "Award w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "说不定三个人都没领到。"
+    },
+    {
+     "id": "d",
+     "say": "没考满分的，就领不到奖状。",
+     "reading": "没满分的都没奖状",
+     "lean": "∀ p : Person, ¬ Full w p → ¬ Award w p",
+     "intent": "hole",
+     "trap": "否定前件",
+     "caught": "说不定有人进步大，也发了奖状。"
+    },
+    {
+     "id": "e",
+     "say": "至少两个人没领到奖状。",
+     "reading": "至少两个人没奖状",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Award w p ∧ ¬ Award w q",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "没满分的也可能有奖状，比如进步奖。"
+    },
+    {
+     "id": "f",
+     "say": "有人既没考满分，也没领到奖状。",
+     "reading": "有人没满分也没奖状",
+     "lean": "∃ p : Person, ¬ Full w p ∧ ¬ Award w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小林就是这样。"
+    }
+   ]
+  },
+  {
+   "id": "D25",
+   "sid": "S07",
+   "structure": "1,2,4,10,12,17,20,28",
+   "name": "年会抽奖",
+   "scene": "年会抽奖，抽中一等奖的人都要上台领奖。三个人里正好一个人抽中了一等奖。小林上台了。",
+   "worldDoc": "每个人抽没抽中一等奖、上没上台",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "prize",
+     "lean": "Prize",
+     "doc": "p 抽中了一等奖",
+     "on": "一等奖",
+     "off": "没抽中",
+     "ask": "抽没抽中",
+     "icon": "gift",
+     "iconOff": "giftx"
+    },
+    {
+     "id": "stage",
+     "lean": "Stage",
+     "doc": "p 上台了",
+     "on": "上台了",
+     "off": "没上台",
+     "ask": "上没上台",
+     "icon": "mic",
+     "iconOff": "micx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "抽中一等奖的人都要上台",
+     "lean": "∀ p : Person, Prize w p → Stage w p"
+    },
+    {
+     "id": "F2",
+     "text": "正好一个人抽中了一等奖",
+     "lean": "∃ p : Person, Prize w p ∧ ∀ q : Person, Prize w q → q = p"
+    },
+    {
+     "id": "F3",
+     "text": "小林上台了",
+     "lean": "Stage w .xiaolin"
+    }
+   ],
+   "aiSays": "一等奖是谁的？看谁上台就知道啦！",
+   "hints": [
+    "抽中的都上台，可上台的不一定都抽中了。",
+    "小林上台，也许是去表演节目的。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "上台的人，不一定都是去领奖的。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林上台了，一等奖肯定是他的。",
+     "reading": "小林抽中了一等奖",
+     "lean": "Prize w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小林说不定是上台表演节目的。"
+    },
+    {
+     "id": "b",
+     "say": "一等奖是小林的，所以小周没抽中。",
+     "reading": "小周没抽中",
+     "lean": "¬ Prize w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "一等奖也可能是小周的，小林是上台唱歌的。"
+    },
+    {
+     "id": "c",
+     "say": "有人抽中了一等奖，还上了台。",
+     "reading": "有人抽中了也上了台",
+     "lean": "∃ p : Person, Prize w p ∧ Stage w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "抽中的那个人，一定会上台。"
+    },
+    {
+     "id": "d",
+     "say": "总有人没上台吧。",
+     "reading": "有人没上台",
+     "lean": "∃ p : Person, ¬ Stage w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "三个人都上台也行，比如一起表演。"
+    },
+    {
+     "id": "e",
+     "say": "至少两个人没抽中。",
+     "reading": "至少两个人没抽中",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Prize w p ∧ ¬ Prize w q",
+     "intent": "ok",
+     "trap": "数数",
+     "ok": "正好一个抽中，剩下两个都没中。"
+    },
+    {
+     "id": "f",
+     "say": "小吴要是抽中了，他就上台了。",
+     "reading": "小吴抽中的话就上了台",
+     "lean": "Prize w .xiaowu → Stage w .xiaowu",
+     "intent": "ok",
+     "trap": "肯定前件",
+     "ok": "规矩就是这样定的。"
+    }
+   ]
+  },
+  {
+   "id": "D26",
+   "sid": "S08",
+   "structure": "1,3,9,11,17,19,33,35",
+   "name": "合唱团",
+   "scene": "合唱团招人，三个人都去试唱了，至少两个人选上了。另外，小林会弹钢琴，小周不会。",
+   "worldDoc": "每个人选没选上合唱团、会不会弹钢琴",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "choir",
+     "lean": "Choir",
+     "doc": "p 选上了合唱团",
+     "on": "选上了",
+     "off": "没选上",
+     "ask": "选没选上",
+     "icon": "note",
+     "iconOff": "notex"
+    },
+    {
+     "id": "piano",
+     "lean": "Piano",
+     "doc": "p 会弹钢琴",
+     "on": "会弹琴",
+     "off": "不会弹",
+     "ask": "会不会弹琴",
+     "icon": "piano",
+     "iconOff": "pianox"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人选上了合唱团",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Choir w p ∧ Choir w q"
+    },
+    {
+     "id": "F2",
+     "text": "小林会弹钢琴",
+     "lean": "Piano w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周不会弹钢琴",
+     "lean": "¬ Piano w .xiaozhou"
+    }
+   ],
+   "aiSays": "合唱团选谁，看会不会弹琴就知道了！",
+   "hints": [
+    "选没选上，和会不会弹琴有关系吗？场景没说。",
+    "“至少两个”也可能是三个。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "会弹琴和选上合唱团，原来是两回事。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "选上的人里，肯定有会弹琴的。",
+     "reading": "有人选上了又会弹琴",
+     "lean": "∃ p : Person, Choir w p ∧ Piano w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是选上的是小周和小吴，小吴又不会弹呢？"
+    },
+    {
+     "id": "b",
+     "say": "总有一个人没选上吧。",
+     "reading": "有人没选上",
+     "lean": "∃ p : Person, ¬ Choir w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "caught": "三个人都选上，也算“至少两个”。"
+    },
+    {
+     "id": "c",
+     "say": "小林和小周，正好一个会弹钢琴。",
+     "reading": "小林小周正好一个会弹",
+     "lean": "(Piano w .xiaolin ∧ ¬ Piano w .xiaozhou) ∨ (¬ Piano w .xiaolin ∧ Piano w .xiaozhou)",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小林会，小周不会，正好一个。"
+    },
+    {
+     "id": "d",
+     "say": "选上的人里，有不会弹琴的。",
+     "reading": "有人选上了却不会弹琴",
+     "lean": "∃ p : Person, Choir w p ∧ ¬ Piano w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是小林和小吴选上，两个都会弹呢？"
+    },
+    {
+     "id": "e",
+     "say": "小林选上了。",
+     "reading": "小林选上了",
+     "lean": "Choir w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "选上的可能是小周和小吴。"
+    },
+    {
+     "id": "f",
+     "say": "至少有一个人选上了。",
+     "reading": "有人选上了",
+     "lean": "∃ p : Person, Choir w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "至少两个选上，当然有人选上。"
+    }
+   ]
+  },
+  {
+   "id": "D27",
+   "sid": "S09",
+   "structure": "1,9,17,25,33,41,49",
+   "name": "交作文",
+   "scene": "三个人里正好一个当了班长，就是小林。周一交作文，三个人里有人交了。",
+   "worldDoc": "每个人是不是班长、交没交作文",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "monitor",
+     "lean": "Monitor",
+     "doc": "p 是班长",
+     "on": "当班长",
+     "off": "不是班长",
+     "ask": "是不是班长",
+     "icon": "flag",
+     "iconOff": "flagx"
+    },
+    {
+     "id": "essay",
+     "lean": "Essay",
+     "doc": "p 交了作文",
+     "on": "交作文",
+     "off": "没交",
+     "ask": "交没交作文",
+     "icon": "pencil",
+     "iconOff": "pencilx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人当了班长",
+     "lean": "∃ p : Person, Monitor w p ∧ ∀ q : Person, Monitor w q → q = p"
+    },
+    {
+     "id": "F2",
+     "text": "小林当了班长",
+     "lean": "Monitor w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "有人交了作文",
+     "lean": "∃ p : Person, Essay w p"
+    }
+   ],
+   "aiSays": "班长肯定带头交作文，这还用说？",
+   "hints": [
+    "场景说了班长是谁，可没说谁交了作文。",
+    "“有人交了”，交的可能是一个，也可能是三个。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "当班长和交作文，场景可没扯在一起。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小周不是班长。",
+     "reading": "小周不是班长",
+     "lean": "¬ Monitor w .xiaozhou",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "班长只有一个，就是小林。"
+    },
+    {
+     "id": "b",
+     "say": "班长带头，小林肯定交了作文。",
+     "reading": "小林交了作文",
+     "lean": "Essay w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "交作文的可能是小吴，小林忘带了。"
+    },
+    {
+     "id": "c",
+     "say": "总有人没交作文吧。",
+     "reading": "有人没交作文",
+     "lean": "∃ p : Person, ¬ Essay w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "三个人都交了，也是“有人交了”。"
+    },
+    {
+     "id": "d",
+     "say": "有人交了作文，但不是班长。",
+     "reading": "有人交了作文却不是班长",
+     "lean": "∃ p : Person, Essay w p ∧ ¬ Monitor w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "要是只有小林交了作文呢？"
+    },
+    {
+     "id": "e",
+     "say": "没交作文的，都不是班长。",
+     "reading": "没交作文的都不是班长",
+     "lean": "∀ p : Person, ¬ Essay w p → ¬ Monitor w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "班长小林也可能忘交了。"
+    },
+    {
+     "id": "f",
+     "say": "至少两个人不是班长。",
+     "reading": "至少两个人不是班长",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Monitor w p ∧ ¬ Monitor w q",
+     "intent": "ok",
+     "trap": "数数",
+     "ok": "只有小林是，剩下两个都不是。"
+    }
+   ]
+  },
+  {
+   "id": "D28",
+   "sid": "S10",
+   "structure": "10,12,14,17,20,21,33,34,35",
+   "name": "音乐会",
+   "scene": "去听音乐会，买了票的人都进场了。三个人里有人买了票；散场时一数，正好一个人没进去。",
+   "worldDoc": "每个人买没买票、进没进场",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "ticket",
+     "lean": "Ticket",
+     "doc": "p 买了票",
+     "on": "买了票",
+     "off": "没买票",
+     "ask": "买没买票",
+     "icon": "ticket",
+     "iconOff": "ticketx"
+    },
+    {
+     "id": "inside",
+     "lean": "Inside",
+     "doc": "p 进场了",
+     "on": "进场了",
+     "off": "没进场",
+     "ask": "进没进场",
+     "icon": "door",
+     "iconOff": "doorx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "买了票的人都进场了",
+     "lean": "∀ p : Person, Ticket w p → Inside w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人买了票",
+     "lean": "∃ p : Person, Ticket w p"
+    },
+    {
+     "id": "F3",
+     "text": "正好一个人没进场",
+     "lean": "∃ p : Person, ¬ Inside w p ∧ ∀ q : Person, ¬ Inside w q → q = p"
+    }
+   ],
+   "aiSays": "谁进了场，谁就买了票，这多简单！",
+   "hints": [
+    "买了票就能进场，可进场的都买了票吗？",
+    "没进场的那个人，买票了吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "进场的人，不一定都是自己买的票。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人没买票。",
+     "reading": "有人没买票",
+     "lean": "∃ p : Person, ¬ Ticket w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "没进场的那个人，肯定没买票。"
+    },
+    {
+     "id": "b",
+     "say": "进了场的人，都买了票。",
+     "reading": "进场的人都买了票",
+     "lean": "∀ p : Person, Inside w p → Ticket w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "说不定有人是被朋友带进去的。"
+    },
+    {
+     "id": "c",
+     "say": "有人没买票，却进了场。",
+     "reading": "有人没买票也进了场",
+     "lean": "∃ p : Person, ¬ Ticket w p ∧ Inside w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "要是两个人买了票、一个没买也没进，就没这回事。"
+    },
+    {
+     "id": "d",
+     "say": "小周进场了，那他一定买了票。",
+     "reading": "小周进场的话就买了票",
+     "lean": "Inside w .xiaozhou → Ticket w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小周可能是蹭了朋友的票。"
+    },
+    {
+     "id": "e",
+     "say": "有人买了票，也进了场。",
+     "reading": "有人买了票也进了场",
+     "lean": "∃ p : Person, Ticket w p ∧ Inside w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "有人买了票，买了票的都进场了。"
+    },
+    {
+     "id": "f",
+     "say": "小林没进场的话，他就没买票。",
+     "reading": "小林没进场的话就没买票",
+     "lean": "¬ Inside w .xiaolin → ¬ Ticket w .xiaolin",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "买了票的都进场了，没进场就是没买。"
+    }
+   ]
+  },
+  {
+   "id": "D29",
+   "sid": "S11",
+   "structure": "1,3,11,17,19,33,35,43,49,51",
+   "name": "春游零食",
+   "scene": "春游那天，小林带了水果，小周没带。三个人里，有人水果和饼干都带了。",
+   "worldDoc": "每个人带没带水果、带没带饼干",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "fruit",
+     "lean": "Fruit",
+     "doc": "p 带了水果",
+     "on": "带水果",
+     "off": "没水果",
+     "ask": "带没带水果",
+     "icon": "apple",
+     "iconOff": "applex"
+    },
+    {
+     "id": "cookie",
+     "lean": "Cookie",
+     "doc": "p 带了饼干",
+     "on": "带饼干",
+     "off": "没饼干",
+     "ask": "带没带饼干",
+     "icon": "cookie",
+     "iconOff": "cookiex"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林带了水果",
+     "lean": "Fruit w .xiaolin"
+    },
+    {
+     "id": "F2",
+     "text": "小周没带水果",
+     "lean": "¬ Fruit w .xiaozhou"
+    },
+    {
+     "id": "F3",
+     "text": "有人水果和饼干都带了",
+     "lean": "∃ p : Person, Fruit w p ∧ Cookie w p"
+    }
+   ],
+   "aiSays": "带水果的人都爱带饼干，我太懂了！",
+   "hints": [
+    "水果和饼干都带的那个人，是谁？场景没说。",
+    "小林带了水果，可他带饼干了吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "“有人两样都带”，可没说是谁。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林带了水果，那他肯定也带了饼干。",
+     "reading": "小林带了饼干",
+     "lean": "Cookie w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "两样都带的可能是小吴，小林只带了水果。"
+    },
+    {
+     "id": "b",
+     "say": "带了水果的人，都带了饼干。",
+     "reading": "带水果的都带了饼干",
+     "lean": "∀ p : Person, Fruit w p → Cookie w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "有人两样都带，不等于带水果的都带了饼干。"
+    },
+    {
+     "id": "c",
+     "say": "要是小林没带饼干，那小吴两样都带了。",
+     "reading": "小林没饼干的话小吴两样都带",
+     "lean": "¬ Cookie w .xiaolin → Fruit w .xiaowu ∧ Cookie w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "小周没带水果，不是小林，就只能是小吴。"
+    },
+    {
+     "id": "d",
+     "say": "小吴肯定也带了水果。",
+     "reading": "小吴带了水果",
+     "lean": "Fruit w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "两样都带的要是小林，小吴可能啥都没带。"
+    },
+    {
+     "id": "e",
+     "say": "有人带了饼干。",
+     "reading": "有人带了饼干",
+     "lean": "∃ p : Person, Cookie w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "两样都带的那个人，就带了饼干。"
+    },
+    {
+     "id": "f",
+     "say": "小周什么都没带，饼干也没带。",
+     "reading": "小周没带饼干",
+     "lean": "¬ Cookie w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小周没带水果，可饼干说不定带了。"
+    }
+   ]
+  },
+  {
+   "id": "D30",
+   "sid": "S12",
+   "structure": "0,1,2,4",
+   "name": "奶茶店庆",
+   "scene": "奶茶店店庆：会员买奶茶打八折；不是会员的，今天也打八折。三个人里，至少两个是会员。",
+   "worldDoc": "每个人是不是会员、买奶茶打没打八折",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "member",
+     "lean": "Member",
+     "doc": "p 是奶茶店会员",
+     "on": "是会员",
+     "off": "不是会员",
+     "ask": "是不是会员",
+     "icon": "card",
+     "iconOff": "cardx"
+    },
+    {
+     "id": "discount",
+     "lean": "Discount",
+     "doc": "p 买奶茶打了八折",
+     "on": "打八折",
+     "off": "原价",
+     "ask": "打没打八折",
+     "icon": "tag",
+     "iconOff": "tagx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "会员买奶茶都打八折",
+     "lean": "∀ p : Person, Member w p → Discount w p"
+    },
+    {
+     "id": "F2",
+     "text": "不是会员的，今天也打八折",
+     "lean": "∀ p : Person, ¬ Member w p → Discount w p"
+    },
+    {
+     "id": "F3",
+     "text": "至少两个人是会员",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Member w p ∧ Member w q"
+    }
+   ],
+   "aiSays": "打八折的肯定都是会员，我门儿清！",
+   "hints": [
+    "会员打八折，不是会员今天也打八折。",
+    "“至少两个”也可能是三个。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "今天打八折的，可不光是会员。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "三个人买奶茶都打了八折。",
+     "reading": "三个人都打了八折",
+     "lean": "∀ p : Person, Discount w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "ok": "是会员打八折，不是会员也打八折。"
+    },
+    {
+     "id": "b",
+     "say": "小林打了八折，所以他是会员。",
+     "reading": "小林是会员",
+     "lean": "Member w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "今天不是会员也打八折，小林可能不是。"
+    },
+    {
+     "id": "c",
+     "say": "至少两个是会员，那就有一个不是。",
+     "reading": "有人不是会员",
+     "lean": "∃ p : Person, ¬ Member w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "caught": "三个都是会员，也算“至少两个”。"
+    },
+    {
+     "id": "d",
+     "say": "打八折的人，都是会员。",
+     "reading": "打八折的都是会员",
+     "lean": "∀ p : Person, Discount w p → Member w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "店庆嘛，不是会员也打八折。"
+    },
+    {
+     "id": "e",
+     "say": "小吴打了八折。",
+     "reading": "小吴打了八折",
+     "lean": "Discount w .xiaowu",
+     "intent": "ok",
+     "trap": "分情况",
+     "ok": "不管是不是会员，今天都打八折。"
+    },
+    {
+     "id": "f",
+     "say": "三个人都是会员。",
+     "reading": "三个人都是会员",
+     "lean": "∀ p : Person, Member w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "可能有一个不是会员，也一样打八折。"
+    }
+   ]
+  },
+  {
+   "id": "D31",
+   "sid": "S13",
+   "structure": "1,2,5,6,10,14,33,34,42",
+   "name": "流感请假",
+   "scene": "流感季，发烧的人都请假在家。小林没发烧；小林和小周两个人里，正好一个请了假。",
+   "worldDoc": "每个人发没发烧、请没请假",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "fever",
+     "lean": "Fever",
+     "doc": "p 发烧了",
+     "on": "发烧了",
+     "off": "没发烧",
+     "ask": "发没发烧",
+     "icon": "sick",
+     "iconOff": "fine"
+    },
+    {
+     "id": "leave",
+     "lean": "Leave",
+     "doc": "p 请假在家",
+     "on": "请假了",
+     "off": "来上学",
+     "ask": "请没请假",
+     "icon": "home",
+     "iconOff": "school"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "发烧的人都请假了",
+     "lean": "∀ p : Person, Fever w p → Leave w p"
+    },
+    {
+     "id": "F2",
+     "text": "小林没发烧",
+     "lean": "¬ Fever w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小林和小周里，正好一个请了假",
+     "lean": "(Leave w .xiaolin ∧ ¬ Leave w .xiaozhou) ∨ (¬ Leave w .xiaolin ∧ Leave w .xiaozhou)"
+    }
+   ],
+   "aiSays": "请假的肯定是发烧了，还能是别的？",
+   "hints": [
+    "请了假的人，一定是发烧了吗？",
+    "请假的要是小林，小周呢？要是小周呢？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "请假的理由可多了，不一定是发烧。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林没发烧，所以请假的是小周。",
+     "reading": "小周请假了",
+     "lean": "Leave w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "caught": "小林没发烧也能请假，比如家里有事。"
+    },
+    {
+     "id": "b",
+     "say": "有人既没发烧，也没请假。",
+     "reading": "有人没发烧也没请假",
+     "lean": "∃ p : Person, ¬ Fever w p ∧ ¬ Leave w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "ok": "小林没请假就是小林；小林请了，小周就没请也没烧。"
+    },
+    {
+     "id": "c",
+     "say": "小吴肯定也请假了。",
+     "reading": "小吴请假了",
+     "lean": "Leave w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "场景没说小吴，他可能好好在上学。"
+    },
+    {
+     "id": "d",
+     "say": "有人请假，就说明有人发烧了。",
+     "reading": "有人发烧了",
+     "lean": "∃ p : Person, Fever w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "请假不一定是发烧，说不定谁都没烧。"
+    },
+    {
+     "id": "e",
+     "say": "小林没发烧，那他肯定没请假。",
+     "reading": "小林没请假",
+     "lean": "¬ Leave w .xiaolin",
+     "intent": "hole",
+     "trap": "否定前件",
+     "caught": "没发烧也可以请假，小林说不定去看牙了。"
+    },
+    {
+     "id": "f",
+     "say": "小周要是请了假，那他就是发烧了。",
+     "reading": "小周请假的话就是发烧了",
+     "lean": "Leave w .xiaozhou → Fever w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "请假的理由多着呢。"
+    }
+   ]
+  },
+  {
+   "id": "D32",
+   "sid": "S14",
+   "structure": "0,1,9,18,19,27",
+   "name": "跑步比赛",
+   "scene": "跑步比赛，报了名的人都领到了号码布。小林报了名。小周呢，不报名是不会去领号码布的。",
+   "worldDoc": "每个人报没报名、有没有号码布",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "signup",
+     "lean": "Signup",
+     "doc": "p 报名了跑步比赛",
+     "on": "报了名",
+     "off": "没报名",
+     "ask": "报没报名",
+     "icon": "form",
+     "iconOff": "formx"
+    },
+    {
+     "id": "bib",
+     "lean": "Bib",
+     "doc": "p 领到了号码布",
+     "on": "有号码布",
+     "off": "没号码布",
+     "ask": "有没有号码布",
+     "icon": "bib",
+     "iconOff": "bibx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "报了名的人都领到了号码布",
+     "lean": "∀ p : Person, Signup w p → Bib w p"
+    },
+    {
+     "id": "F2",
+     "text": "小林报了名",
+     "lean": "Signup w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周要是领了号码布，就一定报了名",
+     "lean": "Bib w .xiaozhou → Signup w .xiaozhou"
+    }
+   ],
+   "aiSays": "领了号码布的，不就是报了名的吗？",
+   "hints": [
+    "报了名的都有号码布，可有号码布的都报了名吗？",
+    "小周有这个习惯，小吴可没有。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "号码布，说不定是帮别人领的。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小林领到了号码布。",
+     "reading": "小林有号码布",
+     "lean": "Bib w .xiaolin",
+     "intent": "ok",
+     "trap": "肯定前件",
+     "ok": "报了名就有号码布，小林报了。"
+    },
+    {
+     "id": "b",
+     "say": "领了号码布的人，都报了名。",
+     "reading": "有号码布的都报了名",
+     "lean": "∀ p : Person, Bib w p → Signup w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小吴可能是帮人领的，自己没报名。"
+    },
+    {
+     "id": "c",
+     "say": "只有小林报了名，小吴肯定没报。",
+     "reading": "小吴没报名",
+     "lean": "¬ Signup w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "场景只说了小林，小吴也可能报了。"
+    },
+    {
+     "id": "d",
+     "say": "总有人没报名吧。",
+     "reading": "有人没报名",
+     "lean": "∃ p : Person, ¬ Signup w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "三个人都报名，也和场景对得上。"
+    },
+    {
+     "id": "e",
+     "say": "小周报没报名，看他有没有号码布就知道。",
+     "reading": "小周报名就是有号码布",
+     "lean": "Signup w .xiaozhou ↔ Bib w .xiaozhou",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "报了名就有号码布，有号码布就是报了名。"
+    },
+    {
+     "id": "f",
+     "say": "总有人没领到号码布吧。",
+     "reading": "有人没号码布",
+     "lean": "∃ p : Person, ¬ Bib w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是三个人都报了名，大家都有号码布。"
+    }
+   ]
+  },
+  {
+   "id": "D33",
+   "sid": "S15",
+   "structure": "1,3,17,19,33,35",
+   "name": "周末爬山",
+   "scene": "周末去爬山，三个人里至少两个去了。小林带了相机；小周去了，但没带相机。",
+   "worldDoc": "每个人去没去爬山、带没带相机",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "hike",
+     "lean": "Hike",
+     "doc": "p 去爬山了",
+     "on": "去爬山",
+     "off": "没去",
+     "ask": "去没去爬山",
+     "icon": "mountain",
+     "iconOff": "mountainx"
+    },
+    {
+     "id": "camera",
+     "lean": "Camera",
+     "doc": "p 带了相机",
+     "on": "带相机",
+     "off": "没带相机",
+     "ask": "带没带相机",
+     "icon": "camera",
+     "iconOff": "camerax"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人去爬山了",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Hike w p ∧ Hike w q"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了相机",
+     "lean": "Camera w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周去了，但没带相机",
+     "lean": "Hike w .xiaozhou ∧ ¬ Camera w .xiaozhou"
+    }
+   ],
+   "aiSays": "带相机的人，肯定是去爬山拍照的！",
+   "hints": [
+    "小林带了相机，可场景没说他去没去。",
+    "“至少两个”，可能是小周和小吴。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "带了相机，也不一定去爬了山。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人去爬山，还带了相机。",
+     "reading": "有人去了还带了相机",
+     "lean": "∃ p : Person, Hike w p ∧ Camera w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是去的是小周和小吴，小吴又没带相机呢？"
+    },
+    {
+     "id": "b",
+     "say": "总有人没去吧。",
+     "reading": "有人没去爬山",
+     "lean": "∃ p : Person, ¬ Hike w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "caught": "三个人都去了，也算“至少两个”。"
+    },
+    {
+     "id": "c",
+     "say": "小林和小周，正好一个带了相机。",
+     "reading": "小林小周正好一个带相机",
+     "lean": "(Camera w .xiaolin ∧ ¬ Camera w .xiaozhou) ∨ (¬ Camera w .xiaolin ∧ Camera w .xiaozhou)",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小林带了，小周没带，正好一个。"
+    },
+    {
+     "id": "d",
+     "say": "小林带了相机，那他肯定去爬山了。",
+     "reading": "小林去爬山了",
+     "lean": "Hike w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小林可能带着相机去公园了。"
+    },
+    {
+     "id": "e",
+     "say": "小吴要是去了，就没带相机。",
+     "reading": "小吴去了的话没带相机",
+     "lean": "Hike w .xiaowu → ¬ Camera w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小吴也可能带了相机去。"
+    },
+    {
+     "id": "f",
+     "say": "有人没带相机。",
+     "reading": "有人没带相机",
+     "lean": "∃ p : Person, ¬ Camera w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小周就没带。"
+    }
+   ]
+  },
+  {
+   "id": "D34",
+   "sid": "S16",
+   "structure": "1,3,11,17,19",
+   "name": "运动会",
+   "scene": "运动会那天很热。小林带了水壶；小周没带水壶，但戴了帽子。三个人里，有人水壶和帽子都带了。",
+   "worldDoc": "每个人带没带水壶、戴没戴帽子",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "bottle",
+     "lean": "Bottle",
+     "doc": "p 带了水壶",
+     "on": "带水壶",
+     "off": "没水壶",
+     "ask": "带没带水壶",
+     "icon": "bottle",
+     "iconOff": "bottlex"
+    },
+    {
+     "id": "hat",
+     "lean": "Hat",
+     "doc": "p 戴了帽子",
+     "on": "戴帽子",
+     "off": "没戴帽",
+     "ask": "戴没戴帽子",
+     "icon": "hat",
+     "iconOff": "hatx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林带了水壶",
+     "lean": "Bottle w .xiaolin"
+    },
+    {
+     "id": "F2",
+     "text": "小周没带水壶，但戴了帽子",
+     "lean": "¬ Bottle w .xiaozhou ∧ Hat w .xiaozhou"
+    },
+    {
+     "id": "F3",
+     "text": "有人水壶和帽子都带了",
+     "lean": "∃ p : Person, Bottle w p ∧ Hat w p"
+    }
+   ],
+   "aiSays": "带水壶的人，肯定也戴了帽子！",
+   "hints": [
+    "两样都带的那个人，是小林还是小吴？",
+    "小周戴了帽子，那至少几个人戴了帽子？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "谁带了什么，场景只说了一半。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "至少两个人戴了帽子。",
+     "reading": "至少两个人戴了帽子",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Hat w p ∧ Hat w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "小周戴了，两样都带的那个也戴了。"
+    },
+    {
+     "id": "b",
+     "say": "小林带了水壶，肯定也戴了帽子。",
+     "reading": "小林戴了帽子",
+     "lean": "Hat w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "两样都带的可能是小吴，小林光带了水壶。"
+    },
+    {
+     "id": "c",
+     "say": "带了水壶的人，都戴了帽子。",
+     "reading": "带水壶的都戴了帽子",
+     "lean": "∀ p : Person, Bottle w p → Hat w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小林可能就只带了水壶。"
+    },
+    {
+     "id": "d",
+     "say": "小吴肯定带了水壶。",
+     "reading": "小吴带了水壶",
+     "lean": "Bottle w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "两样都带的要是小林，小吴可能啥都没带。"
+    },
+    {
+     "id": "e",
+     "say": "没带水壶的人，都戴了帽子。",
+     "reading": "没带水壶的都戴了帽子",
+     "lean": "∀ p : Person, ¬ Bottle w p → Hat w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小吴可能水壶帽子都没带。"
+    },
+    {
+     "id": "f",
+     "say": "有人没带水壶。",
+     "reading": "有人没带水壶",
+     "lean": "∃ p : Person, ¬ Bottle w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小周就没带。"
+    }
+   ]
+  },
+  {
+   "id": "D35",
+   "sid": "S17",
+   "structure": "10,11,18,19",
+   "name": "选组长",
+   "scene": "小组选组长，三个人里正好一个当选。讨论时小林发了言；小周没当组长，也没发言。",
+   "worldDoc": "每个人当没当组长、发没发言",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "leader",
+     "lean": "Leader",
+     "doc": "p 当了组长",
+     "on": "当组长",
+     "off": "不是组长",
+     "ask": "是不是组长",
+     "icon": "flag",
+     "iconOff": "flagx"
+    },
+    {
+     "id": "speak",
+     "lean": "Speak",
+     "doc": "p 讨论时发了言",
+     "on": "发言了",
+     "off": "没发言",
+     "ask": "发没发言",
+     "icon": "say",
+     "iconOff": "sayx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人当了组长",
+     "lean": "∃ p : Person, Leader w p ∧ ∀ q : Person, Leader w q → q = p"
+    },
+    {
+     "id": "F2",
+     "text": "小林发了言",
+     "lean": "Speak w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周没当组长，也没发言",
+     "lean": "¬ Leader w .xiaozhou ∧ ¬ Speak w .xiaozhou"
+    }
+   ],
+   "aiSays": "发了言的人才能当组长，这是常识！",
+   "hints": [
+    "小周不是组长，那组长是谁？",
+    "当组长的人，一定发言了吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "当组长的，不一定话最多。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "组长不是小林，就是小吴。",
+     "reading": "组长是小林或小吴",
+     "lean": "Leader w .xiaolin ∨ Leader w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "小周不是，只剩他们俩。"
+    },
+    {
+     "id": "b",
+     "say": "当组长的人，肯定发了言。",
+     "reading": "当组长的都发了言",
+     "lean": "∀ p : Person, Leader w p → Speak w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是小吴当组长，他一句话都没说呢？"
+    },
+    {
+     "id": "c",
+     "say": "小吴发言了。",
+     "reading": "小吴发言了",
+     "lean": "Speak w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "场景没说小吴，他可能一直没吭声。"
+    },
+    {
+     "id": "d",
+     "say": "小吴没发言。",
+     "reading": "小吴没发言",
+     "lean": "¬ Speak w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小吴也可能发了言，场景没说。"
+    },
+    {
+     "id": "e",
+     "say": "有人没当组长，却发了言。",
+     "reading": "有人不是组长却发了言",
+     "lean": "∃ p : Person, ¬ Leader w p ∧ Speak w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "要是组长是小林，小吴又没发言呢？"
+    },
+    {
+     "id": "f",
+     "say": "小林发了言，组长肯定是他。",
+     "reading": "小林当了组长",
+     "lean": "Leader w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "发言的不一定是组长，组长可能是小吴。"
+    }
+   ]
+  },
+  {
+   "id": "D36",
+   "sid": "S18",
+   "structure": "1,2,4,17,18,20,36,52",
+   "name": "送作业本",
+   "scene": "放学后，老师从三个人里派了一个去送作业本。小林留下扫地了；小周呢，不是去送本子，就是在扫地。",
+   "worldDoc": "每个人去没去送作业本、扫没扫地",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "send",
+     "lean": "Send",
+     "doc": "p 去送作业本了",
+     "on": "去送本",
+     "off": "没去送",
+     "ask": "去没去送本",
+     "icon": "mail",
+     "iconOff": "mailx"
+    },
+    {
+     "id": "sweep",
+     "lean": "Sweep",
+     "doc": "p 扫地了",
+     "on": "扫地了",
+     "off": "没扫地",
+     "ask": "扫没扫地",
+     "icon": "broom",
+     "iconOff": "broomx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人去送作业本",
+     "lean": "∃ p : Person, Send w p ∧ ∀ q : Person, Send w q → q = p"
+    },
+    {
+     "id": "F2",
+     "text": "小林扫地了",
+     "lean": "Sweep w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周不是去送本子，就是在扫地",
+     "lean": "Send w .xiaozhou ∨ Sweep w .xiaozhou"
+    }
+   ],
+   "aiSays": "扫地的人肯定没空去送本子！",
+   "hints": [
+    "扫地和送本子，一个人能不能都干？",
+    "去送本子的要是小林，小周在干什么？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "原来一个人可以又扫地、又跑腿。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人没去送本子，留下扫了地。",
+     "reading": "有人没去送本却扫了地",
+     "lean": "∃ p : Person, ¬ Send w p ∧ Sweep w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "ok": "小林没去送就是小林；他去送了，小周就在扫地。"
+    },
+    {
+     "id": "b",
+     "say": "小林在扫地，所以没去送本子。",
+     "reading": "小林没去送本子",
+     "lean": "¬ Send w .xiaolin",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小林可能扫完地，再去送的本子。"
+    },
+    {
+     "id": "c",
+     "say": "去送本子的是小吴。",
+     "reading": "小吴去送本子了",
+     "lean": "Send w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "也可能是小周去送的。"
+    },
+    {
+     "id": "d",
+     "say": "小周没扫地。",
+     "reading": "小周没扫地",
+     "lean": "¬ Sweep w .xiaozhou",
+     "intent": "hole",
+     "trap": "或当只有一样",
+     "caught": "小周可能送完本子，回来又扫了地。"
+    },
+    {
+     "id": "e",
+     "say": "总有人没扫地吧。",
+     "reading": "有人没扫地",
+     "lean": "∃ p : Person, ¬ Sweep w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "三个人都扫了地，也说得通。"
+    },
+    {
+     "id": "f",
+     "say": "至少两个人没去送本子。",
+     "reading": "至少两个人没去送本",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Send w p ∧ ¬ Send w q",
+     "intent": "ok",
+     "trap": "数数",
+     "ok": "只派了一个，另外两个都没去。"
+    }
+   ]
+  },
+  {
+   "id": "D37",
+   "sid": "S19",
+   "structure": "10,11,12,13,26,27,44,45",
+   "name": "看球赛",
+   "scene": "看球赛前去小卖部。三个人里有人既买了可乐又买了薯片。小林没买可乐；小周和小吴里，正好一个买了薯片。",
+   "worldDoc": "每个人买没买可乐、买没买薯片",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "cola",
+     "lean": "Cola",
+     "doc": "p 买了可乐",
+     "on": "买可乐",
+     "off": "没可乐",
+     "ask": "买没买可乐",
+     "icon": "cola",
+     "iconOff": "colax"
+    },
+    {
+     "id": "chips",
+     "lean": "Chips",
+     "doc": "p 买了薯片",
+     "on": "买薯片",
+     "off": "没薯片",
+     "ask": "买没买薯片",
+     "icon": "chips",
+     "iconOff": "chipsx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人可乐和薯片都买了",
+     "lean": "∃ p : Person, Cola w p ∧ Chips w p"
+    },
+    {
+     "id": "F2",
+     "text": "小林没买可乐",
+     "lean": "¬ Cola w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周和小吴里，正好一个买了薯片",
+     "lean": "(Chips w .xiaozhou ∧ ¬ Chips w .xiaowu) ∨ (¬ Chips w .xiaozhou ∧ Chips w .xiaowu)"
+    }
+   ],
+   "aiSays": "买了可乐的人，肯定会配一包薯片！",
+   "hints": [
+    "两样都买的人，不是小林，那是谁？",
+    "小周和小吴里只有一个买了薯片。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "可乐配薯片，可不是人人都这么买。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小周要是买了薯片，那他也买了可乐。",
+     "reading": "小周有薯片的话也有可乐",
+     "lean": "Chips w .xiaozhou → Cola w .xiaozhou",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "两样都买的就在他俩里，只有一个买了薯片。"
+    },
+    {
+     "id": "b",
+     "say": "买了可乐的人，都买了薯片。",
+     "reading": "买可乐的都买了薯片",
+     "lean": "∀ p : Person, Cola w p → Chips w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "有人两样都买，不等于买可乐的都买了薯片。"
+    },
+    {
+     "id": "c",
+     "say": "小周买了可乐。",
+     "reading": "小周买了可乐",
+     "lean": "Cola w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "两样都买的可能是小吴，小周啥也没买。"
+    },
+    {
+     "id": "d",
+     "say": "总有人可乐薯片都没买吧。",
+     "reading": "有人可乐薯片都没买",
+     "lean": "∃ p : Person, ¬ Cola w p ∧ ¬ Chips w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小林买了薯片，另外两个也都买了可乐，就没这回事。"
+    },
+    {
+     "id": "e",
+     "say": "小吴要是买了薯片，那他也买了可乐。",
+     "reading": "小吴有薯片的话也有可乐",
+     "lean": "Chips w .xiaowu → Cola w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "他俩只有一个有薯片，两样都买的就是他。"
+    },
+    {
+     "id": "f",
+     "say": "小林买了薯片。",
+     "reading": "小林买了薯片",
+     "lean": "Chips w .xiaolin",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小林可能什么都没买。"
+    }
+   ]
+  },
+  {
+   "id": "D38",
+   "sid": "S20",
+   "structure": "0,1,2,4,16,17,18,20,36,52",
+   "name": "露天电影",
+   "scene": "周六去看露天电影，天气预报说可能下雨。三个人里至少两个去了。小林带了雨衣；小周只要出门，就会带雨衣。",
+   "worldDoc": "每个人去没去看电影、带没带雨衣",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "movie",
+     "lean": "Movie",
+     "doc": "p 去看露天电影了",
+     "on": "去看了",
+     "off": "没去",
+     "ask": "去没去看",
+     "icon": "film",
+     "iconOff": "filmx"
+    },
+    {
+     "id": "raincoat",
+     "lean": "Raincoat",
+     "doc": "p 带了雨衣",
+     "on": "带雨衣",
+     "off": "没雨衣",
+     "ask": "带没带雨衣",
+     "icon": "raincoat",
+     "iconOff": "raincoatx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人去看电影了",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Movie w p ∧ Movie w q"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了雨衣",
+     "lean": "Raincoat w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周要是去了，就带了雨衣",
+     "lean": "Movie w .xiaozhou → Raincoat w .xiaozhou"
+    }
+   ],
+   "aiSays": "带雨衣的人都去看电影了，不然带它干嘛？",
+   "hints": [
+    "去看电影的至少两个，会是哪两个？",
+    "小林带了雨衣，可他去看电影了吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "带了雨衣，不一定去看了电影。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人去看了电影，还带了雨衣。",
+     "reading": "有人去了还带了雨衣",
+     "lean": "∃ p : Person, Movie w p ∧ Raincoat w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "ok": "小林去了就是小林；他没去，小周就去了，还带着雨衣。"
+    },
+    {
+     "id": "b",
+     "say": "总有一个人没去吧。",
+     "reading": "有人没去",
+     "lean": "∃ p : Person, ¬ Movie w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "caught": "三个人都去了，也算“至少两个”。"
+    },
+    {
+     "id": "c",
+     "say": "小林带了雨衣，肯定去看电影了。",
+     "reading": "小林去看了电影",
+     "lean": "Movie w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小林可能穿着雨衣在家看雨。"
+    },
+    {
+     "id": "d",
+     "say": "小周没去的话，就没带雨衣。",
+     "reading": "小周没去的话就没带雨衣",
+     "lean": "¬ Movie w .xiaozhou → ¬ Raincoat w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "caught": "小周没去，也可能带着雨衣去了别处。"
+    },
+    {
+     "id": "e",
+     "say": "小吴去看电影了。",
+     "reading": "小吴去看了电影",
+     "lean": "Movie w .xiaowu",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "去的可能是小林和小周。"
+    },
+    {
+     "id": "f",
+     "say": "有人带了雨衣。",
+     "reading": "有人带了雨衣",
+     "lean": "∃ p : Person, Raincoat w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小林就带了。"
+    }
+   ]
+  },
+  {
+   "id": "D39",
+   "sid": "S21",
+   "structure": "1,17,19,33,49,51",
+   "name": "暑假作业",
+   "scene": "暑假作业有两样：读完一本书、写一篇日记。三个人里有人两样都做完了。小林没读完书；小周没有两样都做完。",
+   "worldDoc": "每个人读没读完书、写没写日记",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "read",
+     "lean": "Read",
+     "doc": "p 读完了一本书",
+     "on": "读完书",
+     "off": "没读完",
+     "ask": "读没读完",
+     "icon": "book",
+     "iconOff": "bookx"
+    },
+    {
+     "id": "diary",
+     "lean": "Diary",
+     "doc": "p 写了日记",
+     "on": "写日记",
+     "off": "没写日记",
+     "ask": "写没写日记",
+     "icon": "pencil",
+     "iconOff": "pencilx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人两样都做完了",
+     "lean": "∃ p : Person, Read w p ∧ Diary w p"
+    },
+    {
+     "id": "F2",
+     "text": "小林没读完书",
+     "lean": "¬ Read w .xiaolin"
+    },
+    {
+     "id": "F3",
+     "text": "小周没有两样都做完",
+     "lean": "¬ (Read w .xiaozhou ∧ Diary w .xiaozhou)"
+    }
+   ],
+   "aiSays": "暑假作业谁做完了，我比老师还清楚！",
+   "hints": [
+    "两样都做完的那个人，会是谁？",
+    "小林没读完书，小周没全做完……还剩谁？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "排除一下，答案就出来了。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "小吴两样都做完了。",
+     "reading": "小吴两样都做完了",
+     "lean": "Read w .xiaowu ∧ Diary w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "小林书没读完，小周没全做完，只能是小吴。"
+    },
+    {
+     "id": "b",
+     "say": "读完书的人，日记也都写了。",
+     "reading": "读完书的都写了日记",
+     "lean": "∀ p : Person, Read w p → Diary w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小周可能读完了书，却没写日记。"
+    },
+    {
+     "id": "c",
+     "say": "小周没写日记。",
+     "reading": "小周没写日记",
+     "lean": "¬ Diary w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小周可能写了日记，只是书没读完。"
+    },
+    {
+     "id": "d",
+     "say": "总有人没写日记吧。",
+     "reading": "有人没写日记",
+     "lean": "∃ p : Person, ¬ Diary w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "三个人都写了日记，也和场景对得上。"
+    },
+    {
+     "id": "e",
+     "say": "小周读完了书。",
+     "reading": "小周读完了书",
+     "lean": "Read w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小周可能书也没读完。"
+    },
+    {
+     "id": "f",
+     "say": "小吴写了日记。",
+     "reading": "小吴写了日记",
+     "lean": "Diary w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "两样都做完的就是小吴。"
+    }
+   ]
+  },
+  {
+   "id": "D40",
+   "sid": "S22",
+   "structure": "10,12,14,17,20,21,28,33,34,35,42,49",
+   "name": "还书罚款",
+   "scene": "图书馆规定：借书超过期限的，都要交罚款。三个人里有人超期了，也有人没交罚款。",
+   "worldDoc": "每个人借书超没超期、交没交罚款",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "overdue",
+     "lean": "Overdue",
+     "doc": "p 借书超期了",
+     "on": "超期了",
+     "off": "没超期",
+     "ask": "超没超期",
+     "icon": "calendar",
+     "iconOff": "calendarx"
+    },
+    {
+     "id": "fine",
+     "lean": "Fine",
+     "doc": "p 交了罚款",
+     "on": "交罚款",
+     "off": "没交罚款",
+     "ask": "交没交罚款",
+     "icon": "coin",
+     "iconOff": "coinx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "超期的人都交了罚款",
+     "lean": "∀ p : Person, Overdue w p → Fine w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人超期了",
+     "lean": "∃ p : Person, Overdue w p"
+    },
+    {
+     "id": "F3",
+     "text": "有人没交罚款",
+     "lean": "∃ p : Person, ¬ Fine w p"
+    }
+   ],
+   "aiSays": "交了罚款的，肯定都是超期的！",
+   "hints": [
+    "交了罚款，一定是超期了吗？",
+    "没交罚款的那个人，超期了吗？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "交罚款的原因，可能不止超期一种。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人没超期。",
+     "reading": "有人没超期",
+     "lean": "∃ p : Person, ¬ Overdue w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "ok": "没交罚款的那个人，肯定没超期。"
+    },
+    {
+     "id": "b",
+     "say": "交了罚款的人，都超期了。",
+     "reading": "交罚款的都超期了",
+     "lean": "∀ p : Person, Fine w p → Overdue w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "也可能是把书弄坏了才罚的款。"
+    },
+    {
+     "id": "c",
+     "say": "超期的只有一个人。",
+     "reading": "只有一个人超期",
+     "lean": "∃ p : Person, Overdue w p ∧ ∀ q : Person, Overdue w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "两个人超期，也和场景对得上。"
+    },
+    {
+     "id": "d",
+     "say": "至少两个人交了罚款。",
+     "reading": "至少两个人交了罚款",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Fine w p ∧ Fine w q",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "说不定只有一个人交了。"
+    },
+    {
+     "id": "e",
+     "say": "有人交了罚款。",
+     "reading": "有人交了罚款",
+     "lean": "∃ p : Person, Fine w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "有人超期，超期的都交了。"
+    },
+    {
+     "id": "f",
+     "say": "小周交了罚款，那他一定超期了。",
+     "reading": "小周交罚款的话就是超期了",
+     "lean": "Fine w .xiaozhou → Overdue w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小周可能是把书弄坏了才交的。"
+    }
+   ]
+  },
+  {
+   "id": "D41",
+   "sid": "S23",
+   "structure": "0,1,2,3,4,5,6,18,19,22,36,37,38,54",
+   "name": "接力赛",
+   "scene": "报了接力赛的人，每天放学都要去操场练习。三个人里有人报了接力赛；小林每天放学都去操场练习。",
+   "worldDoc": "每个人报没报接力赛、放学去没去练习",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "relay",
+     "lean": "Relay",
+     "doc": "p 报了接力赛",
+     "on": "报接力",
+     "off": "没报接力",
+     "ask": "报没报接力",
+     "icon": "baton",
+     "iconOff": "batonx"
+    },
+    {
+     "id": "practice",
+     "lean": "Practice",
+     "doc": "p 放学去操场练习",
+     "on": "去练习",
+     "off": "没去练",
+     "ask": "去没去练习",
+     "icon": "shoe",
+     "iconOff": "shoex"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "报了接力赛的人，放学都去练习",
+     "lean": "∀ p : Person, Relay w p → Practice w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人报了接力赛",
+     "lean": "∃ p : Person, Relay w p"
+    },
+    {
+     "id": "F3",
+     "text": "小林放学去练习了",
+     "lean": "Practice w .xiaolin"
+    }
+   ],
+   "aiSays": "放学去操场的，肯定都报了接力赛！",
+   "hints": [
+    "去操场练习的，一定报了接力赛吗？",
+    "报了接力赛的“有人”，是几个人？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "去操场的人，也许只是想跑跑步。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "有人报了接力赛，也去练习了。",
+     "reading": "有人报了接力也去练了",
+     "lean": "∃ p : Person, Relay w p ∧ Practice w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "报了的都去练，又有人报了。"
+    },
+    {
+     "id": "b",
+     "say": "小林去操场了，那他报了接力赛。",
+     "reading": "小林报了接力赛",
+     "lean": "Relay w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小林可能只是自己想锻炼。"
+    },
+    {
+     "id": "c",
+     "say": "至少两个人去练习了。",
+     "reading": "至少两个人去练习",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Practice w p ∧ Practice w q",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "要是报名的就是小林一个呢？"
+    },
+    {
+     "id": "d",
+     "say": "总有人没报接力赛吧。",
+     "reading": "有人没报接力赛",
+     "lean": "∃ p : Person, ¬ Relay w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "caught": "三个人都报了，也说得通。"
+    },
+    {
+     "id": "e",
+     "say": "小周也去练习了。",
+     "reading": "小周去练习了",
+     "lean": "Practice w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "小周可能没报名，放学直接回家了。"
+    },
+    {
+     "id": "f",
+     "say": "有人去练习了。",
+     "reading": "有人去练习了",
+     "lean": "∃ p : Person, Practice w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小林就去了。"
+    }
+   ]
+  },
+  {
+   "id": "D42",
+   "sid": "S24",
+   "structure": "1,2,3,4,5,6,10,11,12,13,17,19,20,22",
+   "name": "动物园",
+   "scene": "逛动物园时，有人买了地图、看到了熊猫；也有人没买地图，照样看到了熊猫。小林看到了熊猫。",
+   "worldDoc": "每个人买没买地图、看没看到熊猫",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "map",
+     "lean": "Map",
+     "doc": "p 买了地图",
+     "on": "买地图",
+     "off": "没买地图",
+     "ask": "买没买地图",
+     "icon": "map",
+     "iconOff": "mapx"
+    },
+    {
+     "id": "panda",
+     "lean": "Panda",
+     "doc": "p 看到了熊猫",
+     "on": "看到熊猫",
+     "off": "没看到",
+     "ask": "看没看到熊猫",
+     "icon": "panda",
+     "iconOff": "pandax"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人买了地图，也看到了熊猫",
+     "lean": "∃ p : Person, Map w p ∧ Panda w p"
+    },
+    {
+     "id": "F2",
+     "text": "有人没买地图，也看到了熊猫",
+     "lean": "∃ p : Person, ¬ Map w p ∧ Panda w p"
+    },
+    {
+     "id": "F3",
+     "text": "小林看到了熊猫",
+     "lean": "Panda w .xiaolin"
+    }
+   ],
+   "aiSays": "买了地图的才能找到熊猫，这还用说？",
+   "hints": [
+    "场景里的两个“有人”，会是同一个人吗？",
+    "小林看到了熊猫，可他买没买地图？",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "看来找熊猫，有没有地图都行。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "至少两个人看到了熊猫。",
+     "reading": "至少两个人看到熊猫",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Panda w p ∧ Panda w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "ok": "一个买了地图，一个没买，那就是两个人。"
+    },
+    {
+     "id": "b",
+     "say": "买了地图的人，都看到了熊猫。",
+     "reading": "买地图的都看到了熊猫",
+     "lean": "∀ p : Person, Map w p → Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "可能有人买了地图，还是没找到熊猫馆。"
+    },
+    {
+     "id": "c",
+     "say": "没买地图的人，都看到了熊猫。",
+     "reading": "没买地图的都看到熊猫",
+     "lean": "∀ p : Person, ¬ Map w p → Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "有人没买地图，也没找到熊猫。"
+    },
+    {
+     "id": "d",
+     "say": "三个人都看到了熊猫。",
+     "reading": "三个人都看到了熊猫",
+     "lean": "∀ p : Person, Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "caught": "可能有一个人在猴山看了一下午。"
+    },
+    {
+     "id": "e",
+     "say": "小林看到了熊猫，那他肯定买了地图。",
+     "reading": "小林买了地图",
+     "lean": "Map w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "caught": "小林可能就是那个没买地图的。"
+    },
+    {
+     "id": "f",
+     "say": "有人看到了熊猫。",
+     "reading": "有人看到了熊猫",
+     "lean": "∃ p : Person, Panda w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "ok": "小林就看到了。"
+    }
+   ]
+  },
+  {
+   "id": "D43",
+   "sid": "S25",
+   "structure": "1,2,9,10,17,18,25,26",
+   "name": "班会抽签",
+   "scene": "班会抽签，三个人里正好一个抽中了上台讲故事。小林没抽中，不过他帮忙摆了椅子。",
+   "worldDoc": "每个人抽没抽中、帮没帮忙摆椅子",
+   "people": [
+    {
+     "id": "xiaolin",
+     "name": "小林"
+    },
+    {
+     "id": "xiaozhou",
+     "name": "小周"
+    },
+    {
+     "id": "xiaowu",
+     "name": "小吴"
+    }
+   ],
+   "attrs": [
+    {
+     "id": "drawn",
+     "lean": "Drawn",
+     "doc": "p 抽中了讲故事",
+     "on": "抽中了",
+     "off": "没抽中",
+     "ask": "抽没抽中",
+     "icon": "star",
+     "iconOff": "starx"
+    },
+    {
+     "id": "chair",
+     "lean": "Chair",
+     "doc": "p 帮忙摆了椅子",
+     "on": "摆椅子",
+     "off": "没帮忙",
+     "ask": "摆没摆椅子",
+     "icon": "chair",
+     "iconOff": "chairx"
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人抽中了",
+     "lean": "∃ p : Person, Drawn w p ∧ ∀ q : Person, Drawn w q → q = p"
+    },
+    {
+     "id": "F2",
+     "text": "小林没抽中，但帮忙摆了椅子",
+     "lean": "¬ Drawn w .xiaolin ∧ Chair w .xiaolin"
+    }
+   ],
+   "aiSays": "抽中的人忙着准备，肯定没空摆椅子！",
+   "hints": [
+    "小林没抽中，那抽中的是谁？",
+    "摆椅子的，场景只说了小林。",
+    "要是怎么摆都不行，说不定这句真的没毛病。"
+   ],
+   "quipDefault": "摆椅子的，可能不止小林一个。",
+   "claims": [
+    {
+     "id": "a",
+     "say": "抽中的不是小周，就是小吴。",
+     "reading": "小周小吴里有人抽中",
+     "lean": "Drawn w .xiaozhou ∨ Drawn w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "ok": "正好一个抽中，又不是小林。"
+    },
+    {
+     "id": "b",
+     "say": "只有小林摆了椅子，总有人没帮忙。",
+     "reading": "有人没摆椅子",
+     "lean": "∃ p : Person, ¬ Chair w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "三个人可能都帮忙摆了椅子。"
+    },
+    {
+     "id": "c",
+     "say": "抽中的人，没去摆椅子。",
+     "reading": "抽中的都没摆椅子",
+     "lean": "∀ p : Person, Drawn w p → ¬ Chair w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "抽中的人也可以先摆椅子，再上台。"
+    },
+    {
+     "id": "d",
+     "say": "小周没帮忙摆椅子。",
+     "reading": "小周没摆椅子",
+     "lean": "¬ Chair w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "小周说不定也来帮忙了。"
+    },
+    {
+     "id": "e",
+     "say": "小吴抽中了。",
+     "reading": "小吴抽中了",
+     "lean": "Drawn w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "caught": "也可能是小周抽中的。"
+    },
+    {
+     "id": "f",
+     "say": "至少两个人没抽中。",
+     "reading": "至少两个人没抽中",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Drawn w p ∧ ¬ Drawn w q",
+     "intent": "ok",
+     "trap": "数数",
+     "ok": "只有一个抽中，剩下两个都没中。"
+    }
+   ]
+  }
+ ]
+}

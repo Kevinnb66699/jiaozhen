@@ -1,6 +1,7 @@
 // 检查 Cloudflare 版（cloudflare/）：在本机用 wrangler dev 跑 Worker（D1 用本地模拟库），无头 Chrome 在上面玩，
 // 看记录有没有按“每人一行、每人每关一行”写进 D1；再试坏请求、晚到的旧记录、预览不发、/admin 的密码、CSV 和汇总报告。
 // 地址都在 /jiaozhen 下：也试搬家前的旧地址（根路径、/admin、/ai、/api/log）怎么跳、旧键名的存档怎么搬，和根路径的 Worker（root/）。
+// 每日一题（/jiaozhen/daily，静态网页）：网页对、开始页的“每日一题”按钮点得过去、左上角回得来。
 // AI 关：Worker 后面接的是本机起的 server/ai/web.mjs（和 Vercel 上的一样，较真是模拟的、Lean 是真的），
 // 看 /ai 网页、转发（暗号、玩家地址、不带 cookie 和密码）、一行行流回、用量和结果记进 D1、同一句话用存下的结果、每天上限、/admin/ai。
 // 用法：cd cloudflare && npm install，回到上一层，CHROME=/path/to/chrome node test/cloudflare-check.mjs
@@ -90,6 +91,14 @@ try {
   ok(home.status === 200 && html.includes('<meta name="jz-log" content="/jiaozhen/api/log">') && html.includes('完整版（三章 25 关）'), '/jiaozhen/ 是完整版游戏，网页里带着收记录的地址 /jiaozhen/api/log');
   ok(html.includes(`var KEY = "${KEY}", OLD = "${OLD_KEY}"`), `网页存记录用 ${KEY}，会把旧键名 ${OLD_KEY} 的存档搬过来`);
   ok(html.includes('<meta name="jz-ai-page" content="/jiaozhen/ai">') && html.includes('window.JZNEXT'), '游戏接上了 AI 关：第 25 关之后去 /jiaozhen/ai');
+  ok(html.includes('<meta name="jz-daily-page" content="/jiaozhen/daily">'), '游戏知道每日一题在 /jiaozhen/daily（开始页有“每日一题”按钮）');
+  const daily = await r(J + '/daily');
+  const dailyHtml = await daily.text();
+  const dailyData = JSON.parse((dailyHtml.match(/window\.JZ_AI = (\{.*?\});<\/script>/s) || [])[1] || 'null');
+  ok(daily.status === 200 && dailyData && dailyData.daily && !dailyData.daily.preview && dailyData.levels.length >= 30 && dailyHtml.includes('<meta name="jz-home" content="/jiaozhen/">'),
+    `GET /jiaozhen/daily：每日一题的网页（${dailyData ? dailyData.levels.length : '?'} 天，第 1 天 ${dailyData && dailyData.daily ? dailyData.daily.start : '?'}），左上角回 /jiaozhen/`, { status: daily.status });
+  const dailyFile = await goes(J + '/daily.html');
+  ok(dailyFile.status >= 301 && dailyFile.status <= 308 && dailyFile.to === J + '/daily', '/jiaozhen/daily.html 跳到 /jiaozhen/daily', dailyFile);
   const slash = await goes(J);
   ok(slash.status >= 301 && slash.status <= 308 && slash.to === J + '/', `/jiaozhen 跳到 /jiaozhen/（${slash.status}）`, slash);
   ok((await (await r('/robots.txt')).text()).includes('Disallow: /'), 'robots.txt 不让搜索引擎收录');
@@ -202,6 +211,18 @@ try {
     await P.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
     P.on('pageerror', (e) => errors.push(String(e)));
     P.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
+    // 开始页的“每日一题”按钮去 /jiaozhen/daily，每日一题左上角回开始页
+    await P.goto(BASE + J + '/', { waitUntil: 'load' });
+    await P.evaluate(() => localStorage.clear());
+    await P.reload({ waitUntil: 'load' });
+    const dailyBtn = await P.waitForFunction(() => { for (const f of [document, ...[...document.querySelectorAll('iframe')].map((x) => x.contentDocument)]) { const a = f && f.querySelector('a.jz-daily-btn'); if (a) return a; } return null; }, { timeout: 8000 }).catch(() => null);
+    ok(dailyBtn && (await dailyBtn.evaluate((a) => a.getAttribute('href') === '/jiaozhen/daily' && a.textContent.includes('每日一题'))), '开始页有“每日一题”按钮，去 /jiaozhen/daily');
+    if (dailyBtn) {
+      await Promise.all([P.waitForNavigation({ waitUntil: 'load' }), dailyBtn.evaluate((a) => a.click())]);
+      await P.waitForFunction(() => window.JZAI && window.JZAI.daily);
+      const dv = await P.evaluate(() => ({ path: location.pathname, view: window.JZAI.view, back: (document.querySelector('.jz-back') || {}).getAttribute ? document.querySelector('.jz-back').getAttribute('href') : null, tag: (document.querySelector('.jz-tag-s') || {}).textContent }));
+      ok(dv.path === '/jiaozhen/daily' && dv.back === '/jiaozhen/' && /每日一题/.test(dv.tag || ''), '点了打开每日一题（今天的题或往期），左上角回 /jiaozhen/', dv);
+    }
     await P.goto(BASE + J + '/ai', { waitUntil: 'load' });
     // 搬家前存下的旧键名：编号、草稿、过关记号
     await P.evaluate(() => { localStorage.clear(); localStorage.setItem('jiaozhen-ai-sid', 'aoldsid0001x'); localStorage.setItem('jiaozhen-ai-draft-A1', '旧草稿'); localStorage.setItem('jiaozhen-ai-passed-A1', '1'); });

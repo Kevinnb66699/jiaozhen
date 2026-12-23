@@ -719,8 +719,29 @@ const AI_CSS = `/* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC�
 .jd .jz-dots.is-two { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 .jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }`;
 
-const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE, ...STUCK_TEMPLATE], 'D-Game.dc.html'));
-const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : []), ...SELECT_LOGIC, ...STUCK_LOGIC], 'jz-game.js');
+// 每日一题（2026-12-23 起，网页是 build/build-daily.mjs 打的，网站上是 /jiaozhen/daily）：开始页“开始”“选关”下面一个白按钮“每日一题”。
+// 和 AI 关一样，只有完整版（打包时给了 JZ_AI_LEVELS）才加，网页里还要有 <meta name="jz-daily-page" content="每日一题的地址">
+// （cloudflare/scripts/build-site.mjs 加）才露出来：双击打开的文件、claude.ai 上的页面、?s= 预览都没有这个按钮。
+// “换下一位试玩者”时每日一题的成绩（jiaozhen_daily_rec）也一起清掉（见下面 JZNEXT.clear）。
+const DAILY_TEMPLATE = [
+  ['开始页：“开始”“选关”下面放“每日一题”',
+    '<button type="button" class="a-btn jz-sel-startbtn" onClick="{{ openSelect }}">选关</button>\n</div>\n<sc-if value="{{ hasRecord }}">',
+    '<button type="button" class="a-btn jz-sel-startbtn" onClick="{{ openSelect }}">选关</button>\n</div>\n'
+      + '<sc-if value="{{ dailyOn }}"><a class="a-btn jz-daily-btn" href="{{ dailyHref }}">'
+      + '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11.2" rx="1.2"/><path d="M2 6.6 H14 M5.2 1.6 V4.2 M10.8 1.6 V4.2"/></g><circle cx="8" cy="10.4" r="1.6" fill="#D23F24"/></svg>'
+      + '每日一题</a></sc-if>\n<sc-if value="{{ hasRecord }}">'],
+];
+const DAILY_LOGIC = [
+  ['开始页的“每日一题”按钮：网页里有 jz-daily-page 才露出来',
+    "    v.hasRecord = !!D.startedAt;\n",
+    "    v.hasRecord = !!D.startedAt;\n    v.dailyHref = JZNEXT.daily(); v.dailyOn = !!v.dailyHref;\n"],
+];
+const DAILY_CSS = `/* ---- 每日一题（build/build-d.mjs 的 DAILY_TEMPLATE）：开始页“开始”“选关”下面的白按钮 ---- */
+.jd .jz-daily-btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; height: 48px; text-decoration: none; }
+.jd .jz-daily-btn:focus-visible { outline: 3px solid #D23F24; outline-offset: 2px; }`;
+
+const dc = convertDc(patch(read('src/d/design/D-Game.dc.html'), [...TEMPLATE_PATCHES, ...MOTION_TEMPLATE, ...CH3_TEMPLATE, ...STUCK_TEMPLATE, ...(AI_LEVELS.length ? DAILY_TEMPLATE : [])], 'D-Game.dc.html'));
+const game = patch(read('src/d/design/jz-game.js'), [...LOGIC_PATCHES, ...MOTION_LOGIC, ...CH3_LOGIC, ...(AI_LEVELS.length ? AI_LINK_LOGIC : []), ...SELECT_LOGIC, ...STUCK_LOGIC, ...(AI_LEVELS.length ? DAILY_LOGIC : [])], 'jz-game.js');
 // 设计稿只列了六关的画面；新加的关卡在这里补上（?s=L9-strict 这样打开）
 const states = [...((dc.props.initial && dc.props.initial.options) || ['start']), 'L2', 'L7', 'L7-loose', 'L8', 'L8-loose', 'L9', 'L9-strict', 'L10', 'L10-loose',
   'L11', 'L11-strict', 'L12', 'L12-strict', 'L13', 'L13-win', 'L14', 'L14-strict', 'L15', 'L15-win', 'L16', 'L16-win',
@@ -879,12 +900,17 @@ const nextJs = `window.JZNEXT = (function () {
       lines[0] = lines[0].replace(/（(\\d+) 关）/, function (m, n) { return '（' + (+n + L.length) + ' 关）'; });
       return lines.join('\\n');
     },
-    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号都清掉
+    // 每日一题的地址（网页里有 <meta name="jz-daily-page"> 才有；?s= 预览时没有）：开始页的“每日一题”按钮用
+    daily: function () {
+      var m = document.querySelector('meta[name="jz-daily-page"]');
+      return m && !(q && q !== 'start') ? m.getAttribute('content') || '' : '';
+    },
+    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号，每日一题的成绩都清掉
     clear: function () {
       if (!on) return;
       try {
         var ks = [];
-        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_ai_/.test(k)) ks.push(k); }
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_(ai|daily)_/.test(k)) ks.push(k); }
         ks.forEach(function (k) { localStorage.removeItem(k); });
       } catch (e) { /* 清不了就算了 */ }
     },
@@ -973,9 +999,9 @@ let shell = read('src/d/shell.html');
 if (process.env.JZ_TITLE) shell = shell.replace(/<title>[^<]*<\/title>/, () => `<title>${process.env.JZ_TITLE}</title>`);
 if (process.env.JZ_DESC) shell = shell.replace(/<meta name="claude:search" content="[^"]*">/, () => `<meta name="claude:search" content="${process.env.JZ_DESC}">`);
 const html = shell
-  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css') + (AI_LEVELS.length ? '\n' + AI_CSS : '') + (GUIDE.length ? '\n' + read('src/guide/guide.css') : ''))
+  .replace('/*__CSS__*/', () => dc.css + '\n' + read('src/d/motion.css') + '\n' + read('src/d/ch3.css') + (AI_LEVELS.length ? '\n' + AI_CSS + '\n' + DAILY_CSS : '') + (GUIDE.length ? '\n' + read('src/guide/guide.css') : ''))
   .replace('<!--__JS__-->', () => scripts);
 const outPath = OUT.startsWith('/') ? OUT : root + OUT;
 mkdirSync(outPath.replace(/[^/]*$/, ''), { recursive: true });
 writeFileSync(outPath, html);
-console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}、${SELECT_LOGIC.length} 处选关页补丁、${STUCK_TEMPLATE.length + STUCK_LOGIC.length} 处卡住时引导的补丁都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);
+console.log(`已生成 ${OUT}（${(Buffer.byteLength(html) / 1024).toFixed(1)} KB）：设计稿 ${TEMPLATE_PATCHES.length + LOGIC_PATCHES.length} 处落地补丁、${MOTION_TEMPLATE.length + MOTION_LOGIC.length} 处动画补丁、${CH3_TEMPLATE.length + CH3_LOGIC.length} 处第三章补丁${AI_LEVELS.length ? `、${AI_LINK_LOGIC.length} 处接 AI 关的补丁` : ''}、${SELECT_LOGIC.length} 处选关页补丁${AI_LEVELS.length ? `、${DAILY_TEMPLATE.length + DAILY_LOGIC.length} 处每日一题入口的补丁` : ''}、${STUCK_TEMPLATE.length + STUCK_LOGIC.length} 处卡住时引导的补丁都对上了${GUIDE.length ? `；加了新手指引（${GUIDE.join('、')}）` : ''}`);

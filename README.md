@@ -16,6 +16,8 @@
 
 AI 关后面是找反例（第 30–32 关：感冒了、游乐园、跳绳比赛）：这回较真下结论，玩家在小场景里摆出一种情况证明他说错了，或者认出“这句没毛病”。每句话有没有漏洞，打包时都由 Lean 在全部情况上算好、写成定理查过，网页只查表，不用联网。`dist/jiaozhen-refute.html` 是只有这三关的单独一页。
 
+还有每日一题（`dist/jiaozhen-daily.html`，网站上开始页有按钮）：每天一道找反例的生活小题，往期可以补做，记连续做了几天。题由程序挑一个没用过的逻辑套路、AI 照着写场景，再由 Lean 核对场景确实是这个套路、每句话有没有漏洞，见 `daily/说明.md`。
+
 每种玩法第一次出现时（第 1、9、21、26、30 关）有新手指引：一只手在真界面上带着做一遍，旁边一句话说明，可以跳过，看过的不再出。代码在 `src/guide/`。
 
 开始页、关卡页右上角的进度点和结束页都能打开选关页：每关一行，看得到哪些过了、哪些跳过了、下一关是哪关，每一关都能点进去重玩。
@@ -35,6 +37,7 @@ AI 关后面是找反例（第 30–32 关：感冒了、游乐园、跳绳比�
 | `lean/` | Lean 生成的关卡、定理和判定结果 |
 | `build/` | 生成 Lean 文件、调用 Lean 检查、打包 |
 | `test/` | 判定接口检查和无头 Chrome 的通关测试 |
+| `daily/` | 每日一题的出题流程（挑套路、Lean 把关）和题库 `bank.json`，见 `daily/说明.md` |
 | `server/` | 收集试玩记录的小服务器、汇总脚本和 AI 关的后端（调 Claude、跑 Lean），见 `server/README.md` |
 | `cloudflare/` | 部署到 Cloudflare：Worker 放网页、把试玩记录存进 D1、带密码的后台，AI 关的请求转给 Vercel，见 `cloudflare/README.md` |
 | `vercel/`、`api/` | AI 关放在 Vercel 上的函数和部署脚本，见 `vercel/README.md` |
@@ -52,9 +55,11 @@ node build/build-d.mjs                      # 二十关版 dist/jiaozhen-v2-d.ht
 node build/build-full.mjs                   # 完整版 dist/jiaozhen-full.html
 node build/build-ai.mjs                     # AI 关和找反例 dist/jiaozhen-ai.html（离线打开是演示版）
 LEAN=/path/to/lean node build/build-refute.mjs --demo   # 找反例：用 Lean 重算表和定理，打包单独一页
+node build/build-daily.mjs                  # 每日一题 dist/jiaozhen-daily.html（题库 daily/bank.json）
 node test/engine-check.mjs                  # 判定接口全量检查
 CHROME=/path/to/chrome node test/play-full.mjs dist/jiaozhen-full.html   # 需要 puppeteer-core
 CHROME=/path/to/chrome node test/guide-check.mjs   # 新手指引
+CHROME=/path/to/chrome node test/play-daily.mjs    # 每日一题（先 node build/build-daily.mjs，再 JZ_DAILY_PREVIEW=1 打预览版）
 CHROME=/path/to/chrome node test/select-check.mjs  # 选关页（先打包，再 cd cloudflare && node scripts/build-site.mjs）
 CHROME=/path/to/chrome node test/stuck-check.mjs   # 卡住时的提示和引导（同上，先打包）
 ```

@@ -1,0 +1,5455 @@
+{
+ "batch": "daily/batch-2.json",
+ "checked": "2026-12-23T04:33:00.921Z",
+ "results": [
+  {
+   "id": "D19",
+   "name": "小红花",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周有小红花",
+     "say": "有人拿到了小红花，那小周肯定也拿到了。",
+     "lean": "Flower w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "说不定只有小林和小吴拿到了。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「有红花」",
+     "table": "0011001100110011001100110011001100110011001100110011001100110011",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 58,
+     "flips": 2
+    },
+    {
+     "id": "b",
+     "reading": "只有一个人有小红花",
+     "say": "有人拿到了小红花，说明只有一个人拿到。",
+     "lean": "∃ p : Person, Flower w p ∧ ∀ q : Person, Flower w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "“有人”可没说只有一个，三个人都拿到也行。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「有红花」 并且 （每个人 q：如果 q「有红花」，那么 q 就是 p）",
+     "table": "0110100001101000011010000110100001101000011010000110100001101000",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 57,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "有人交了作业又有红花",
+     "say": "有人交了作业，还拿到了小红花。",
+     "lean": "∃ p : Person, Hw w p ∧ Flower w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "大家都交了，拿红花的那个当然也交了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「交了」 并且 p「有红花」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 57
+    },
+    {
+     "id": "d",
+     "reading": "有人没有小红花",
+     "say": "总有人没拿到小红花吧？",
+     "lean": "∃ p : Person, ¬ Flower w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "老师心情好，三个人都贴了也不奇怪。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没红花」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 57,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "小吴交了作业",
+     "say": "小吴交了作业。",
+     "lean": "Hw w .xiaowu",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "三个人都交了，小吴当然也交了。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「交了」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 57
+    },
+    {
+     "id": "f",
+     "reading": "至少两个人有小红花",
+     "say": "至少两个人拿到了小红花。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Flower w p ∧ Flower w q",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "说不定只有一个人拿到，别想多了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「有红花」 并且 q「有红花」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 59,
+     "flips": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "三个人都交了作业",
+     "lean": "∀ p : Person, Hw w p",
+     "read": "每个人 p：p「交了」"
+    },
+    {
+     "id": "F2",
+     "text": "有人的本子上有小红花",
+     "lean": "∃ p : Person, Flower w p",
+     "read": "有一个人 p：p「有红花」"
+    }
+   ],
+   "leanMs": 3705,
+   "known": 7,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 9,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000000000000000000000000000001111111",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "三个人都交了作业",
+      "table": "0000000000000000000000000000000000000000000000000000000011111111"
+     },
+     {
+      "id": "F2",
+      "text": "有人的本子上有小红花",
+      "table": "0111111101111111011111110111111101111111011111110111111101111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人拿到了小红花，那小周肯定也拿到了。",
+      "reading": "小周有小红花",
+      "lean": "Flower w .xiaozhou",
+      "caught": "说不定只有小林和小吴拿到了。",
+      "ok": "",
+      "holds": "0011001100110011001100110011001100110011001100110011001100110011",
+      "valid": false,
+      "start": 58,
+      "example": 57,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "有人拿到了小红花，说明只有一个人拿到。",
+      "reading": "只有一个人有小红花",
+      "lean": "∃ p : Person, Flower w p ∧ ∀ q : Person, Flower w q → q = p",
+      "caught": "“有人”可没说只有一个，三个人都拿到也行。",
+      "ok": "",
+      "holds": "0110100001101000011010000110100001101000011010000110100001101000",
+      "valid": false,
+      "start": 57,
+      "example": 59,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "有人交了作业，还拿到了小红花。",
+      "reading": "有人交了作业又有红花",
+      "lean": "∃ p : Person, Hw w p ∧ Flower w p",
+      "caught": "",
+      "ok": "大家都交了，拿红花的那个当然也交了。",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": true,
+      "start": 57,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人交了作业又有红花\nabbrev Claim (w : W) : Prop := ∃ p : Person, Hw w p ∧ Flower w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "d",
+      "say": "总有人没拿到小红花吧？",
+      "reading": "有人没有小红花",
+      "lean": "∃ p : Person, ¬ Flower w p",
+      "caught": "老师心情好，三个人都贴了也不奇怪。",
+      "ok": "",
+      "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+      "valid": false,
+      "start": 57,
+      "example": 63,
+      "counters": 1,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 9,
+    "leanMs": 820
+   }
+  },
+  {
+   "id": "D20",
+   "name": "放学下雨",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周没带伞",
+     "say": "只有小林带了伞，小周肯定没带。",
+     "lean": "¬ Umbrella w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "场景只说了小林，小周说不定也带了。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没带伞」",
+     "table": "1111111111111111000000000000000011111111111111110000000000000000",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 32,
+     "flips": 1
+    },
+    {
+     "id": "b",
+     "reading": "小林没淋湿",
+     "say": "小林带了伞，所以他没淋湿。",
+     "lean": "¬ Wet w .xiaolin",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "带伞的都没淋湿，小林带了，那就没湿。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「没淋湿」",
+     "table": "1111000011110000111100001111000011110000111100001111000011110000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 32
+    },
+    {
+     "id": "c",
+     "reading": "没淋湿的人都带了伞",
+     "say": "没淋湿的人，肯定都带了伞。",
+     "lean": "∀ p : Person, ¬ Wet w p → Umbrella w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "没带伞也能不淋湿，比如在小卖部等雨停。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「没淋湿」，那么 p「带了伞」",
+     "table": "0000000100000011000001010000111100010001001100110101010111111111",
+     "verdict": "hole",
+     "counters": 5,
+     "start": 35,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "小吴淋湿的话就没带伞",
+     "say": "小吴淋湿了，那他肯定没带伞。",
+     "lean": "Wet w .xiaowu → ¬ Umbrella w .xiaowu",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "带了伞的都没淋湿，淋湿了就是没带。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「淋湿了」，那么 小吴「没带伞」",
+     "table": "1111111110101010111111111010101011111111101010101111111110101010",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 32
+    },
+    {
+     "id": "e",
+     "reading": "小周没带伞的话就淋湿了",
+     "say": "小周要是没带伞，就一定淋湿了。",
+     "lean": "¬ Umbrella w .xiaozhou → Wet w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "quip": "没带伞也可以蹭别人的伞嘛。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「没带伞」，那么 小周「淋湿了」",
+     "table": "0011001100110011111111111111111100110011001100111111111111111111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 34,
+     "flips": 1
+    },
+    {
+     "id": "f",
+     "reading": "有人没淋湿",
+     "say": "至少有一个人没淋湿。",
+     "lean": "∃ p : Person, ¬ Wet w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小林就没淋湿啊。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没淋湿」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 32
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "带了伞的人都没淋湿",
+     "lean": "∀ p : Person, Umbrella w p → ¬ Wet w p",
+     "read": "每个人 p：如果 p「带了伞」，那么 p「没淋湿」"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了伞",
+     "lean": "Umbrella w .xiaolin",
+     "read": "小林「带了伞」"
+    }
+   ],
+   "leanMs": 1219,
+   "known": 9,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 10,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000011110000101000001100000010000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "带了伞的人都没淋湿",
+      "table": "1111111110101010110011001000100011110000101000001100000010000000"
+     },
+     {
+      "id": "F2",
+      "text": "小林带了伞",
+      "table": "0000000000000000000000000000000011111111111111111111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "只有小林带了伞，小周肯定没带。",
+      "reading": "小周没带伞",
+      "lean": "¬ Umbrella w .xiaozhou",
+      "caught": "场景只说了小林，小周说不定也带了。",
+      "ok": "",
+      "holds": "1111111111111111000000000000000011111111111111110000000000000000",
+      "valid": false,
+      "start": 32,
+      "example": 48,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "小林带了伞，所以他没淋湿。",
+      "reading": "小林没淋湿",
+      "lean": "¬ Wet w .xiaolin",
+      "caught": "",
+      "ok": "带伞的都没淋湿，小林带了，那就没湿。",
+      "holds": "1111000011110000111100001111000011110000111100001111000011110000",
+      "valid": true,
+      "start": 32,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林没淋湿\nabbrev Claim (w : W) : Prop := ¬ Wet w .xiaolin\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "c",
+      "say": "没淋湿的人，肯定都带了伞。",
+      "reading": "没淋湿的人都带了伞",
+      "lean": "∀ p : Person, ¬ Wet w p → Umbrella w p",
+      "caught": "没带伞也能不淋湿，比如在小卖部等雨停。",
+      "ok": "",
+      "holds": "0000000100000011000001010000111100010001001100110101010111111111",
+      "valid": false,
+      "start": 35,
+      "example": 32,
+      "counters": 5,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "小吴淋湿了，那他肯定没带伞。",
+      "reading": "小吴淋湿的话就没带伞",
+      "lean": "Wet w .xiaowu → ¬ Umbrella w .xiaowu",
+      "caught": "",
+      "ok": "带了伞的都没淋湿，淋湿了就是没带。",
+      "holds": "1111111110101010111111111010101011111111101010101111111110101010",
+      "valid": true,
+      "start": 32,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小吴淋湿的话就没带伞\nabbrev Claim (w : W) : Prop := Wet w .xiaowu → ¬ Umbrella w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 10,
+    "leanMs": 774
+   }
+  },
+  {
+   "id": "D21",
+   "name": "游泳课",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周会游泳",
+     "say": "有人会游泳，那小周肯定也会。",
+     "lean": "Swim w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "说不定会游泳的只有小林一个。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "小周「会游泳」",
+     "table": "0000000000000000111111111111111100000000000000001111111111111111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 18,
+     "flips": 4
+    },
+    {
+     "id": "b",
+     "reading": "只有一个人会游泳",
+     "say": "会游泳的只有一个人。",
+     "lean": "∃ p : Person, Swim w p ∧ ∀ q : Person, Swim w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "三个人都会游泳，也和场景对得上。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「会游泳」 并且 （每个人 q：如果 q「会游泳」，那么 q 就是 p）",
+     "table": "0000000011111111111111110000000011111111000000000000000000000000",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 9,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "有人在深水区",
+     "say": "深水区里肯定有人。",
+     "lean": "∃ p : Person, Deep w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "有人会游泳，会游泳的都去了深水区。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「在深水区」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "d",
+     "reading": "有人在浅水区",
+     "say": "总有人在浅水区吧。",
+     "lean": "∃ p : Person, ¬ Deep w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "要是三个都会游，浅水区就空了。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "有一个人 p：p「在浅水区」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 9,
+     "flips": 4
+    },
+    {
+     "id": "e",
+     "reading": "在深水区的都会游泳",
+     "say": "在深水区的人，都会游泳。",
+     "lean": "∀ p : Person, Deep w p → Swim w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "不会游的都在浅水区，所以深水区的都会游。",
+     "drop": null,
+     "notes": [
+      "和场景的“不会游泳的人都留在浅水区”一模一样"
+     ],
+     "read": "每个人 p：如果 p「在深水区」，那么 p「会游泳」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "f",
+     "reading": "小吴在浅水区的话就不会游",
+     "say": "小吴在浅水区的话，他就不会游泳。",
+     "lean": "¬ Deep w .xiaowu → ¬ Swim w .xiaowu",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "会游泳的都去深水区了，在浅水区就是不会。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「在浅水区」，那么 小吴「不会游」",
+     "table": "1111111101010101111111110101010111111111010101011111111101010101",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "会游泳的人都去了深水区",
+     "lean": "∀ p : Person, Swim w p → Deep w p",
+     "read": "每个人 p：如果 p「会游泳」，那么 p「在深水区」"
+    },
+    {
+     "id": "F2",
+     "text": "不会游泳的人都留在浅水区",
+     "lean": "∀ p : Person, ¬ Swim w p → ¬ Deep w p",
+     "read": "每个人 p：如果 p「不会游」，那么 p「在浅水区」"
+    },
+    {
+     "id": "F3",
+     "text": "有人会游泳",
+     "lean": "∃ p : Person, Swim w p",
+     "read": "有一个人 p：p「会游泳」"
+    }
+   ],
+   "leanMs": 1330,
+   "known": 7,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "f"
+   ],
+   "theorems": 9,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000001000000001000000001000000001000000001000000001000000001",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "会游泳的人都去了深水区",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "不会游泳的人都留在浅水区",
+      "table": "1000000011000000101000001111000010001000110011001010101011111111"
+     },
+     {
+      "id": "F3",
+      "text": "有人会游泳",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人会游泳，那小周肯定也会。",
+      "reading": "小周会游泳",
+      "lean": "Swim w .xiaozhou",
+      "caught": "说不定会游泳的只有小林一个。",
+      "ok": "",
+      "holds": "0000000000000000111111111111111100000000000000001111111111111111",
+      "valid": false,
+      "start": 18,
+      "example": 9,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "会游泳的只有一个人。",
+      "reading": "只有一个人会游泳",
+      "lean": "∃ p : Person, Swim w p ∧ ∀ q : Person, Swim w q → q = p",
+      "caught": "三个人都会游泳，也和场景对得上。",
+      "ok": "",
+      "holds": "0000000011111111111111110000000011111111000000000000000000000000",
+      "valid": false,
+      "start": 9,
+      "example": 27,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "深水区里肯定有人。",
+      "reading": "有人在深水区",
+      "lean": "∃ p : Person, Deep w p",
+      "caught": "",
+      "ok": "有人会游泳，会游泳的都去了深水区。",
+      "holds": "0111111101111111011111110111111101111111011111110111111101111111",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人在深水区\nabbrev Claim (w : W) : Prop := ∃ p : Person, Deep w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "f",
+      "say": "小吴在浅水区的话，他就不会游泳。",
+      "reading": "小吴在浅水区的话就不会游",
+      "lean": "¬ Deep w .xiaowu → ¬ Swim w .xiaowu",
+      "caught": "",
+      "ok": "会游泳的都去深水区了，在浅水区就是不会。",
+      "holds": "1111111101010101111111110101010111111111010101011111111101010101",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小吴在浅水区的话就不会游\nabbrev Claim (w : W) : Prop := ¬ Deep w .xiaowu → ¬ Swim w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 9,
+    "leanMs": 862
+   }
+  },
+  {
+   "id": "D22",
+   "name": "早读迟到",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周在门口站着",
+     "say": "小林没迟到，那小周肯定在门口站着。",
+     "lean": "Stand w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "迟到的可能只有小吴，小周好好坐着呢。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "小周「站门口」",
+     "table": "0011001100110011001100110011001100110011001100110011001100110011",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 18,
+     "flips": 4
+    },
+    {
+     "id": "b",
+     "reading": "只有一个人迟到",
+     "say": "迟到的只有一个人。",
+     "lean": "∃ p : Person, Late w p ∧ ∀ q : Person, Late w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "小周和小吴都迟到，也和场景对得上。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「迟到了」 并且 （每个人 q：如果 q「迟到了」，那么 q 就是 p）",
+     "table": "0000000011111111111111110000000011111111000000000000000000000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "有人在门口站着",
+     "say": "门口肯定站着人。",
+     "lean": "∃ p : Person, Stand w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "有人迟到，迟到的都得站门口。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「站门口」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "d",
+     "reading": "小吴站门口的话就是迟到了",
+     "say": "小吴站在门口，说明他迟到了。",
+     "lean": "Stand w .xiaowu → Late w .xiaowu",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小吴说不定是自己想站着读。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「站门口」，那么 小吴「迟到了」",
+     "table": "1010101011111111101010101111111110101010111111111010101011111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 3
+    },
+    {
+     "id": "e",
+     "reading": "至少两个人站门口",
+     "say": "至少两个人站在门口。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Stand w p ∧ Stand w q",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "迟到的可能只有一个，门口就站一个。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「站门口」 并且 q「站门口」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 11,
+     "flips": 1
+    },
+    {
+     "id": "f",
+     "reading": "有人没迟到",
+     "say": "有人没迟到。",
+     "lean": "∃ p : Person, ¬ Late w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小林就没迟到。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「准时」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "迟到的人都要在门口站着读",
+     "lean": "∀ p : Person, Late w p → Stand w p",
+     "read": "每个人 p：如果 p「迟到了」，那么 p「站门口」"
+    },
+    {
+     "id": "F2",
+     "text": "有人迟到了",
+     "lean": "∃ p : Person, Late w p",
+     "read": "有一个人 p：p「迟到了」"
+    },
+    {
+     "id": "F3",
+     "text": "小林没迟到",
+     "lean": "¬ Late w .xiaolin",
+     "read": "小林「准时」"
+    }
+   ],
+   "leanMs": 1270,
+   "known": 10,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 7,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000001010101001100110001000100000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "迟到的人都要在门口站着读",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "有人迟到了",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "小林没迟到",
+      "table": "1111111111111111111111111111111100000000000000000000000000000000"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林没迟到，那小周肯定在门口站着。",
+      "reading": "小周在门口站着",
+      "lean": "Stand w .xiaozhou",
+      "caught": "迟到的可能只有小吴，小周好好坐着呢。",
+      "ok": "",
+      "holds": "0011001100110011001100110011001100110011001100110011001100110011",
+      "valid": false,
+      "start": 18,
+      "example": 9,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "迟到的只有一个人。",
+      "reading": "只有一个人迟到",
+      "lean": "∃ p : Person, Late w p ∧ ∀ q : Person, Late w q → q = p",
+      "caught": "小周和小吴都迟到，也和场景对得上。",
+      "ok": "",
+      "holds": "0000000011111111111111110000000011111111000000000000000000000000",
+      "valid": false,
+      "start": 9,
+      "example": 27,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "门口肯定站着人。",
+      "reading": "有人在门口站着",
+      "lean": "∃ p : Person, Stand w p",
+      "caught": "",
+      "ok": "有人迟到，迟到的都得站门口。",
+      "holds": "0111111101111111011111110111111101111111011111110111111101111111",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人在门口站着\nabbrev Claim (w : W) : Prop := ∃ p : Person, Stand w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "d",
+      "say": "小吴站在门口，说明他迟到了。",
+      "reading": "小吴站门口的话就是迟到了",
+      "lean": "Stand w .xiaowu → Late w .xiaowu",
+      "caught": "小吴说不定是自己想站着读。",
+      "ok": "",
+      "holds": "1010101011111111101010101111111110101010111111111010101011111111",
+      "valid": false,
+      "start": 9,
+      "example": 19,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 7,
+    "leanMs": 804
+   }
+  },
+  {
+   "id": "D23",
+   "name": "拍合影",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人帽子红领巾都戴了",
+     "say": "有人既戴了帽子，又戴了红领巾。",
+     "lean": "∃ p : Person, Hat w p ∧ Scarf w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "要是只有小吴戴帽子，他又没戴红领巾呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「戴帽子」 并且 p「戴红领巾」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 22,
+     "flips": 2
+    },
+    {
+     "id": "b",
+     "reading": "有人没戴帽子",
+     "say": "总有人没戴帽子吧。",
+     "lean": "∃ p : Person, ¬ Hat w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "三个人都戴帽子，照片也挺好看的。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没戴帽」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 14,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "至少两个人戴了红领巾",
+     "say": "至少两个人戴了红领巾。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Scarf w p ∧ Scarf w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小林和小周，正好两个。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「戴红领巾」 并且 q「戴红领巾」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 14
+    },
+    {
+     "id": "d",
+     "reading": "小林戴了帽子",
+     "say": "小林戴了帽子。",
+     "lean": "Hat w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "戴帽子的可能是小吴，不是小林。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「戴帽子」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 6,
+     "start": 38,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "没戴帽子的都戴了红领巾",
+     "say": "没戴帽子的人，都戴了红领巾。",
+     "lean": "∀ p : Person, ¬ Hat w p → Scarf w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小吴可能既没戴帽子，也没戴红领巾。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「没戴帽」，那么 p「戴红领巾」",
+     "table": "0000000100000011000001010000111100010001001100110101010111111111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 14,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "小吴没戴红领巾",
+     "say": "小吴没戴红领巾。",
+     "lean": "¬ Scarf w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "场景没说小吴，他也可能戴了。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「没红领巾」",
+     "table": "1010101010101010101010101010101010101010101010101010101010101010",
+     "verdict": "hole",
+     "counters": 7,
+     "start": 14,
+     "flips": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林戴了红领巾",
+     "lean": "Scarf w .xiaolin",
+     "read": "小林「戴红领巾」"
+    },
+    {
+     "id": "F2",
+     "text": "小周戴了红领巾",
+     "lean": "Scarf w .xiaozhou",
+     "read": "小周「戴红领巾」"
+    },
+    {
+     "id": "F3",
+     "text": "有人戴了帽子",
+     "lean": "∃ p : Person, Hat w p",
+     "read": "有一个人 p：p「戴帽子」"
+    }
+   ],
+   "leanMs": 1194,
+   "known": 14,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "f"
+   ],
+   "theorems": 11,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000011000000110000001100000011000000110000001100000011",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "小林戴了红领巾",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F2",
+      "text": "小周戴了红领巾",
+      "table": "0011001100110011001100110011001100110011001100110011001100110011"
+     },
+     {
+      "id": "F3",
+      "text": "有人戴了帽子",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人既戴了帽子，又戴了红领巾。",
+      "reading": "有人帽子红领巾都戴了",
+      "lean": "∃ p : Person, Hat w p ∧ Scarf w p",
+      "caught": "要是只有小吴戴帽子，他又没戴红领巾呢？",
+      "ok": "",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": false,
+      "start": 22,
+      "example": 14,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "总有人没戴帽子吧。",
+      "reading": "有人没戴帽子",
+      "lean": "∃ p : Person, ¬ Hat w p",
+      "caught": "三个人都戴帽子，照片也挺好看的。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 14,
+      "example": 62,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "至少两个人戴了红领巾。",
+      "reading": "至少两个人戴了红领巾",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Scarf w p ∧ Scarf w q",
+      "caught": "",
+      "ok": "小林和小周，正好两个。",
+      "holds": "0001011100010111000101110001011100010111000101110001011100010111",
+      "valid": true,
+      "start": 14,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人戴了红领巾\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ Scarf w p ∧ Scarf w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "f",
+      "say": "小吴没戴红领巾。",
+      "reading": "小吴没戴红领巾",
+      "lean": "¬ Scarf w .xiaowu",
+      "caught": "场景没说小吴，他也可能戴了。",
+      "ok": "",
+      "holds": "1010101010101010101010101010101010101010101010101010101010101010",
+      "valid": false,
+      "start": 14,
+      "example": 15,
+      "counters": 7,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 11,
+    "leanMs": 762
+   }
+  },
+  {
+   "id": "D24",
+   "name": "满分奖状",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小林没考满分",
+     "say": "小林没领到奖状，说明他没考满分。",
+     "lean": "¬ Full w .xiaolin",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "满分的都有奖状，他没有，那就不是满分。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「没满分」",
+     "table": "1111111111111111111111111111111100000000000000000000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 0
+    },
+    {
+     "id": "b",
+     "reading": "有人领到了奖状",
+     "say": "至少两个没满分，那就有一个满分，有人领了奖状。",
+     "lean": "∃ p : Person, Award w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "quip": "三个人都没考满分，也说得通。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「有奖状」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 1,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小周领到了奖状",
+     "say": "小林没奖状，那小周肯定有。",
+     "lean": "Award w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "说不定三个人都没领到。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「有奖状」",
+     "table": "0011001100110011001100110011001100110011001100110011001100110011",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 2,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "没满分的都没奖状",
+     "say": "没考满分的，就领不到奖状。",
+     "lean": "∀ p : Person, ¬ Full w p → ¬ Award w p",
+     "intent": "hole",
+     "trap": "否定前件",
+     "quip": "说不定有人进步大，也发了奖状。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「没满分」，那么 p「没奖状」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "hole",
+     "counters": 5,
+     "start": 0,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "至少两个人没奖状",
+     "say": "至少两个人没领到奖状。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Award w p ∧ ¬ Award w q",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "没满分的也可能有奖状，比如进步奖。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「没奖状」 并且 q「没奖状」）",
+     "table": "1110100011101000111010001110100011101000111010001110100011101000",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 0,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "有人没满分也没奖状",
+     "say": "有人既没考满分，也没领到奖状。",
+     "lean": "∃ p : Person, ¬ Full w p ∧ ¬ Award w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小林就是这样。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没满分」 并且 p「没奖状」",
+     "table": "1111111011111100111110101111000011101110110011001010101000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 0
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "考了满分的都能领到奖状",
+     "lean": "∀ p : Person, Full w p → Award w p",
+     "read": "每个人 p：如果 p「考满分」，那么 p「有奖状」"
+    },
+    {
+     "id": "F2",
+     "text": "至少两个人没考满分",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Full w p ∧ ¬ Full w q",
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「没满分」 并且 q「没满分」）"
+    },
+    {
+     "id": "F3",
+     "text": "小林没领到奖状",
+     "lean": "¬ Award w .xiaolin",
+     "read": "小林「没奖状」"
+    }
+   ],
+   "leanMs": 1213,
+   "known": 8,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 10,
+   "computed": {
+    "worlds": 64,
+    "known": "1111000001010000001100000000000000000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "考了满分的都能领到奖状",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "至少两个人没考满分",
+      "table": "1111111111111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "小林没领到奖状",
+      "table": "1111000011110000111100001111000011110000111100001111000011110000"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林没领到奖状，说明他没考满分。",
+      "reading": "小林没考满分",
+      "lean": "¬ Full w .xiaolin",
+      "caught": "",
+      "ok": "满分的都有奖状，他没有，那就不是满分。",
+      "holds": "1111111111111111111111111111111100000000000000000000000000000000",
+      "valid": true,
+      "start": 0,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林没考满分\nabbrev Claim (w : W) : Prop := ¬ Full w .xiaolin\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "至少两个没满分，那就有一个满分，有人领了奖状。",
+      "reading": "有人领到了奖状",
+      "lean": "∃ p : Person, Award w p",
+      "caught": "三个人都没考满分，也说得通。",
+      "ok": "",
+      "holds": "0111111101111111011111110111111101111111011111110111111101111111",
+      "valid": false,
+      "start": 1,
+      "example": 0,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小林没奖状，那小周肯定有。",
+      "reading": "小周领到了奖状",
+      "lean": "Award w .xiaozhou",
+      "caught": "说不定三个人都没领到。",
+      "ok": "",
+      "holds": "0011001100110011001100110011001100110011001100110011001100110011",
+      "valid": false,
+      "start": 2,
+      "example": 0,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "没考满分的，就领不到奖状。",
+      "reading": "没满分的都没奖状",
+      "lean": "∀ p : Person, ¬ Full w p → ¬ Award w p",
+      "caught": "说不定有人进步大，也发了奖状。",
+      "ok": "",
+      "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+      "valid": false,
+      "start": 0,
+      "example": 1,
+      "counters": 5,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 10,
+    "leanMs": 781
+   }
+  },
+  {
+   "id": "D25",
+   "name": "年会抽奖",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小林抽中了一等奖",
+     "say": "小林上台了，一等奖肯定是他的。",
+     "lean": "Prize w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小林说不定是上台表演节目的。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「一等奖」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 36,
+     "flips": 3
+    },
+    {
+     "id": "b",
+     "reading": "小周没抽中",
+     "say": "一等奖是小林的，所以小周没抽中。",
+     "lean": "¬ Prize w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "一等奖也可能是小周的，小林是上台唱歌的。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没抽中」",
+     "table": "1111111111111111000000000000000011111111111111110000000000000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 3
+    },
+    {
+     "id": "c",
+     "reading": "有人抽中了也上了台",
+     "say": "有人抽中了一等奖，还上了台。",
+     "lean": "∃ p : Person, Prize w p ∧ Stage w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "抽中的那个人，一定会上台。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「一等奖」 并且 p「上台了」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "d",
+     "reading": "有人没上台",
+     "say": "总有人没上台吧。",
+     "lean": "∃ p : Person, ¬ Stage w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "三个人都上台也行，比如一起表演。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没上台」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 36,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "至少两个人没抽中",
+     "say": "至少两个人没抽中。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Prize w p ∧ ¬ Prize w q",
+     "intent": "ok",
+     "trap": "数数",
+     "quip": "正好一个抽中，剩下两个都没中。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「没抽中」 并且 q「没抽中」）",
+     "table": "1111111111111111111111110000000011111111000000000000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "f",
+     "reading": "小吴抽中的话就上了台",
+     "say": "小吴要是抽中了，他就上台了。",
+     "lean": "Prize w .xiaowu → Stage w .xiaowu",
+     "intent": "ok",
+     "trap": "肯定前件",
+     "quip": "规矩就是这样定的。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「一等奖」，那么 小吴「上台了」",
+     "table": "1111111101010101111111110101010111111111010101011111111101010101",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "抽中一等奖的人都要上台",
+     "lean": "∀ p : Person, Prize w p → Stage w p",
+     "read": "每个人 p：如果 p「一等奖」，那么 p「上台了」"
+    },
+    {
+     "id": "F2",
+     "text": "正好一个人抽中了一等奖",
+     "lean": "∃ p : Person, Prize w p ∧ ∀ q : Person, Prize w q → q = p",
+     "read": "有一个人 p：p「一等奖」 并且 （每个人 q：如果 q「一等奖」，那么 q 就是 p）"
+    },
+    {
+     "id": "F3",
+     "text": "小林上台了",
+     "lean": "Stage w .xiaolin",
+     "read": "小林「上台了」"
+    }
+   ],
+   "leanMs": 1241,
+   "known": 8,
+   "pick": [
+    "a",
+    "c",
+    "d",
+    "e"
+   ],
+   "theorems": 9,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000101000000110000000000001111000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "抽中一等奖的人都要上台",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "正好一个人抽中了一等奖",
+      "table": "0000000011111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "小林上台了",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林上台了，一等奖肯定是他的。",
+      "reading": "小林抽中了一等奖",
+      "lean": "Prize w .xiaolin",
+      "caught": "小林说不定是上台表演节目的。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 36,
+      "example": 13,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "有人抽中了一等奖，还上了台。",
+      "reading": "有人抽中了也上了台",
+      "lean": "∃ p : Person, Prize w p ∧ Stage w p",
+      "caught": "",
+      "ok": "抽中的那个人，一定会上台。",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人抽中了也上了台\nabbrev Claim (w : W) : Prop := ∃ p : Person, Prize w p ∧ Stage w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "d",
+      "say": "总有人没上台吧。",
+      "reading": "有人没上台",
+      "lean": "∃ p : Person, ¬ Stage w p",
+      "caught": "三个人都上台也行，比如一起表演。",
+      "ok": "",
+      "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+      "valid": false,
+      "start": 36,
+      "example": 15,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "e",
+      "say": "至少两个人没抽中。",
+      "reading": "至少两个人没抽中",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Prize w p ∧ ¬ Prize w q",
+      "caught": "",
+      "ok": "正好一个抽中，剩下两个都没中。",
+      "holds": "1111111111111111111111110000000011111111000000000000000000000000",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人没抽中\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Prize w p ∧ ¬ Prize w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 9,
+    "leanMs": 847
+   }
+  },
+  {
+   "id": "D26",
+   "name": "合唱团",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人选上了又会弹琴",
+     "say": "选上的人里，肯定有会弹琴的。",
+     "lean": "∃ p : Person, Choir w p ∧ Piano w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是选上的是小周和小吴，小吴又不会弹呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「选上了」 并且 p「会弹琴」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 44,
+     "flips": 2
+    },
+    {
+     "id": "b",
+     "reading": "有人没选上",
+     "say": "总有一个人没选上吧。",
+     "lean": "∃ p : Person, ¬ Choir w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "quip": "三个人都选上，也算“至少两个”。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没选上」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 28,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小林小周正好一个会弹",
+     "say": "小林和小周，正好一个会弹钢琴。",
+     "lean": "(Piano w .xiaolin ∧ ¬ Piano w .xiaozhou) ∨ (¬ Piano w .xiaolin ∧ Piano w .xiaozhou)",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小林会，小周不会，正好一个。",
+     "drop": null,
+     "notes": [],
+     "read": "（小林「会弹琴」 并且 小周「不会弹」） 或者 （小林「不会弹」 并且 小周「会弹琴」）",
+     "table": "0011110000111100001111000011110000111100001111000011110000111100",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 28
+    },
+    {
+     "id": "d",
+     "reading": "有人选上了却不会弹琴",
+     "say": "选上的人里，有不会弹琴的。",
+     "lean": "∃ p : Person, Choir w p ∧ ¬ Piano w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是小林和小吴选上，两个都会弹呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「选上了」 并且 p「不会弹」",
+     "table": "0000000010101010110011001110111011110000111110101111110011111110",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 28,
+     "flips": 3
+    },
+    {
+     "id": "e",
+     "reading": "小林选上了",
+     "say": "小林选上了。",
+     "lean": "Choir w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "选上的可能是小周和小吴。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「选上了」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 44,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "有人选上了",
+     "say": "至少有一个人选上了。",
+     "lean": "∃ p : Person, Choir w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "至少两个选上，当然有人选上。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「选上了」",
+     "table": "0000000011111111111111111111111111111111111111111111111111111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 28
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人选上了合唱团",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Choir w p ∧ Choir w q",
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「选上了」 并且 q「选上了」）"
+    },
+    {
+     "id": "F2",
+     "text": "小林会弹钢琴",
+     "lean": "Piano w .xiaolin",
+     "read": "小林「会弹琴」"
+    },
+    {
+     "id": "F3",
+     "text": "小周不会弹钢琴",
+     "lean": "¬ Piano w .xiaozhou",
+     "read": "小周「不会弹」"
+    }
+   ],
+   "leanMs": 1195,
+   "known": 8,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "e"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000110000000000000011000000110000001100",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "至少两个人选上了合唱团",
+      "table": "0000000000000000000000001111111100000000111111111111111111111111"
+     },
+     {
+      "id": "F2",
+      "text": "小林会弹钢琴",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F3",
+      "text": "小周不会弹钢琴",
+      "table": "1100110011001100110011001100110011001100110011001100110011001100"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "选上的人里，肯定有会弹琴的。",
+      "reading": "有人选上了又会弹琴",
+      "lean": "∃ p : Person, Choir w p ∧ Piano w p",
+      "caught": "要是选上的是小周和小吴，小吴又不会弹呢？",
+      "ok": "",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": false,
+      "start": 44,
+      "example": 28,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "总有一个人没选上吧。",
+      "reading": "有人没选上",
+      "lean": "∃ p : Person, ¬ Choir w p",
+      "caught": "三个人都选上，也算“至少两个”。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 28,
+      "example": 60,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小林和小周，正好一个会弹钢琴。",
+      "reading": "小林小周正好一个会弹",
+      "lean": "(Piano w .xiaolin ∧ ¬ Piano w .xiaozhou) ∨ (¬ Piano w .xiaolin ∧ Piano w .xiaozhou)",
+      "caught": "",
+      "ok": "小林会，小周不会，正好一个。",
+      "holds": "0011110000111100001111000011110000111100001111000011110000111100",
+      "valid": true,
+      "start": 28,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林小周正好一个会弹\nabbrev Claim (w : W) : Prop := (Piano w .xiaolin ∧ ¬ Piano w .xiaozhou) ∨ (¬ Piano w .xiaolin ∧ Piano w .xiaozhou)\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "e",
+      "say": "小林选上了。",
+      "reading": "小林选上了",
+      "lean": "Choir w .xiaolin",
+      "caught": "选上的可能是小周和小吴。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 44,
+      "example": 28,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 778
+   }
+  },
+  {
+   "id": "D27",
+   "name": "交作文",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周不是班长",
+     "say": "小周不是班长。",
+     "lean": "¬ Monitor w .xiaozhou",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "班长只有一个，就是小林。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「不是班长」",
+     "table": "1111111111111111000000000000000011111111111111110000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 33
+    },
+    {
+     "id": "b",
+     "reading": "小林交了作文",
+     "say": "班长带头，小林肯定交了作文。",
+     "lean": "Essay w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "交作文的可能是小吴，小林忘带了。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「交作文」",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 36,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "有人没交作文",
+     "say": "总有人没交作文吧。",
+     "lean": "∃ p : Person, ¬ Essay w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "三个人都交了，也是“有人交了”。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没交」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 33,
+     "flips": 2
+    },
+    {
+     "id": "d",
+     "reading": "有人交了作文却不是班长",
+     "say": "有人交了作文，但不是班长。",
+     "lean": "∃ p : Person, Essay w p ∧ ¬ Monitor w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "要是只有小林交了作文呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「交作文」 并且 p「不是班长」",
+     "table": "0111111100111111010111110000111101110111001100110101010100000000",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 33,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "没交作文的都不是班长",
+     "say": "没交作文的，都不是班长。",
+     "lean": "∀ p : Person, ¬ Essay w p → ¬ Monitor w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "班长小林也可能忘交了。",
+     "drop": "和第 b 句是同一个漏洞（反例一模一样）",
+     "notes": [],
+     "read": "每个人 p：如果 p「没交」，那么 p「不是班长」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 3
+    },
+    {
+     "id": "f",
+     "reading": "至少两个人不是班长",
+     "say": "至少两个人不是班长。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Monitor w p ∧ ¬ Monitor w q",
+     "intent": "ok",
+     "trap": "数数",
+     "quip": "只有小林是，剩下两个都不是。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「不是班长」 并且 q「不是班长」）",
+     "table": "1111111111111111111111110000000011111111000000000000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 33
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人当了班长",
+     "lean": "∃ p : Person, Monitor w p ∧ ∀ q : Person, Monitor w q → q = p",
+     "read": "有一个人 p：p「当班长」 并且 （每个人 q：如果 q「当班长」，那么 q 就是 p）"
+    },
+    {
+     "id": "F2",
+     "text": "小林当了班长",
+     "lean": "Monitor w .xiaolin",
+     "read": "小林「当班长」"
+    },
+    {
+     "id": "F3",
+     "text": "有人交了作文",
+     "lean": "∃ p : Person, Essay w p",
+     "read": "有一个人 p：p「交作文」"
+    }
+   ],
+   "leanMs": 1256,
+   "known": 7,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "f"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000001111111000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "正好一个人当了班长",
+      "table": "0000000011111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F2",
+      "text": "小林当了班长",
+      "table": "0000000000000000000000000000000011111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "有人交了作文",
+      "table": "0111111101111111011111110111111101111111011111110111111101111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小周不是班长。",
+      "reading": "小周不是班长",
+      "lean": "¬ Monitor w .xiaozhou",
+      "caught": "",
+      "ok": "班长只有一个，就是小林。",
+      "holds": "1111111111111111000000000000000011111111111111110000000000000000",
+      "valid": true,
+      "start": 33,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小周不是班长\nabbrev Claim (w : W) : Prop := ¬ Monitor w .xiaozhou\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "班长带头，小林肯定交了作文。",
+      "reading": "小林交了作文",
+      "lean": "Essay w .xiaolin",
+      "caught": "交作文的可能是小吴，小林忘带了。",
+      "ok": "",
+      "holds": "0000111100001111000011110000111100001111000011110000111100001111",
+      "valid": false,
+      "start": 36,
+      "example": 33,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "总有人没交作文吧。",
+      "reading": "有人没交作文",
+      "lean": "∃ p : Person, ¬ Essay w p",
+      "caught": "三个人都交了，也是“有人交了”。",
+      "ok": "",
+      "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+      "valid": false,
+      "start": 33,
+      "example": 39,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "f",
+      "say": "至少两个人不是班长。",
+      "reading": "至少两个人不是班长",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Monitor w p ∧ ¬ Monitor w q",
+      "caught": "",
+      "ok": "只有小林是，剩下两个都不是。",
+      "holds": "1111111111111111111111110000000011111111000000000000000000000000",
+      "valid": true,
+      "start": 33,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人不是班长\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Monitor w p ∧ ¬ Monitor w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 819
+   }
+  },
+  {
+   "id": "D28",
+   "name": "音乐会",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人没买票",
+     "say": "有人没买票。",
+     "lean": "∃ p : Person, ¬ Ticket w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "没进场的那个人，肯定没买票。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没买票」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 11
+    },
+    {
+     "id": "b",
+     "reading": "进场的人都买了票",
+     "say": "进了场的人，都买了票。",
+     "lean": "∀ p : Person, Inside w p → Ticket w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "说不定有人是被朋友带进去的。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「进场了」，那么 p「买了票」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "hole",
+     "counters": 6,
+     "start": 27,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "有人没买票也进了场",
+     "say": "有人没买票，却进了场。",
+     "lean": "∃ p : Person, ¬ Ticket w p ∧ Inside w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "要是两个人买了票、一个没买也没进，就没这回事。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没买票」 并且 p「进场了」",
+     "table": "0111111100111111010111110000111101110111001100110101010100000000",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 11,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "小周进场的话就买了票",
+     "say": "小周进场了，那他一定买了票。",
+     "lean": "Inside w .xiaozhou → Ticket w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小周可能是蹭了朋友的票。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「进场了」，那么 小周「买了票」",
+     "table": "1100110011001100111111111111111111001100110011001111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 13,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "有人买了票也进了场",
+     "say": "有人买了票，也进了场。",
+     "lean": "∃ p : Person, Ticket w p ∧ Inside w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "有人买了票，买了票的都进场了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「买了票」 并且 p「进场了」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 11
+    },
+    {
+     "id": "f",
+     "reading": "小林没进场的话就没买票",
+     "say": "小林没进场的话，他就没买票。",
+     "lean": "¬ Inside w .xiaolin → ¬ Ticket w .xiaolin",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "买了票的都进场了，没进场就是没买。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小林「没进场」，那么 小林「没买票」",
+     "table": "1111111111111111111111111111111100001111000011110000111100001111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 11
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "买了票的人都进场了",
+     "lean": "∀ p : Person, Ticket w p → Inside w p",
+     "read": "每个人 p：如果 p「买了票」，那么 p「进场了」"
+    },
+    {
+     "id": "F2",
+     "text": "有人买了票",
+     "lean": "∃ p : Person, Ticket w p",
+     "read": "有一个人 p：p「买了票」"
+    },
+    {
+     "id": "F3",
+     "text": "正好一个人没进场",
+     "lean": "∃ p : Person, ¬ Inside w p ∧ ∀ q : Person, ¬ Inside w q → q = p",
+     "read": "有一个人 p：p「没进场」 并且 （每个人 q：如果 q「没进场」，那么 q 就是 p）"
+    }
+   ],
+   "leanMs": 1288,
+   "known": 9,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "e"
+   ],
+   "theorems": 11,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000010100000100100001000000000110000001000000001000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "买了票的人都进场了",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "有人买了票",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "正好一个人没进场",
+      "table": "0001011000010110000101100001011000010110000101100001011000010110"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人没买票。",
+      "reading": "有人没买票",
+      "lean": "∃ p : Person, ¬ Ticket w p",
+      "caught": "",
+      "ok": "没进场的那个人，肯定没买票。",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": true,
+      "start": 11,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人没买票\nabbrev Claim (w : W) : Prop := ∃ p : Person, ¬ Ticket w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "进了场的人，都买了票。",
+      "reading": "进场的人都买了票",
+      "lean": "∀ p : Person, Inside w p → Ticket w p",
+      "caught": "说不定有人是被朋友带进去的。",
+      "ok": "",
+      "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+      "valid": false,
+      "start": 27,
+      "example": 11,
+      "counters": 6,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "有人没买票，却进了场。",
+      "reading": "有人没买票也进了场",
+      "lean": "∃ p : Person, ¬ Ticket w p ∧ Inside w p",
+      "caught": "要是两个人买了票、一个没买也没进，就没这回事。",
+      "ok": "",
+      "holds": "0111111100111111010111110000111101110111001100110101010100000000",
+      "valid": false,
+      "start": 11,
+      "example": 27,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "e",
+      "say": "有人买了票，也进了场。",
+      "reading": "有人买了票也进了场",
+      "lean": "∃ p : Person, Ticket w p ∧ Inside w p",
+      "caught": "",
+      "ok": "有人买了票，买了票的都进场了。",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": true,
+      "start": 11,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人买了票也进了场\nabbrev Claim (w : W) : Prop := ∃ p : Person, Ticket w p ∧ Inside w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 11,
+    "leanMs": 883
+   }
+  },
+  {
+   "id": "D29",
+   "name": "春游零食",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小林带了饼干",
+     "say": "小林带了水果，那他肯定也带了饼干。",
+     "lean": "Cookie w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "两样都带的可能是小吴，小林只带了水果。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「带饼干」",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 3
+    },
+    {
+     "id": "b",
+     "reading": "带水果的都带了饼干",
+     "say": "带了水果的人，都带了饼干。",
+     "lean": "∀ p : Person, Fruit w p → Cookie w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "有人两样都带，不等于带水果的都带了饼干。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「带水果」，那么 p「带饼干」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 36,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小林没饼干的话小吴两样都带",
+     "say": "要是小林没带饼干，那小吴两样都带了。",
+     "lean": "¬ Cookie w .xiaolin → Fruit w .xiaowu ∧ Cookie w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "小周没带水果，不是小林，就只能是小吴。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小林「没饼干」，那么 （小吴「带水果」 并且 小吴「带饼干」）",
+     "table": "0000111101011111000011110101111100001111010111110000111101011111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "d",
+     "reading": "小吴带了水果",
+     "say": "小吴肯定也带了水果。",
+     "lean": "Fruit w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "两样都带的要是小林，小吴可能啥都没带。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「带水果」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 41,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "有人带了饼干",
+     "say": "有人带了饼干。",
+     "lean": "∃ p : Person, Cookie w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "两样都带的那个人，就带了饼干。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「带饼干」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "f",
+     "reading": "小周没带饼干",
+     "say": "小周什么都没带，饼干也没带。",
+     "lean": "¬ Cookie w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小周没带水果，可饼干说不定带了。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没饼干」",
+     "table": "1100110011001100110011001100110011001100110011001100110011001100",
+     "verdict": "hole",
+     "counters": 5,
+     "start": 36,
+     "flips": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林带了水果",
+     "lean": "Fruit w .xiaolin",
+     "read": "小林「带水果」"
+    },
+    {
+     "id": "F2",
+     "text": "小周没带水果",
+     "lean": "¬ Fruit w .xiaozhou",
+     "read": "小周「没水果」"
+    },
+    {
+     "id": "F3",
+     "text": "有人水果和饼干都带了",
+     "lean": "∃ p : Person, Fruit w p ∧ Cookie w p",
+     "read": "有一个人 p：p「带水果」 并且 p「带饼干」"
+    }
+   ],
+   "leanMs": 1319,
+   "known": 10,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 11,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000000001111010111110000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "小林带了水果",
+      "table": "0000000000000000000000000000000011111111111111111111111111111111"
+     },
+     {
+      "id": "F2",
+      "text": "小周没带水果",
+      "table": "1111111111111111000000000000000011111111111111110000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "有人水果和饼干都带了",
+      "table": "0000000001010101001100110111011100001111010111110011111101111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林带了水果，那他肯定也带了饼干。",
+      "reading": "小林带了饼干",
+      "lean": "Cookie w .xiaolin",
+      "caught": "两样都带的可能是小吴，小林只带了水果。",
+      "ok": "",
+      "holds": "0000111100001111000011110000111100001111000011110000111100001111",
+      "valid": false,
+      "start": 36,
+      "example": 41,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "带了水果的人，都带了饼干。",
+      "reading": "带水果的都带了饼干",
+      "lean": "∀ p : Person, Fruit w p → Cookie w p",
+      "caught": "有人两样都带，不等于带水果的都带了饼干。",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 36,
+      "example": 41,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "要是小林没带饼干，那小吴两样都带了。",
+      "reading": "小林没饼干的话小吴两样都带",
+      "lean": "¬ Cookie w .xiaolin → Fruit w .xiaowu ∧ Cookie w .xiaowu",
+      "caught": "",
+      "ok": "小周没带水果，不是小林，就只能是小吴。",
+      "holds": "0000111101011111000011110101111100001111010111110000111101011111",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林没饼干的话小吴两样都带\nabbrev Claim (w : W) : Prop := ¬ Cookie w .xiaolin → Fruit w .xiaowu ∧ Cookie w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "d",
+      "say": "小吴肯定也带了水果。",
+      "reading": "小吴带了水果",
+      "lean": "Fruit w .xiaowu",
+      "caught": "两样都带的要是小林，小吴可能啥都没带。",
+      "ok": "",
+      "holds": "0000000011111111000000001111111100000000111111110000000011111111",
+      "valid": false,
+      "start": 41,
+      "example": 36,
+      "counters": 4,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 11,
+    "leanMs": 823
+   }
+  },
+  {
+   "id": "D30",
+   "name": "奶茶店庆",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "三个人都打了八折",
+     "say": "三个人买奶茶都打了八折。",
+     "lean": "∀ p : Person, Discount w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "quip": "是会员打八折，不是会员也打八折。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：p「打八折」",
+     "table": "0000000100000001000000010000000100000001000000010000000100000001",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 31
+    },
+    {
+     "id": "b",
+     "reading": "小林是会员",
+     "say": "小林打了八折，所以他是会员。",
+     "lean": "Member w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "今天不是会员也打八折，小林可能不是。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「是会员」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 47,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "有人不是会员",
+     "say": "至少两个是会员，那就有一个不是。",
+     "lean": "∃ p : Person, ¬ Member w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "quip": "三个都是会员，也算“至少两个”。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「不是会员」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 31,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "打八折的都是会员",
+     "say": "打八折的人，都是会员。",
+     "lean": "∀ p : Person, Discount w p → Member w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "店庆嘛，不是会员也打八折。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「打八折」，那么 p「是会员」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 63,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "小吴打了八折",
+     "say": "小吴打了八折。",
+     "lean": "Discount w .xiaowu",
+     "intent": "ok",
+     "trap": "分情况",
+     "quip": "不管是不是会员，今天都打八折。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「打八折」",
+     "table": "0101010101010101010101010101010101010101010101010101010101010101",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 31
+    },
+    {
+     "id": "f",
+     "reading": "三个人都是会员",
+     "say": "三个人都是会员。",
+     "lean": "∀ p : Person, Member w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "可能有一个不是会员，也一样打八折。",
+     "drop": "和第 d 句是同一个漏洞（反例一模一样）",
+     "notes": [],
+     "read": "每个人 p：p「是会员」",
+     "table": "0000000000000000000000000000000000000000000000000000000011111111",
+     "verdict": "hole",
+     "counters": 3
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "会员买奶茶都打八折",
+     "lean": "∀ p : Person, Member w p → Discount w p",
+     "read": "每个人 p：如果 p「是会员」，那么 p「打八折」"
+    },
+    {
+     "id": "F2",
+     "text": "不是会员的，今天也打八折",
+     "lean": "∀ p : Person, ¬ Member w p → Discount w p",
+     "read": "每个人 p：如果 p「不是会员」，那么 p「打八折」"
+    },
+    {
+     "id": "F3",
+     "text": "至少两个人是会员",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Member w p ∧ Member w q",
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「是会员」 并且 q「是会员」）"
+    }
+   ],
+   "leanMs": 1316,
+   "known": 4,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000100000000000000010000000100000001",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "会员买奶茶都打八折",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "不是会员的，今天也打八折",
+      "table": "0000000100000011000001010000111100010001001100110101010111111111"
+     },
+     {
+      "id": "F3",
+      "text": "至少两个人是会员",
+      "table": "0000000000000000000000001111111100000000111111111111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "三个人买奶茶都打了八折。",
+      "reading": "三个人都打了八折",
+      "lean": "∀ p : Person, Discount w p",
+      "caught": "",
+      "ok": "是会员打八折，不是会员也打八折。",
+      "holds": "0000000100000001000000010000000100000001000000010000000100000001",
+      "valid": true,
+      "start": 31,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：三个人都打了八折\nabbrev Claim (w : W) : Prop := ∀ p : Person, Discount w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "小林打了八折，所以他是会员。",
+      "reading": "小林是会员",
+      "lean": "Member w .xiaolin",
+      "caught": "今天不是会员也打八折，小林可能不是。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 47,
+      "example": 31,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "至少两个是会员，那就有一个不是。",
+      "reading": "有人不是会员",
+      "lean": "∃ p : Person, ¬ Member w p",
+      "caught": "三个都是会员，也算“至少两个”。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 31,
+      "example": 63,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "打八折的人，都是会员。",
+      "reading": "打八折的都是会员",
+      "lean": "∀ p : Person, Discount w p → Member w p",
+      "caught": "店庆嘛，不是会员也打八折。",
+      "ok": "",
+      "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+      "valid": false,
+      "start": 63,
+      "example": 31,
+      "counters": 3,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 910
+   }
+  },
+  {
+   "id": "D31",
+   "name": "流感请假",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周请假了",
+     "say": "小林没发烧，所以请假的是小周。",
+     "lean": "Leave w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "quip": "小林没发烧也能请假，比如家里有事。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「请假了」",
+     "table": "0011001100110011001100110011001100110011001100110011001100110011",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 2,
+     "flips": 2
+    },
+    {
+     "id": "b",
+     "reading": "有人没发烧也没请假",
+     "say": "有人既没发烧，也没请假。",
+     "lean": "∃ p : Person, ¬ Fever w p ∧ ¬ Leave w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "quip": "小林没请假就是小林；小林请了，小周就没请也没烧。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没发烧」 并且 p「来上学」",
+     "table": "1111111011111100111110101111000011101110110011001010101000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 2
+    },
+    {
+     "id": "c",
+     "reading": "小吴请假了",
+     "say": "小吴肯定也请假了。",
+     "lean": "Leave w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "场景没说小吴，他可能好好在上学。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「请假了」",
+     "table": "0101010101010101010101010101010101010101010101010101010101010101",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 3,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "有人发烧了",
+     "say": "有人请假，就说明有人发烧了。",
+     "lean": "∃ p : Person, Fever w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "请假不一定是发烧，说不定谁都没烧。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「发烧了」",
+     "table": "0000000011111111111111111111111111111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 18,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "小林没请假",
+     "say": "小林没发烧，那他肯定没请假。",
+     "lean": "¬ Leave w .xiaolin",
+     "intent": "hole",
+     "trap": "否定前件",
+     "quip": "没发烧也可以请假，小林说不定去看牙了。",
+     "drop": "和第 a 句是同一个漏洞（反例一模一样）",
+     "notes": [],
+     "read": "小林「来上学」",
+     "table": "1111000011110000111100001111000011110000111100001111000011110000",
+     "verdict": "hole",
+     "counters": 3
+    },
+    {
+     "id": "f",
+     "reading": "小周请假的话就是发烧了",
+     "say": "小周要是请了假，那他就是发烧了。",
+     "lean": "Leave w .xiaozhou → Fever w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "请假的理由多着呢。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「请假了」，那么 小周「发烧了」",
+     "table": "1100110011001100111111111111111111001100110011001111111111111111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 4,
+     "flips": 2
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "发烧的人都请假了",
+     "lean": "∀ p : Person, Fever w p → Leave w p",
+     "read": "每个人 p：如果 p「发烧了」，那么 p「请假了」"
+    },
+    {
+     "id": "F2",
+     "text": "小林没发烧",
+     "lean": "¬ Fever w .xiaolin",
+     "read": "小林「没发烧」"
+    },
+    {
+     "id": "F3",
+     "text": "小林和小周里，正好一个请了假",
+     "lean": "(Leave w .xiaolin ∧ ¬ Leave w .xiaozhou) ∨ (¬ Leave w .xiaolin ∧ Leave w .xiaozhou)",
+     "read": "（小林「请假了」 并且 小周「来上学」） 或者 （小林「来上学」 并且 小周「请假了」）"
+    }
+   ],
+   "leanMs": 1168,
+   "known": 9,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 11,
+   "computed": {
+    "worlds": 64,
+    "known": "0011110000010100001100000001000000000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "发烧的人都请假了",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "小林没发烧",
+      "table": "1111111111111111111111111111111100000000000000000000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "小林和小周里，正好一个请了假",
+      "table": "0011110000111100001111000011110000111100001111000011110000111100"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林没发烧，所以请假的是小周。",
+      "reading": "小周请假了",
+      "lean": "Leave w .xiaozhou",
+      "caught": "小林没发烧也能请假，比如家里有事。",
+      "ok": "",
+      "holds": "0011001100110011001100110011001100110011001100110011001100110011",
+      "valid": false,
+      "start": 2,
+      "example": 4,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "有人既没发烧，也没请假。",
+      "reading": "有人没发烧也没请假",
+      "lean": "∃ p : Person, ¬ Fever w p ∧ ¬ Leave w p",
+      "caught": "",
+      "ok": "小林没请假就是小林；小林请了，小周就没请也没烧。",
+      "holds": "1111111011111100111110101111000011101110110011001010101000000000",
+      "valid": true,
+      "start": 2,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人没发烧也没请假\nabbrev Claim (w : W) : Prop := ∃ p : Person, ¬ Fever w p ∧ ¬ Leave w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "c",
+      "say": "小吴肯定也请假了。",
+      "reading": "小吴请假了",
+      "lean": "Leave w .xiaowu",
+      "caught": "场景没说小吴，他可能好好在上学。",
+      "ok": "",
+      "holds": "0101010101010101010101010101010101010101010101010101010101010101",
+      "valid": false,
+      "start": 3,
+      "example": 2,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "有人请假，就说明有人发烧了。",
+      "reading": "有人发烧了",
+      "lean": "∃ p : Person, Fever w p",
+      "caught": "请假不一定是发烧，说不定谁都没烧。",
+      "ok": "",
+      "holds": "0000000011111111111111111111111111111111111111111111111111111111",
+      "valid": false,
+      "start": 18,
+      "example": 2,
+      "counters": 4,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 11,
+    "leanMs": 768
+   }
+  },
+  {
+   "id": "D32",
+   "name": "跑步比赛",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小林有号码布",
+     "say": "小林领到了号码布。",
+     "lean": "Bib w .xiaolin",
+     "intent": "ok",
+     "trap": "肯定前件",
+     "quip": "报了名就有号码布，小林报了。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「有号码布」",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "b",
+     "reading": "有号码布的都报了名",
+     "say": "领了号码布的人，都报了名。",
+     "lean": "∀ p : Person, Bib w p → Signup w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小吴可能是帮人领的，自己没报名。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「有号码布」，那么 p「报了名」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小吴没报名",
+     "say": "只有小林报了名，小吴肯定没报。",
+     "lean": "¬ Signup w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "场景只说了小林，小吴也可能报了。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「没报名」",
+     "table": "1111111100000000111111110000000011111111000000001111111100000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 2
+    },
+    {
+     "id": "d",
+     "reading": "有人没报名",
+     "say": "总有人没报名吧。",
+     "lean": "∃ p : Person, ¬ Signup w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "三个人都报名，也和场景对得上。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "有一个人 p：p「没报名」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 36,
+     "flips": 4
+    },
+    {
+     "id": "e",
+     "reading": "小周报名就是有号码布",
+     "say": "小周报没报名，看他有没有号码布就知道。",
+     "lean": "Signup w .xiaozhou ↔ Bib w .xiaozhou",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "报了名就有号码布，有号码布就是报了名。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「报了名」 正好当 小周「有号码布」",
+     "table": "1100110011001100001100110011001111001100110011000011001100110011",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "f",
+     "reading": "有人没号码布",
+     "say": "总有人没领到号码布吧。",
+     "lean": "∃ p : Person, ¬ Bib w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是三个人都报了名，大家都有号码布。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没号码布」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 3
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "报了名的人都领到了号码布",
+     "lean": "∀ p : Person, Signup w p → Bib w p",
+     "read": "每个人 p：如果 p「报了名」，那么 p「有号码布」"
+    },
+    {
+     "id": "F2",
+     "text": "小林报了名",
+     "lean": "Signup w .xiaolin",
+     "read": "小林「报了名」"
+    },
+    {
+     "id": "F3",
+     "text": "小周要是领了号码布，就一定报了名",
+     "lean": "Bib w .xiaozhou → Signup w .xiaozhou",
+     "read": "如果 小周「有号码布」，那么 小周「报了名」"
+    }
+   ],
+   "leanMs": 1288,
+   "known": 6,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "e"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000000001100000001000000001100000001",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "报了名的人都领到了号码布",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "小林报了名",
+      "table": "0000000000000000000000000000000011111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "小周要是领了号码布，就一定报了名",
+      "table": "1100110011001100111111111111111111001100110011001111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小林领到了号码布。",
+      "reading": "小林有号码布",
+      "lean": "Bib w .xiaolin",
+      "caught": "",
+      "ok": "报了名就有号码布，小林报了。",
+      "holds": "0000111100001111000011110000111100001111000011110000111100001111",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林有号码布\nabbrev Claim (w : W) : Prop := Bib w .xiaolin\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "领了号码布的人，都报了名。",
+      "reading": "有号码布的都报了名",
+      "lean": "∀ p : Person, Bib w p → Signup w p",
+      "caught": "小吴可能是帮人领的，自己没报名。",
+      "ok": "",
+      "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+      "valid": false,
+      "start": 36,
+      "example": 37,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "只有小林报了名，小吴肯定没报。",
+      "reading": "小吴没报名",
+      "lean": "¬ Signup w .xiaowu",
+      "caught": "场景只说了小林，小吴也可能报了。",
+      "ok": "",
+      "holds": "1111111100000000111111110000000011111111000000001111111100000000",
+      "valid": false,
+      "start": 36,
+      "example": 45,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "e",
+      "say": "小周报没报名，看他有没有号码布就知道。",
+      "reading": "小周报名就是有号码布",
+      "lean": "Signup w .xiaozhou ↔ Bib w .xiaozhou",
+      "caught": "",
+      "ok": "报了名就有号码布，有号码布就是报了名。",
+      "holds": "1100110011001100001100110011001111001100110011000011001100110011",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小周报名就是有号码布\nabbrev Claim (w : W) : Prop := Signup w .xiaozhou ↔ Bib w .xiaozhou\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 888
+   }
+  },
+  {
+   "id": "D33",
+   "name": "周末爬山",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人去了还带了相机",
+     "say": "有人去爬山，还带了相机。",
+     "lean": "∃ p : Person, Hike w p ∧ Camera w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是去的是小周和小吴，小吴又没带相机呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「去爬山」 并且 p「带相机」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 52,
+     "flips": 2
+    },
+    {
+     "id": "b",
+     "reading": "有人没去爬山",
+     "say": "总有人没去吧。",
+     "lean": "∃ p : Person, ¬ Hike w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "quip": "三个人都去了，也算“至少两个”。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没去」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 28,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小林小周正好一个带相机",
+     "say": "小林和小周，正好一个带了相机。",
+     "lean": "(Camera w .xiaolin ∧ ¬ Camera w .xiaozhou) ∨ (¬ Camera w .xiaolin ∧ Camera w .xiaozhou)",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小林带了，小周没带，正好一个。",
+     "drop": null,
+     "notes": [],
+     "read": "（小林「带相机」 并且 小周「没带相机」） 或者 （小林「没带相机」 并且 小周「带相机」）",
+     "table": "0011110000111100001111000011110000111100001111000011110000111100",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 28
+    },
+    {
+     "id": "d",
+     "reading": "小林去爬山了",
+     "say": "小林带了相机，那他肯定去爬山了。",
+     "lean": "Hike w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小林可能带着相机去公园了。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「去爬山」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 52,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "小吴去了的话没带相机",
+     "say": "小吴要是去了，就没带相机。",
+     "lean": "Hike w .xiaowu → ¬ Camera w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小吴也可能带了相机去。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「去爬山」，那么 小吴「没带相机」",
+     "table": "1111111110101010111111111010101011111111101010101111111110101010",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 28,
+     "flips": 1
+    },
+    {
+     "id": "f",
+     "reading": "有人没带相机",
+     "say": "有人没带相机。",
+     "lean": "∃ p : Person, ¬ Camera w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小周就没带。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没带相机」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 28
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人去爬山了",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Hike w p ∧ Hike w q",
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「去爬山」 并且 q「去爬山」）"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了相机",
+     "lean": "Camera w .xiaolin",
+     "read": "小林「带相机」"
+    },
+    {
+     "id": "F3",
+     "text": "小周去了，但没带相机",
+     "lean": "Hike w .xiaozhou ∧ ¬ Camera w .xiaozhou",
+     "read": "小周「去爬山」 并且 小周「没带相机」"
+    }
+   ],
+   "leanMs": 1361,
+   "known": 6,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000110000000000000000000000110000001100",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "至少两个人去爬山了",
+      "table": "0000000000000000000000001111111100000000111111111111111111111111"
+     },
+     {
+      "id": "F2",
+      "text": "小林带了相机",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F3",
+      "text": "小周去了，但没带相机",
+      "table": "0000000000000000110011001100110000000000000000001100110011001100"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人去爬山，还带了相机。",
+      "reading": "有人去了还带了相机",
+      "lean": "∃ p : Person, Hike w p ∧ Camera w p",
+      "caught": "要是去的是小周和小吴，小吴又没带相机呢？",
+      "ok": "",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": false,
+      "start": 52,
+      "example": 28,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "b",
+      "say": "总有人没去吧。",
+      "reading": "有人没去爬山",
+      "lean": "∃ p : Person, ¬ Hike w p",
+      "caught": "三个人都去了，也算“至少两个”。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 28,
+      "example": 60,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小林和小周，正好一个带了相机。",
+      "reading": "小林小周正好一个带相机",
+      "lean": "(Camera w .xiaolin ∧ ¬ Camera w .xiaozhou) ∨ (¬ Camera w .xiaolin ∧ Camera w .xiaozhou)",
+      "caught": "",
+      "ok": "小林带了，小周没带，正好一个。",
+      "holds": "0011110000111100001111000011110000111100001111000011110000111100",
+      "valid": true,
+      "start": 28,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小林小周正好一个带相机\nabbrev Claim (w : W) : Prop := (Camera w .xiaolin ∧ ¬ Camera w .xiaozhou) ∨ (¬ Camera w .xiaolin ∧ Camera w .xiaozhou)\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "d",
+      "say": "小林带了相机，那他肯定去爬山了。",
+      "reading": "小林去爬山了",
+      "lean": "Hike w .xiaolin",
+      "caught": "小林可能带着相机去公园了。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 52,
+      "example": 28,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 934
+   }
+  },
+  {
+   "id": "D34",
+   "name": "运动会",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "至少两个人戴了帽子",
+     "say": "至少两个人戴了帽子。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Hat w p ∧ Hat w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "小周戴了，两样都带的那个也戴了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「戴帽子」 并且 q「戴帽子」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 38
+    },
+    {
+     "id": "b",
+     "reading": "小林戴了帽子",
+     "say": "小林带了水壶，肯定也戴了帽子。",
+     "lean": "Hat w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "两样都带的可能是小吴，小林光带了水壶。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「戴帽子」",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 38,
+     "flips": 3
+    },
+    {
+     "id": "c",
+     "reading": "带水壶的都戴了帽子",
+     "say": "带了水壶的人，都戴了帽子。",
+     "lean": "∀ p : Person, Bottle w p → Hat w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小林可能就只带了水壶。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「带水壶」，那么 p「戴帽子」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 38,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "小吴带了水壶",
+     "say": "小吴肯定带了水壶。",
+     "lean": "Bottle w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "两样都带的要是小林，小吴可能啥都没带。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「带水壶」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 43,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "没带水壶的都戴了帽子",
+     "say": "没带水壶的人，都戴了帽子。",
+     "lean": "∀ p : Person, ¬ Bottle w p → Hat w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小吴可能水壶帽子都没带。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「没水壶」，那么 p「戴帽子」",
+     "table": "0000000100000011000001010000111100010001001100110101010111111111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 39,
+     "flips": 1
+    },
+    {
+     "id": "f",
+     "reading": "有人没带水壶",
+     "say": "有人没带水壶。",
+     "lean": "∃ p : Person, ¬ Bottle w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小周就没带。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没水壶」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 38
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "小林带了水壶",
+     "lean": "Bottle w .xiaolin",
+     "read": "小林「带水壶」"
+    },
+    {
+     "id": "F2",
+     "text": "小周没带水壶，但戴了帽子",
+     "lean": "¬ Bottle w .xiaozhou ∧ Hat w .xiaozhou",
+     "read": "小周「没水壶」 并且 小周「戴帽子」"
+    },
+    {
+     "id": "F3",
+     "text": "有人水壶和帽子都带了",
+     "lean": "∃ p : Person, Bottle w p ∧ Hat w p",
+     "read": "有一个人 p：p「带水壶」 并且 p「戴帽子」"
+    }
+   ],
+   "leanMs": 1311,
+   "known": 5,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000000000000011000100110000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "小林带了水壶",
+      "table": "0000000000000000000000000000000011111111111111111111111111111111"
+     },
+     {
+      "id": "F2",
+      "text": "小周没带水壶，但戴了帽子",
+      "table": "0011001100110011000000000000000000110011001100110000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "有人水壶和帽子都带了",
+      "table": "0000000001010101001100110111011100001111010111110011111101111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "至少两个人戴了帽子。",
+      "reading": "至少两个人戴了帽子",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Hat w p ∧ Hat w q",
+      "caught": "",
+      "ok": "小周戴了，两样都带的那个也戴了。",
+      "holds": "0001011100010111000101110001011100010111000101110001011100010111",
+      "valid": true,
+      "start": 38,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人戴了帽子\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ Hat w p ∧ Hat w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "小林带了水壶，肯定也戴了帽子。",
+      "reading": "小林戴了帽子",
+      "lean": "Hat w .xiaolin",
+      "caught": "两样都带的可能是小吴，小林光带了水壶。",
+      "ok": "",
+      "holds": "0000111100001111000011110000111100001111000011110000111100001111",
+      "valid": false,
+      "start": 38,
+      "example": 43,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "带了水壶的人，都戴了帽子。",
+      "reading": "带水壶的都戴了帽子",
+      "lean": "∀ p : Person, Bottle w p → Hat w p",
+      "caught": "小林可能就只带了水壶。",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 38,
+      "example": 43,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "小吴肯定带了水壶。",
+      "reading": "小吴带了水壶",
+      "lean": "Bottle w .xiaowu",
+      "caught": "两样都带的要是小林，小吴可能啥都没带。",
+      "ok": "",
+      "holds": "0000000011111111000000001111111100000000111111110000000011111111",
+      "valid": false,
+      "start": 43,
+      "example": 38,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 874
+   }
+  },
+  {
+   "id": "D35",
+   "name": "选组长",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "组长是小林或小吴",
+     "say": "组长不是小林，就是小吴。",
+     "lean": "Leader w .xiaolin ∨ Leader w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "小周不是，只剩他们俩。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「当组长」 或者 小吴「当组长」",
+     "table": "0000000011111111000000001111111111111111111111111111111111111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 12
+    },
+    {
+     "id": "b",
+     "reading": "当组长的都发了言",
+     "say": "当组长的人，肯定发了言。",
+     "lean": "∀ p : Person, Leader w p → Speak w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是小吴当组长，他一句话都没说呢？",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「当组长」，那么 p「发言了」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 36,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "小吴发言了",
+     "say": "小吴发言了。",
+     "lean": "Speak w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "场景没说小吴，他可能一直没吭声。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「发言了」",
+     "table": "0101010101010101010101010101010101010101010101010101010101010101",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 13,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "小吴没发言",
+     "say": "小吴没发言。",
+     "lean": "¬ Speak w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小吴也可能发了言，场景没说。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「没发言」",
+     "table": "1010101010101010101010101010101010101010101010101010101010101010",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 12,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "有人不是组长却发了言",
+     "say": "有人没当组长，却发了言。",
+     "lean": "∃ p : Person, ¬ Leader w p ∧ Speak w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "要是组长是小林，小吴又没发言呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「不是组长」 并且 p「发言了」",
+     "table": "0111111100111111010111110000111101110111001100110101010100000000",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 12,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "小林当了组长",
+     "say": "小林发了言，组长肯定是他。",
+     "lean": "Leader w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "发言的不一定是组长，组长可能是小吴。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「当组长」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 36,
+     "flips": 2
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人当了组长",
+     "lean": "∃ p : Person, Leader w p ∧ ∀ q : Person, Leader w q → q = p",
+     "read": "有一个人 p：p「当组长」 并且 （每个人 q：如果 q「当组长」，那么 q 就是 p）"
+    },
+    {
+     "id": "F2",
+     "text": "小林发了言",
+     "lean": "Speak w .xiaolin",
+     "read": "小林「发言了」"
+    },
+    {
+     "id": "F3",
+     "text": "小周没当组长，也没发言",
+     "lean": "¬ Leader w .xiaozhou ∧ ¬ Speak w .xiaozhou",
+     "read": "小周「不是组长」 并且 小周「没发言」"
+    }
+   ],
+   "leanMs": 1334,
+   "known": 4,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "f"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000001100000000000000000000001100000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "正好一个人当了组长",
+      "table": "0000000011111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F2",
+      "text": "小林发了言",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F3",
+      "text": "小周没当组长，也没发言",
+      "table": "1100110011001100000000000000000011001100110011000000000000000000"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "组长不是小林，就是小吴。",
+      "reading": "组长是小林或小吴",
+      "lean": "Leader w .xiaolin ∨ Leader w .xiaowu",
+      "caught": "",
+      "ok": "小周不是，只剩他们俩。",
+      "holds": "0000000011111111000000001111111111111111111111111111111111111111",
+      "valid": true,
+      "start": 12,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：组长是小林或小吴\nabbrev Claim (w : W) : Prop := Leader w .xiaolin ∨ Leader w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "当组长的人，肯定发了言。",
+      "reading": "当组长的都发了言",
+      "lean": "∀ p : Person, Leader w p → Speak w p",
+      "caught": "要是小吴当组长，他一句话都没说呢？",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 36,
+      "example": 12,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小吴发言了。",
+      "reading": "小吴发言了",
+      "lean": "Speak w .xiaowu",
+      "caught": "场景没说小吴，他可能一直没吭声。",
+      "ok": "",
+      "holds": "0101010101010101010101010101010101010101010101010101010101010101",
+      "valid": false,
+      "start": 13,
+      "example": 12,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "f",
+      "say": "小林发了言，组长肯定是他。",
+      "reading": "小林当了组长",
+      "lean": "Leader w .xiaolin",
+      "caught": "发言的不一定是组长，组长可能是小吴。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 36,
+      "example": 12,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 878
+   }
+  },
+  {
+   "id": "D36",
+   "name": "送作业本",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人没去送本却扫了地",
+     "say": "有人没去送本子，留下扫了地。",
+     "lean": "∃ p : Person, ¬ Send w p ∧ Sweep w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "quip": "小林没去送就是小林；他去送了，小周就在扫地。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没去送」 并且 p「扫地了」",
+     "table": "0111111100111111010111110000111101110111001100110101010100000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 20
+    },
+    {
+     "id": "b",
+     "reading": "小林没去送本子",
+     "say": "小林在扫地，所以没去送本子。",
+     "lean": "¬ Send w .xiaolin",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小林可能扫完地，再去送的本子。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「没去送」",
+     "table": "1111111111111111111111111111111100000000000000000000000000000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 20,
+     "flips": 3
+    },
+    {
+     "id": "c",
+     "reading": "小吴去送本子了",
+     "say": "去送本子的是小吴。",
+     "lean": "Send w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "也可能是小周去送的。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「去送本」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "hole",
+     "counters": 6,
+     "start": 14,
+     "flips": 2
+    },
+    {
+     "id": "d",
+     "reading": "小周没扫地",
+     "say": "小周没扫地。",
+     "lean": "¬ Sweep w .xiaozhou",
+     "intent": "hole",
+     "trap": "或当只有一样",
+     "quip": "小周可能送完本子，回来又扫了地。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没扫地」",
+     "table": "1100110011001100110011001100110011001100110011001100110011001100",
+     "verdict": "hole",
+     "counters": 6,
+     "start": 20,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "有人没扫地",
+     "say": "总有人没扫地吧。",
+     "lean": "∃ p : Person, ¬ Sweep w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "三个人都扫了地，也说得通。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没扫地」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 20,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "至少两个人没去送本",
+     "say": "至少两个人没去送本子。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Send w p ∧ ¬ Send w q",
+     "intent": "ok",
+     "trap": "数数",
+     "quip": "只派了一个，另外两个都没去。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「没去送」 并且 q「没去送」）",
+     "table": "1111111111111111111111110000000011111111000000000000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 20
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人去送作业本",
+     "lean": "∃ p : Person, Send w p ∧ ∀ q : Person, Send w q → q = p",
+     "read": "有一个人 p：p「去送本」 并且 （每个人 q：如果 q「去送本」，那么 q 就是 p）"
+    },
+    {
+     "id": "F2",
+     "text": "小林扫地了",
+     "lean": "Sweep w .xiaolin",
+     "read": "小林「扫地了」"
+    },
+    {
+     "id": "F3",
+     "text": "小周不是去送本子，就是在扫地",
+     "lean": "Send w .xiaozhou ∨ Sweep w .xiaozhou",
+     "read": "小周「去送本」 或者 小周「扫地了」"
+    }
+   ],
+   "leanMs": 1404,
+   "known": 8,
+   "pick": [
+    "a",
+    "b",
+    "d",
+    "f"
+   ],
+   "theorems": 10,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000011000011110000000000000011000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "正好一个人去送作业本",
+      "table": "0000000011111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F2",
+      "text": "小林扫地了",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F3",
+      "text": "小周不是去送本子，就是在扫地",
+      "table": "0011001100110011111111111111111100110011001100111111111111111111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人没去送本子，留下扫了地。",
+      "reading": "有人没去送本却扫了地",
+      "lean": "∃ p : Person, ¬ Send w p ∧ Sweep w p",
+      "caught": "",
+      "ok": "小林没去送就是小林；他去送了，小周就在扫地。",
+      "holds": "0111111100111111010111110000111101110111001100110101010100000000",
+      "valid": true,
+      "start": 20,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人没去送本却扫了地\nabbrev Claim (w : W) : Prop := ∃ p : Person, ¬ Send w p ∧ Sweep w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "小林在扫地，所以没去送本子。",
+      "reading": "小林没去送本子",
+      "lean": "¬ Send w .xiaolin",
+      "caught": "小林可能扫完地，再去送的本子。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111100000000000000000000000000000000",
+      "valid": false,
+      "start": 20,
+      "example": 38,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "小周没扫地。",
+      "reading": "小周没扫地",
+      "lean": "¬ Sweep w .xiaozhou",
+      "caught": "小周可能送完本子，回来又扫了地。",
+      "ok": "",
+      "holds": "1100110011001100110011001100110011001100110011001100110011001100",
+      "valid": false,
+      "start": 20,
+      "example": 14,
+      "counters": 6,
+      "leanOk": ""
+     },
+     {
+      "id": "f",
+      "say": "至少两个人没去送本子。",
+      "reading": "至少两个人没去送本",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Send w p ∧ ¬ Send w q",
+      "caught": "",
+      "ok": "只派了一个，另外两个都没去。",
+      "holds": "1111111111111111111111110000000011111111000000000000000000000000",
+      "valid": true,
+      "start": 20,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人没去送本\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Send w p ∧ ¬ Send w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 10,
+    "leanMs": 895
+   }
+  },
+  {
+   "id": "D37",
+   "name": "看球赛",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周有薯片的话也有可乐",
+     "say": "小周要是买了薯片，那他也买了可乐。",
+     "lean": "Chips w .xiaozhou → Cola w .xiaozhou",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "两样都买的就在他俩里，只有一个买了薯片。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「买薯片」，那么 小周「买可乐」",
+     "table": "1100110011001100111111111111111111001100110011001111111111111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "b",
+     "reading": "买可乐的都买了薯片",
+     "say": "买了可乐的人，都买了薯片。",
+     "lean": "∀ p : Person, Cola w p → Chips w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "有人两样都买，不等于买可乐的都买了薯片。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「买可乐」，那么 p「买薯片」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 9,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小周买了可乐",
+     "say": "小周买了可乐。",
+     "lean": "Cola w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "两样都买的可能是小吴，小周啥也没买。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "小周「买可乐」",
+     "table": "0000000000000000111111111111111100000000000000001111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 18,
+     "flips": 4
+    },
+    {
+     "id": "d",
+     "reading": "有人可乐薯片都没买",
+     "say": "总有人可乐薯片都没买吧。",
+     "lean": "∃ p : Person, ¬ Cola w p ∧ ¬ Chips w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小林买了薯片，另外两个也都买了可乐，就没这回事。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没可乐」 并且 p「没薯片」",
+     "table": "1111111011111100111110101111000011101110110011001010101000000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "小吴有薯片的话也有可乐",
+     "say": "小吴要是买了薯片，那他也买了可乐。",
+     "lean": "Chips w .xiaowu → Cola w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "他俩只有一个有薯片，两样都买的就是他。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小吴「买薯片」，那么 小吴「买可乐」",
+     "table": "1010101011111111101010101111111110101010111111111010101011111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "f",
+     "reading": "小林买了薯片",
+     "say": "小林买了薯片。",
+     "lean": "Chips w .xiaolin",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小林可能什么都没买。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「买薯片」",
+     "table": "0000111100001111000011110000111100001111000011110000111100001111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 13,
+     "flips": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人可乐和薯片都买了",
+     "lean": "∃ p : Person, Cola w p ∧ Chips w p",
+     "read": "有一个人 p：p「买可乐」 并且 p「买薯片」"
+    },
+    {
+     "id": "F2",
+     "text": "小林没买可乐",
+     "lean": "¬ Cola w .xiaolin",
+     "read": "小林「没可乐」"
+    },
+    {
+     "id": "F3",
+     "text": "小周和小吴里，正好一个买了薯片",
+     "lean": "(Chips w .xiaozhou ∧ ¬ Chips w .xiaowu) ∨ (¬ Chips w .xiaozhou ∧ Chips w .xiaowu)",
+     "read": "（小周「买薯片」 并且 小吴「没薯片」） 或者 （小周「没薯片」 并且 小吴「买薯片」）"
+    }
+   ],
+   "leanMs": 1298,
+   "known": 8,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 9,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000001000100001000100110011000000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "有人可乐和薯片都买了",
+      "table": "0000000001010101001100110111011100001111010111110011111101111111"
+     },
+     {
+      "id": "F2",
+      "text": "小林没买可乐",
+      "table": "1111111111111111111111111111111100000000000000000000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "小周和小吴里，正好一个买了薯片",
+      "table": "0110011001100110011001100110011001100110011001100110011001100110"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小周要是买了薯片，那他也买了可乐。",
+      "reading": "小周有薯片的话也有可乐",
+      "lean": "Chips w .xiaozhou → Cola w .xiaozhou",
+      "caught": "",
+      "ok": "两样都买的就在他俩里，只有一个买了薯片。",
+      "holds": "1100110011001100111111111111111111001100110011001111111111111111",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小周有薯片的话也有可乐\nabbrev Claim (w : W) : Prop := Chips w .xiaozhou → Cola w .xiaozhou\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "买了可乐的人，都买了薯片。",
+      "reading": "买可乐的都买了薯片",
+      "lean": "∀ p : Person, Cola w p → Chips w p",
+      "caught": "有人两样都买，不等于买可乐的都买了薯片。",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 9,
+      "example": 25,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小周买了可乐。",
+      "reading": "小周买了可乐",
+      "lean": "Cola w .xiaozhou",
+      "caught": "两样都买的可能是小吴，小周啥也没买。",
+      "ok": "",
+      "holds": "0000000000000000111111111111111100000000000000001111111111111111",
+      "valid": false,
+      "start": 18,
+      "example": 9,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "总有人可乐薯片都没买吧。",
+      "reading": "有人可乐薯片都没买",
+      "lean": "∃ p : Person, ¬ Cola w p ∧ ¬ Chips w p",
+      "caught": "小林买了薯片，另外两个也都买了可乐，就没这回事。",
+      "ok": "",
+      "holds": "1111111011111100111110101111000011101110110011001010101000000000",
+      "valid": false,
+      "start": 9,
+      "example": 29,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 9,
+    "leanMs": 835
+   }
+  },
+  {
+   "id": "D38",
+   "name": "露天电影",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人去了还带了雨衣",
+     "say": "有人去看了电影，还带了雨衣。",
+     "lean": "∃ p : Person, Movie w p ∧ Raincoat w p",
+     "intent": "ok",
+     "trap": "分情况",
+     "quip": "小林去了就是小林；他没去，小周就去了，还带着雨衣。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「去看了」 并且 p「带雨衣」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 44
+    },
+    {
+     "id": "b",
+     "reading": "有人没去",
+     "say": "总有一个人没去吧。",
+     "lean": "∃ p : Person, ¬ Movie w p",
+     "intent": "hole",
+     "trap": "至少当正好",
+     "quip": "三个人都去了，也算“至少两个”。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没去」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 44,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "小林去看了电影",
+     "say": "小林带了雨衣，肯定去看电影了。",
+     "lean": "Movie w .xiaolin",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小林可能穿着雨衣在家看雨。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「去看了」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 44,
+     "flips": 3
+    },
+    {
+     "id": "d",
+     "reading": "小周没去的话就没带雨衣",
+     "say": "小周没去的话，就没带雨衣。",
+     "lean": "¬ Movie w .xiaozhou → ¬ Raincoat w .xiaozhou",
+     "intent": "hole",
+     "trap": "否定前件",
+     "quip": "小周没去，也可能带着雨衣去了别处。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「没去」，那么 小周「没雨衣」",
+     "table": "1100110011001100111111111111111111001100110011001111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 44,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "小吴去看了电影",
+     "say": "小吴去看电影了。",
+     "lean": "Movie w .xiaowu",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "去的可能是小林和小周。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「去看了」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 44,
+     "flips": 3
+    },
+    {
+     "id": "f",
+     "reading": "有人带了雨衣",
+     "say": "有人带了雨衣。",
+     "lean": "∃ p : Person, Raincoat w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小林就带了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「带雨衣」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 44
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "至少两个人去看电影了",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Movie w p ∧ Movie w q",
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「去看了」 并且 q「去看了」）"
+    },
+    {
+     "id": "F2",
+     "text": "小林带了雨衣",
+     "lean": "Raincoat w .xiaolin",
+     "read": "小林「带雨衣」"
+    },
+    {
+     "id": "F3",
+     "text": "小周要是去了，就带了雨衣",
+     "lean": "Movie w .xiaozhou → Raincoat w .xiaozhou",
+     "read": "如果 小周「去看了」，那么 小周「带雨衣」"
+    }
+   ],
+   "leanMs": 1253,
+   "known": 10,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 7,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000000000000000000001100000000000011110000001100000011",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "至少两个人去看电影了",
+      "table": "0000000000000000000000001111111100000000111111111111111111111111"
+     },
+     {
+      "id": "F2",
+      "text": "小林带了雨衣",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     },
+     {
+      "id": "F3",
+      "text": "小周要是去了，就带了雨衣",
+      "table": "1111111111111111001100110011001111111111111111110011001100110011"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人去看了电影，还带了雨衣。",
+      "reading": "有人去了还带了雨衣",
+      "lean": "∃ p : Person, Movie w p ∧ Raincoat w p",
+      "caught": "",
+      "ok": "小林去了就是小林；他没去，小周就去了，还带着雨衣。",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": true,
+      "start": 44,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人去了还带了雨衣\nabbrev Claim (w : W) : Prop := ∃ p : Person, Movie w p ∧ Raincoat w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "总有一个人没去吧。",
+      "reading": "有人没去",
+      "lean": "∃ p : Person, ¬ Movie w p",
+      "caught": "三个人都去了，也算“至少两个”。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 44,
+      "example": 62,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小林带了雨衣，肯定去看电影了。",
+      "reading": "小林去看了电影",
+      "lean": "Movie w .xiaolin",
+      "caught": "小林可能穿着雨衣在家看雨。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 44,
+      "example": 30,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "小周没去的话，就没带雨衣。",
+      "reading": "小周没去的话就没带雨衣",
+      "lean": "¬ Movie w .xiaozhou → ¬ Raincoat w .xiaozhou",
+      "caught": "小周没去，也可能带着雨衣去了别处。",
+      "ok": "",
+      "holds": "1100110011001100111111111111111111001100110011001111111111111111",
+      "valid": false,
+      "start": 44,
+      "example": 46,
+      "counters": 2,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 7,
+    "leanMs": 819
+   }
+  },
+  {
+   "id": "D39",
+   "name": "暑假作业",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小吴两样都做完了",
+     "say": "小吴两样都做完了。",
+     "lean": "Read w .xiaowu ∧ Diary w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "小林书没读完，小周没全做完，只能是小吴。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「读完书」 并且 小吴「写日记」",
+     "table": "0000000001010101000000000101010100000000010101010000000001010101",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "b",
+     "reading": "读完书的都写了日记",
+     "say": "读完书的人，日记也都写了。",
+     "lean": "∀ p : Person, Read w p → Diary w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小周可能读完了书，却没写日记。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「读完书」，那么 p「写日记」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "小周没写日记",
+     "say": "小周没写日记。",
+     "lean": "¬ Diary w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小周可能写了日记，只是书没读完。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没写日记」",
+     "table": "1100110011001100110011001100110011001100110011001100110011001100",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "有人没写日记",
+     "say": "总有人没写日记吧。",
+     "lean": "∃ p : Person, ¬ Diary w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "三个人都写了日记，也和场景对得上。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没写日记」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 9,
+     "flips": 2
+    },
+    {
+     "id": "e",
+     "reading": "小周读完了书",
+     "say": "小周读完了书。",
+     "lean": "Read w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小周可能书也没读完。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「读完书」",
+     "table": "0000000000000000111111111111111100000000000000001111111111111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 25,
+     "flips": 1
+    },
+    {
+     "id": "f",
+     "reading": "小吴写了日记",
+     "say": "小吴写了日记。",
+     "lean": "Diary w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "两样都做完的就是小吴。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「写日记」",
+     "table": "0101010101010101010101010101010101010101010101010101010101010101",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人两样都做完了",
+     "lean": "∃ p : Person, Read w p ∧ Diary w p",
+     "read": "有一个人 p：p「读完书」 并且 p「写日记」"
+    },
+    {
+     "id": "F2",
+     "text": "小林没读完书",
+     "lean": "¬ Read w .xiaolin",
+     "read": "小林「没读完」"
+    },
+    {
+     "id": "F3",
+     "text": "小周没有两样都做完",
+     "lean": "¬ (Read w .xiaozhou ∧ Diary w .xiaozhou)",
+     "read": "并非（（小周「读完书」 并且 小周「写日记」））"
+    }
+   ],
+   "leanMs": 1175,
+   "known": 6,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 6,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000001010101000000000100010000000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "有人两样都做完了",
+      "table": "0000000001010101001100110111011100001111010111110011111101111111"
+     },
+     {
+      "id": "F2",
+      "text": "小林没读完书",
+      "table": "1111111111111111111111111111111100000000000000000000000000000000"
+     },
+     {
+      "id": "F3",
+      "text": "小周没有两样都做完",
+      "table": "1111111111111111110011001100110011111111111111111100110011001100"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "小吴两样都做完了。",
+      "reading": "小吴两样都做完了",
+      "lean": "Read w .xiaowu ∧ Diary w .xiaowu",
+      "caught": "",
+      "ok": "小林书没读完，小周没全做完，只能是小吴。",
+      "holds": "0000000001010101000000000101010100000000010101010000000001010101",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小吴两样都做完了\nabbrev Claim (w : W) : Prop := Read w .xiaowu ∧ Diary w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "读完书的人，日记也都写了。",
+      "reading": "读完书的都写了日记",
+      "lean": "∀ p : Person, Read w p → Diary w p",
+      "caught": "小周可能读完了书，却没写日记。",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 9,
+      "example": 25,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "小周没写日记。",
+      "reading": "小周没写日记",
+      "lean": "¬ Diary w .xiaozhou",
+      "caught": "小周可能写了日记，只是书没读完。",
+      "ok": "",
+      "holds": "1100110011001100110011001100110011001100110011001100110011001100",
+      "valid": false,
+      "start": 9,
+      "example": 11,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "总有人没写日记吧。",
+      "reading": "有人没写日记",
+      "lean": "∃ p : Person, ¬ Diary w p",
+      "caught": "三个人都写了日记，也和场景对得上。",
+      "ok": "",
+      "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+      "valid": false,
+      "start": 9,
+      "example": 15,
+      "counters": 1,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 6,
+    "leanMs": 788
+   }
+  },
+  {
+   "id": "D40",
+   "name": "还书罚款",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人没超期",
+     "say": "有人没超期。",
+     "lean": "∃ p : Person, ¬ Overdue w p",
+     "intent": "ok",
+     "trap": "逆否",
+     "quip": "没交罚款的那个人，肯定没超期。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没超期」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "b",
+     "reading": "交罚款的都超期了",
+     "say": "交了罚款的人，都超期了。",
+     "lean": "∀ p : Person, Fine w p → Overdue w p",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "也可能是把书弄坏了才罚的款。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「交罚款」，那么 p「超期了」",
+     "table": "1000000011000000101000001111000010001000110011001010101011111111",
+     "verdict": "hole",
+     "counters": 6,
+     "start": 9,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "只有一个人超期",
+     "say": "超期的只有一个人。",
+     "lean": "∃ p : Person, Overdue w p ∧ ∀ q : Person, Overdue w q → q = p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "两个人超期，也和场景对得上。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「超期了」 并且 （每个人 q：如果 q「超期了」，那么 q 就是 p）",
+     "table": "0000000011111111111111110000000011111111000000000000000000000000",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 9,
+     "flips": 2
+    },
+    {
+     "id": "d",
+     "reading": "至少两个人交了罚款",
+     "say": "至少两个人交了罚款。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Fine w p ∧ Fine w q",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "说不定只有一个人交了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「交罚款」 并且 q「交罚款」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "hole",
+     "counters": 3,
+     "start": 11,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "有人交了罚款",
+     "say": "有人交了罚款。",
+     "lean": "∃ p : Person, Fine w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "有人超期，超期的都交了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「交罚款」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 9
+    },
+    {
+     "id": "f",
+     "reading": "小周交罚款的话就是超期了",
+     "say": "小周交了罚款，那他一定超期了。",
+     "lean": "Fine w .xiaozhou → Overdue w .xiaozhou",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小周可能是把书弄坏了才交的。",
+     "drop": null,
+     "notes": [],
+     "read": "如果 小周「交罚款」，那么 小周「超期了」",
+     "table": "1100110011001100111111111111111111001100110011001111111111111111",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 9,
+     "flips": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "超期的人都交了罚款",
+     "lean": "∀ p : Person, Overdue w p → Fine w p",
+     "read": "每个人 p：如果 p「超期了」，那么 p「交罚款」"
+    },
+    {
+     "id": "F2",
+     "text": "有人超期了",
+     "lean": "∃ p : Person, Overdue w p",
+     "read": "有一个人 p：p「超期了」"
+    },
+    {
+     "id": "F3",
+     "text": "有人没交罚款",
+     "lean": "∃ p : Person, ¬ Fine w p",
+     "read": "有一个人 p：p「没交罚款」"
+    }
+   ],
+   "leanMs": 1274,
+   "known": 12,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "e"
+   ],
+   "theorems": 11,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000001010100001100100001000000001110000001000000001000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "超期的人都交了罚款",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "有人超期了",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "有人没交罚款",
+      "table": "1111111011111110111111101111111011111110111111101111111011111110"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人没超期。",
+      "reading": "有人没超期",
+      "lean": "∃ p : Person, ¬ Overdue w p",
+      "caught": "",
+      "ok": "没交罚款的那个人，肯定没超期。",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人没超期\nabbrev Claim (w : W) : Prop := ∃ p : Person, ¬ Overdue w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "交了罚款的人，都超期了。",
+      "reading": "交罚款的都超期了",
+      "lean": "∀ p : Person, Fine w p → Overdue w p",
+      "caught": "也可能是把书弄坏了才罚的款。",
+      "ok": "",
+      "holds": "1000000011000000101000001111000010001000110011001010101011111111",
+      "valid": false,
+      "start": 9,
+      "example": 11,
+      "counters": 6,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "超期的只有一个人。",
+      "reading": "只有一个人超期",
+      "lean": "∃ p : Person, Overdue w p ∧ ∀ q : Person, Overdue w q → q = p",
+      "caught": "两个人超期，也和场景对得上。",
+      "ok": "",
+      "holds": "0000000011111111111111110000000011111111000000000000000000000000",
+      "valid": false,
+      "start": 9,
+      "example": 27,
+      "counters": 3,
+      "leanOk": ""
+     },
+     {
+      "id": "e",
+      "say": "有人交了罚款。",
+      "reading": "有人交了罚款",
+      "lean": "∃ p : Person, Fine w p",
+      "caught": "",
+      "ok": "有人超期，超期的都交了。",
+      "holds": "0111111101111111011111110111111101111111011111110111111101111111",
+      "valid": true,
+      "start": 9,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人交了罚款\nabbrev Claim (w : W) : Prop := ∃ p : Person, Fine w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 11,
+    "leanMs": 867
+   }
+  },
+  {
+   "id": "D41",
+   "name": "接力赛",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "有人报了接力也去练了",
+     "say": "有人报了接力赛，也去练习了。",
+     "lean": "∃ p : Person, Relay w p ∧ Practice w p",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "报了的都去练，又有人报了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「报接力」 并且 p「去练习」",
+     "table": "0000000001010101001100110111011100001111010111110011111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    },
+    {
+     "id": "b",
+     "reading": "小林报了接力赛",
+     "say": "小林去操场了，那他报了接力赛。",
+     "lean": "Relay w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小林可能只是自己想锻炼。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「报接力」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 5,
+     "start": 36,
+     "flips": 3
+    },
+    {
+     "id": "c",
+     "reading": "至少两个人去练习",
+     "say": "至少两个人去练习了。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Practice w p ∧ Practice w q",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "要是报名的就是小林一个呢？",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「去练习」 并且 q「去练习」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 13,
+     "flips": 3
+    },
+    {
+     "id": "d",
+     "reading": "有人没报接力赛",
+     "say": "总有人没报接力赛吧。",
+     "lean": "∃ p : Person, ¬ Relay w p",
+     "intent": "hole",
+     "trap": "有人当只有一个",
+     "quip": "三个人都报了，也说得通。",
+     "drop": null,
+     "notes": [
+      "从开头的样子要改 4 处才摆得出反例，偏难"
+     ],
+     "read": "有一个人 p：p「没报接力」",
+     "table": "1111111111111111111111111111111111111111111111111111111100000000",
+     "verdict": "hole",
+     "counters": 1,
+     "start": 36,
+     "flips": 4
+    },
+    {
+     "id": "e",
+     "reading": "小周去练习了",
+     "say": "小周也去练习了。",
+     "lean": "Practice w .xiaozhou",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "小周可能没报名，放学直接回家了。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「去练习」",
+     "table": "0011001100110011001100110011001100110011001100110011001100110011",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 22,
+     "flips": 3
+    },
+    {
+     "id": "f",
+     "reading": "有人去练习了",
+     "say": "有人去练习了。",
+     "lean": "∃ p : Person, Practice w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小林就去了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「去练习」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 36
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "报了接力赛的人，放学都去练习",
+     "lean": "∀ p : Person, Relay w p → Practice w p",
+     "read": "每个人 p：如果 p「报接力」，那么 p「去练习」"
+    },
+    {
+     "id": "F2",
+     "text": "有人报了接力赛",
+     "lean": "∃ p : Person, Relay w p",
+     "read": "有一个人 p：p「报接力」"
+    },
+    {
+     "id": "F3",
+     "text": "小林放学去练习了",
+     "lean": "Practice w .xiaolin",
+     "read": "小林「去练习」"
+    }
+   ],
+   "leanMs": 1153,
+   "known": 14,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "theorems": 8,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000101000000110000000100001111000001010000001100000001",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "报了接力赛的人，放学都去练习",
+      "table": "1111111101010101001100110001000100001111000001010000001100000001"
+     },
+     {
+      "id": "F2",
+      "text": "有人报了接力赛",
+      "table": "0000000011111111111111111111111111111111111111111111111111111111"
+     },
+     {
+      "id": "F3",
+      "text": "小林放学去练习了",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "有人报了接力赛，也去练习了。",
+      "reading": "有人报了接力也去练了",
+      "lean": "∃ p : Person, Relay w p ∧ Practice w p",
+      "caught": "",
+      "ok": "报了的都去练，又有人报了。",
+      "holds": "0000000001010101001100110111011100001111010111110011111101111111",
+      "valid": true,
+      "start": 36,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：有人报了接力也去练了\nabbrev Claim (w : W) : Prop := ∃ p : Person, Relay w p ∧ Practice w p\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "小林去操场了，那他报了接力赛。",
+      "reading": "小林报了接力赛",
+      "lean": "Relay w .xiaolin",
+      "caught": "小林可能只是自己想锻炼。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 36,
+      "example": 13,
+      "counters": 5,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "至少两个人去练习了。",
+      "reading": "至少两个人去练习",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Practice w p ∧ Practice w q",
+      "caught": "要是报名的就是小林一个呢？",
+      "ok": "",
+      "holds": "0001011100010111000101110001011100010111000101110001011100010111",
+      "valid": false,
+      "start": 13,
+      "example": 36,
+      "counters": 1,
+      "leanOk": ""
+     },
+     {
+      "id": "d",
+      "say": "总有人没报接力赛吧。",
+      "reading": "有人没报接力赛",
+      "lean": "∃ p : Person, ¬ Relay w p",
+      "caught": "三个人都报了，也说得通。",
+      "ok": "",
+      "holds": "1111111111111111111111111111111111111111111111111111111100000000",
+      "valid": false,
+      "start": 36,
+      "example": 63,
+      "counters": 1,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 8,
+    "leanMs": 756
+   }
+  },
+  {
+   "id": "D42",
+   "name": "动物园",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "至少两个人看到熊猫",
+     "say": "至少两个人看到了熊猫。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Panda w p ∧ Panda w q",
+     "intent": "ok",
+     "trap": "合起来",
+     "quip": "一个买了地图，一个没买，那就是两个人。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「看到熊猫」 并且 q「看到熊猫」）",
+     "table": "0001011100010111000101110001011100010111000101110001011100010111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 13
+    },
+    {
+     "id": "b",
+     "reading": "买地图的都看到了熊猫",
+     "say": "买了地图的人，都看到了熊猫。",
+     "lean": "∀ p : Person, Map w p → Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "可能有人买了地图，还是没找到熊猫馆。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「买地图」，那么 p「看到熊猫」",
+     "table": "1111111101010101001100110001000100001111000001010000001100000001",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 13,
+     "flips": 1
+    },
+    {
+     "id": "c",
+     "reading": "没买地图的都看到熊猫",
+     "say": "没买地图的人，都看到了熊猫。",
+     "lean": "∀ p : Person, ¬ Map w p → Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "有人没买地图，也没找到熊猫。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「没买地图」，那么 p「看到熊猫」",
+     "table": "0000000100000011000001010000111100010001001100110101010111111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 15,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "三个人都看到了熊猫",
+     "say": "三个人都看到了熊猫。",
+     "lean": "∀ p : Person, Panda w p",
+     "intent": "hole",
+     "trap": "以偏概全",
+     "quip": "可能有一个人在猴山看了一下午。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：p「看到熊猫」",
+     "table": "0000000100000001000000010000000100000001000000010000000100000001",
+     "verdict": "hole",
+     "counters": 8,
+     "start": 15,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "小林买了地图",
+     "say": "小林看到了熊猫，那他肯定买了地图。",
+     "lean": "Map w .xiaolin",
+     "intent": "hole",
+     "trap": "倒过来",
+     "quip": "小林可能就是那个没买地图的。",
+     "drop": null,
+     "notes": [],
+     "read": "小林「买地图」",
+     "table": "0000000000000000000000000000000011111111111111111111111111111111",
+     "verdict": "hole",
+     "counters": 7,
+     "start": 37,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "有人看到了熊猫",
+     "say": "有人看到了熊猫。",
+     "lean": "∃ p : Person, Panda w p",
+     "intent": "ok",
+     "trap": "照着说",
+     "quip": "小林就看到了。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「看到熊猫」",
+     "table": "0111111101111111011111110111111101111111011111110111111101111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 13
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "有人买了地图，也看到了熊猫",
+     "lean": "∃ p : Person, Map w p ∧ Panda w p",
+     "read": "有一个人 p：p「买地图」 并且 p「看到熊猫」"
+    },
+    {
+     "id": "F2",
+     "text": "有人没买地图，也看到了熊猫",
+     "lean": "∃ p : Person, ¬ Map w p ∧ Panda w p",
+     "read": "有一个人 p：p「没买地图」 并且 p「看到熊猫」"
+    },
+    {
+     "id": "F3",
+     "text": "小林看到了熊猫",
+     "lean": "Panda w .xiaolin",
+     "read": "小林「看到熊猫」"
+    }
+   ],
+   "leanMs": 1168,
+   "known": 14,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "e"
+   ],
+   "theorems": 16,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000000101000000110000011100000111000000110000010100000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "有人买了地图，也看到了熊猫",
+      "table": "0000000001010101001100110111011100001111010111110011111101111111"
+     },
+     {
+      "id": "F2",
+      "text": "有人没买地图，也看到了熊猫",
+      "table": "0111111100111111010111110000111101110111001100110101010100000000"
+     },
+     {
+      "id": "F3",
+      "text": "小林看到了熊猫",
+      "table": "0000111100001111000011110000111100001111000011110000111100001111"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "至少两个人看到了熊猫。",
+      "reading": "至少两个人看到熊猫",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ Panda w p ∧ Panda w q",
+      "caught": "",
+      "ok": "一个买了地图，一个没买，那就是两个人。",
+      "holds": "0001011100010111000101110001011100010111000101110001011100010111",
+      "valid": true,
+      "start": 13,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人看到熊猫\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ Panda w p ∧ Panda w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "买了地图的人，都看到了熊猫。",
+      "reading": "买地图的都看到了熊猫",
+      "lean": "∀ p : Person, Map w p → Panda w p",
+      "caught": "可能有人买了地图，还是没找到熊猫馆。",
+      "ok": "",
+      "holds": "1111111101010101001100110001000100001111000001010000001100000001",
+      "valid": false,
+      "start": 13,
+      "example": 29,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "没买地图的人，都看到了熊猫。",
+      "reading": "没买地图的都看到熊猫",
+      "lean": "∀ p : Person, ¬ Map w p → Panda w p",
+      "caught": "有人没买地图，也没找到熊猫。",
+      "ok": "",
+      "holds": "0000000100000011000001010000111100010001001100110101010111111111",
+      "valid": false,
+      "start": 15,
+      "example": 13,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "e",
+      "say": "小林看到了熊猫，那他肯定买了地图。",
+      "reading": "小林买了地图",
+      "lean": "Map w .xiaolin",
+      "caught": "小林可能就是那个没买地图的。",
+      "ok": "",
+      "holds": "0000000000000000000000000000000011111111111111111111111111111111",
+      "valid": false,
+      "start": 37,
+      "example": 13,
+      "counters": 7,
+      "leanOk": ""
+     }
+    ],
+    "theorems": 16,
+    "leanMs": 783
+   }
+  },
+  {
+   "id": "D43",
+   "name": "班会抽签",
+   "status": "pass",
+   "reasons": [],
+   "warns": [],
+   "claims": [
+    {
+     "id": "a",
+     "reading": "小周小吴里有人抽中",
+     "say": "抽中的不是小周，就是小吴。",
+     "lean": "Drawn w .xiaozhou ∨ Drawn w .xiaowu",
+     "intent": "ok",
+     "trap": "排除法",
+     "quip": "正好一个抽中，又不是小林。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「抽中了」 或者 小吴「抽中了」",
+     "table": "0000000011111111111111111111111100000000111111111111111111111111",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 12
+    },
+    {
+     "id": "b",
+     "reading": "有人没摆椅子",
+     "say": "只有小林摆了椅子，总有人没帮忙。",
+     "lean": "∃ p : Person, ¬ Chair w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "三个人可能都帮忙摆了椅子。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：p「没帮忙」",
+     "table": "1111111011111110111111101111111011111110111111101111111011111110",
+     "verdict": "hole",
+     "counters": 2,
+     "start": 12,
+     "flips": 2
+    },
+    {
+     "id": "c",
+     "reading": "抽中的都没摆椅子",
+     "say": "抽中的人，没去摆椅子。",
+     "lean": "∀ p : Person, Drawn w p → ¬ Chair w p",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "抽中的人也可以先摆椅子，再上台。",
+     "drop": null,
+     "notes": [],
+     "read": "每个人 p：如果 p「抽中了」，那么 p「没帮忙」",
+     "table": "1111111110101010110011001000100011110000101000001100000010000000",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 12,
+     "flips": 1
+    },
+    {
+     "id": "d",
+     "reading": "小周没摆椅子",
+     "say": "小周没帮忙摆椅子。",
+     "lean": "¬ Chair w .xiaozhou",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "小周说不定也来帮忙了。",
+     "drop": null,
+     "notes": [],
+     "read": "小周「没帮忙」",
+     "table": "1100110011001100110011001100110011001100110011001100110011001100",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 12,
+     "flips": 1
+    },
+    {
+     "id": "e",
+     "reading": "小吴抽中了",
+     "say": "小吴抽中了。",
+     "lean": "Drawn w .xiaowu",
+     "intent": "hole",
+     "trap": "没说的当没有",
+     "quip": "也可能是小周抽中的。",
+     "drop": null,
+     "notes": [],
+     "read": "小吴「抽中了」",
+     "table": "0000000011111111000000001111111100000000111111110000000011111111",
+     "verdict": "hole",
+     "counters": 4,
+     "start": 12,
+     "flips": 2
+    },
+    {
+     "id": "f",
+     "reading": "至少两个人没抽中",
+     "say": "至少两个人没抽中。",
+     "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Drawn w p ∧ ¬ Drawn w q",
+     "intent": "ok",
+     "trap": "数数",
+     "quip": "只有一个抽中，剩下两个都没中。",
+     "drop": null,
+     "notes": [],
+     "read": "有一个人 p：有一个人 q：p 不是 q 并且 （p「没抽中」 并且 q「没抽中」）",
+     "table": "1111111111111111111111110000000011111111000000000000000000000000",
+     "verdict": "ok",
+     "counters": 0,
+     "start": 12
+    }
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "text": "正好一个人抽中了",
+     "lean": "∃ p : Person, Drawn w p ∧ ∀ q : Person, Drawn w q → q = p",
+     "read": "有一个人 p：p「抽中了」 并且 （每个人 q：如果 q「抽中了」，那么 q 就是 p）"
+    },
+    {
+     "id": "F2",
+     "text": "小林没抽中，但帮忙摆了椅子",
+     "lean": "¬ Drawn w .xiaolin ∧ Chair w .xiaolin",
+     "read": "小林「没抽中」 并且 小林「摆椅子」"
+    }
+   ],
+   "leanMs": 1193,
+   "known": 8,
+   "pick": [
+    "a",
+    "b",
+    "c",
+    "f"
+   ],
+   "theorems": 8,
+   "computed": {
+    "worlds": 64,
+    "known": "0000000000001111000011110000000000000000000000000000000000000000",
+    "facts": [
+     {
+      "id": "F1",
+      "text": "正好一个人抽中了",
+      "table": "0000000011111111111111110000000011111111000000000000000000000000"
+     },
+     {
+      "id": "F2",
+      "text": "小林没抽中，但帮忙摆了椅子",
+      "table": "0000111100001111000011110000111100000000000000000000000000000000"
+     }
+    ],
+    "claims": [
+     {
+      "id": "a",
+      "say": "抽中的不是小周，就是小吴。",
+      "reading": "小周小吴里有人抽中",
+      "lean": "Drawn w .xiaozhou ∨ Drawn w .xiaowu",
+      "caught": "",
+      "ok": "正好一个抽中，又不是小林。",
+      "holds": "0000000011111111111111111111111100000000111111111111111111111111",
+      "valid": true,
+      "start": 12,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：小周小吴里有人抽中\nabbrev Claim (w : W) : Prop := Drawn w .xiaozhou ∨ Drawn w .xiaowu\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     },
+     {
+      "id": "b",
+      "say": "只有小林摆了椅子，总有人没帮忙。",
+      "reading": "有人没摆椅子",
+      "lean": "∃ p : Person, ¬ Chair w p",
+      "caught": "三个人可能都帮忙摆了椅子。",
+      "ok": "",
+      "holds": "1111111011111110111111101111111011111110111111101111111011111110",
+      "valid": false,
+      "start": 12,
+      "example": 15,
+      "counters": 2,
+      "leanOk": ""
+     },
+     {
+      "id": "c",
+      "say": "抽中的人，没去摆椅子。",
+      "reading": "抽中的都没摆椅子",
+      "lean": "∀ p : Person, Drawn w p → ¬ Chair w p",
+      "caught": "抽中的人也可以先摆椅子，再上台。",
+      "ok": "",
+      "holds": "1111111110101010110011001000100011110000101000001100000010000000",
+      "valid": false,
+      "start": 12,
+      "example": 13,
+      "counters": 4,
+      "leanOk": ""
+     },
+     {
+      "id": "f",
+      "say": "至少两个人没抽中。",
+      "reading": "至少两个人没抽中",
+      "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Drawn w p ∧ ¬ Drawn w q",
+      "caught": "",
+      "ok": "只有一个抽中，剩下两个都没中。",
+      "holds": "1111111111111111111111110000000011111111000000000000000000000000",
+      "valid": true,
+      "start": 12,
+      "example": null,
+      "counters": 0,
+      "leanOk": "-- 较真说：至少两个人没抽中\nabbrev Claim (w : W) : Prop := ∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ Drawn w p ∧ ¬ Drawn w q\n-- Known w：场景说的事在 w 这种情况下都成立\n-- 和场景对得上的每一种情况下，较真这句都成立\ntheorem no_hole : ∀ w : W, Known w → Claim w := by decide"
+     }
+    ],
+    "theorems": 8,
+    "leanMs": 795
+   }
+  }
+ ]
+}

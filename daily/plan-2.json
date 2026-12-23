@@ -1,0 +1,3924 @@
+[
+ {
+  "sid": "S01",
+  "key": "0,1,2,3,4,5,6",
+  "known": "0000000000000000000000000000000000000000000000000000000001111111",
+  "size": 7,
+  "cost": 2,
+  "kinds": [
+   "人人",
+   "有人"
+  ],
+  "facts": [
+   {
+    "kind": "人人",
+    "name": "人人A",
+    "lean": "∀ p : Person, {A} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人B”当成“只有一个人B”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 3,
+    "traps": [
+     "把“有人B”当成“人人B”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“有人B”当成“人人B”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“有人B”当成“人人B”"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 3,
+    "traps": [
+     "把“有人B”当成“人人B”"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人B",
+    "lean": "∃ p : Person, {B} w p ∧ ∀ q : Person, {B} w q → q = p",
+    "counters": 4,
+    "traps": [
+     "把“有人B”当成“只有一个人B”"
+    ]
+   },
+   {
+    "kind": "人人",
+    "name": "人人B",
+    "lean": "∀ p : Person, {B} w p",
+    "counters": 6,
+    "traps": [
+     "把“有人B”当成“人人B”"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "counters": 3,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{2}) ∨ (¬ {B} w .{0} ∧ {B} w .{2})",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "deep": false
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S02",
+  "key": "0,1,2,3,9,11,18,19,27",
+  "known": "0000000000000000000000000000000000001111000001010000001100000001",
+  "size": 9,
+  "cost": 2,
+  "kinds": [
+   "如果就",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 5,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 5,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人两样",
+    "name": "甲A又B",
+    "lean": "{A} w .{0} ∧ {B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S03",
+  "key": "0,9,18,27,36,45,54",
+  "known": "0000000001000000001000000001000000001000000001000000001000000001",
+  "size": 7,
+  "cost": 3,
+  "kinds": [
+   "如果就",
+   "有人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 4,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "人人",
+    "name": "人人A",
+    "lean": "∀ p : Person, {A} w p",
+    "counters": 6,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "counters": 3,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{0} ∧ {A} w .{2})",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "当且仅当",
+    "name": "A的就是B的",
+    "lean": "∀ p : Person, ({A} w p) ↔ ({B} w p)",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S04",
+  "key": "1,2,3,10,17,33,34,35,42,49",
+  "known": "0000000001010101001100110001000100000000000000000000000000000000",
+  "size": 10,
+  "cost": 3,
+  "kinds": [
+   "如果就",
+   "有人",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 2,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 3,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 5,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或没B",
+    "lean": "¬ {A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S05",
+  "key": "0,1,2,3,4,5,6,16,17,18,19,20,21,22",
+  "known": "0000000000000011000000110000001100000011000000110000001100000011",
+  "size": 14,
+  "cost": 3,
+  "kinds": [
+   "有人",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 2,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 6,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 6,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 6,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 4,
+    "traps": []
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 4,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或B",
+    "lean": "{A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S06",
+  "key": "0,1,2,3,9,11,18,19",
+  "known": "1111000001010000001100000000000000000000000000000000000000000000",
+  "size": 8,
+  "cost": 3.5,
+  "kinds": [
+   "如果就",
+   "某人",
+   "至少两个"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {A} w p ∧ ¬ {A} w q"
+   },
+   {
+    "kind": "某人",
+    "name": "甲没B",
+    "lean": "¬ {B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "counters": 1,
+    "traps": [
+     "把“至少两人没A”当成“正好两人没A”",
+     "以为只有甲没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 3,
+    "traps": [
+     "以为只有甲没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {B} w p ∧ ¬ {B} w q",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "counters": 4,
+    "traps": [
+     "把“至少两人没A”当成“正好两人没A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人两样",
+    "name": "甲没A又没B",
+    "lean": "¬ {A} w .{0} ∧ ¬ {B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或没B",
+    "lean": "¬ {A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S07",
+  "key": "1,2,4,10,12,17,20,28",
+  "known": "0000000000000101000000110000000000001111000000000000000000000000",
+  "size": 8,
+  "cost": 3.5,
+  "kinds": [
+   "如果就",
+   "某人",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 4,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "counters": 5,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没B",
+    "lean": "¬ {B} w .{2}",
+    "counters": 5,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {A} w p ∧ ¬ {A} w q",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S08",
+  "key": "1,3,9,11,17,19,33,35",
+  "known": "0000000000000000000000000000110000000000000011000000110000001100",
+  "size": 8,
+  "cost": 3.5,
+  "kinds": [
+   "某人",
+   "至少两个"
+  ],
+  "facts": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又没B",
+    "lean": "∃ p : Person, {A} w p ∧ ¬ {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或B",
+    "lean": "{A} w .{2} ∨ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 2,
+    "traps": [
+     "把“至少两人A”当成“正好两人A”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S09",
+  "key": "1,9,17,25,33,41,49",
+  "known": "0000000000001000000010000000100000001000000010000000100000001000",
+  "size": 7,
+  "cost": 3.5,
+  "kinds": [
+   "有人",
+   "某人",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人B",
+    "lean": "∃ p : Person, {B} w p ∧ ∀ q : Person, {B} w q → q = p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又没B",
+    "lean": "∃ p : Person, {A} w p ∧ ¬ {B} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "counters": 2,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 4,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "counters": 3,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{0} ∧ {A} w .{2})",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "丙没B",
+    "lean": "¬ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{2}) ∨ (¬ {B} w .{0} ∧ {B} w .{2})",
+    "deep": true
+   }
+  ]
+ },
+ {
+  "sid": "S10",
+  "key": "10,12,14,17,20,21,33,34,35",
+  "known": "0000000000010100000100100001000000000110000001000000001000000000",
+  "size": 9,
+  "cost": 3.5,
+  "kinds": [
+   "如果就",
+   "有人",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人没B",
+    "lean": "∃ p : Person, ¬ {B} w p ∧ ∀ q : Person, ¬ {B} w q → q = p"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 6,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 3,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S11",
+  "key": "1,3,11,17,19,33,35,43,49,51",
+  "known": "0000000000000000000000000000000000001111010111110000000000000000",
+  "size": 10,
+  "cost": 3.5,
+  "kinds": [
+   "有人既又",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}"
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或B",
+    "lean": "{A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 4,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 4,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 6,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 3,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S12",
+  "key": "0,1,2,4",
+  "known": "0000000000000000000000000000000100000000000000010000000100000001",
+  "size": 4,
+  "cost": 3.5,
+  "kinds": [
+   "如果就",
+   "至少两个"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p"
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "把“至少两人A”当成“正好两人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 1,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 1,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 1,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "人人",
+    "name": "人人A",
+    "lean": "∀ p : Person, {A} w p",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{0} ∧ {A} w .{2})",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "人人",
+    "name": "人人B",
+    "lean": "∀ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S13",
+  "key": "1,2,5,6,10,14,33,34,42",
+  "known": "0011110000010100001100000001000000000000000000000000000000000000",
+  "size": 9,
+  "cost": 4,
+  "kinds": [
+   "两人正好一个",
+   "如果就",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}"
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人",
+    "name": "甲没B",
+    "lean": "¬ {B} w .{0}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "counters": 4,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{2}) ∨ (¬ {B} w .{0} ∧ {B} w .{2})",
+    "counters": 4,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 6,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 6,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {A} w p ∧ ¬ {A} w q",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或没B",
+    "lean": "¬ {A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S14",
+  "key": "0,1,9,18,19,27",
+  "known": "0000000000000000000000000000000000001100000001000000001100000001",
+  "size": 6,
+  "cost": 4,
+  "kinds": [
+   "如果就",
+   "某人",
+   "某人至少一样"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}"
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 2,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 4,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人两样",
+    "name": "甲A又B",
+    "lean": "{A} w .{0} ∧ {B} w .{0}",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S15",
+  "key": "1,3,17,19,33,35",
+  "known": "0000000000000000000000000000110000000000000000000000110000001100",
+  "size": 6,
+  "cost": 4,
+  "kinds": [
+   "某人",
+   "某人两样",
+   "至少两个"
+  ],
+  "facts": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人两样",
+    "name": "乙A又没B",
+    "lean": "{A} w .{1} ∧ ¬ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 2,
+    "traps": [
+     "把“至少两人A”当成“正好两人A”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没B",
+    "lean": "¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又没B",
+    "lean": "∃ p : Person, {A} w p ∧ ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S16",
+  "key": "1,3,11,17,19",
+  "known": "0000000000000000000000000000000000000011000100110000000000000000",
+  "size": 5,
+  "cost": 4,
+  "kinds": [
+   "有人既又",
+   "某人",
+   "某人两样"
+  ],
+  "facts": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}"
+   },
+   {
+    "kind": "某人两样",
+    "name": "乙没A又B",
+    "lean": "¬ {A} w .{1} ∧ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 1,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”",
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有乙没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "deep": true
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S17",
+  "key": "10,11,18,19",
+  "known": "0000000000001100000000000000000000001100000000000000000000000000",
+  "size": 4,
+  "cost": 4,
+  "kinds": [
+   "某人",
+   "某人两样",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人两样",
+    "name": "乙没A又没B",
+    "lean": "¬ {A} w .{1} ∧ ¬ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有乙没B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没B",
+    "lean": "¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "deep": true
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{0} ∧ {A} w .{2})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙没A",
+    "lean": "¬ {A} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S18",
+  "key": "1,2,4,17,18,20,36,52",
+  "known": "0000000000000011000011110000000000000011000000000000000000000000",
+  "size": 8,
+  "cost": 4.5,
+  "kinds": [
+   "某人",
+   "某人至少一样",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或B",
+    "lean": "{A} w .{1} ∨ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没A",
+    "lean": "¬ {A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）",
+     "把“乙A或B”当成只有一样"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 3,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 3,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {A} w p ∧ ¬ {A} w q",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S19",
+  "key": "10,11,12,13,26,27,44,45",
+  "known": "0000000001000100001000100110011000000000000000000000000000000000",
+  "size": 8,
+  "cost": 4.5,
+  "kinds": [
+   "两人正好一个",
+   "有人既又",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}"
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "乙丙正好一人B",
+    "lean": "({B} w .{1} ∧ ¬ {B} w .{2}) ∨ (¬ {B} w .{1} ∧ {B} w .{2})"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 4,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又没B",
+    "lean": "∃ p : Person, {A} w p ∧ ¬ {B} w p",
+    "counters": 4,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 4,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "counters": 4,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或没B",
+    "lean": "¬ {A} w .{0} ∨ ¬ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S20",
+  "key": "0,1,2,4,16,17,18,20,36,52",
+  "known": "0000000000000000000000000000001100000000000011110000001100000011",
+  "size": 10,
+  "cost": 4.5,
+  "kinds": [
+   "某人",
+   "某人至少一样",
+   "至少两个"
+  ],
+  "facts": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {A} w p ∧ {A} w q"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或B",
+    "lean": "{A} w .{2} ∨ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 1,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 2,
+    "traps": [
+     "把“至少两人A”当成“正好两人A”",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）",
+     "把“乙没A或B”当成只有一样"
+    ]
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 1,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S21",
+  "key": "1,17,19,33,49,51",
+  "known": "0000000001010101000000000100010000000000000000000000000000000000",
+  "size": 6,
+  "cost": 4.5,
+  "kinds": [
+   "有人既又",
+   "某人",
+   "某人至少一样"
+  ],
+  "facts": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}"
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 1,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或B",
+    "lean": "{A} w .{1} ∨ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）",
+     "把“乙没A或没B”当成只有一样"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙A",
+    "lean": "{A} w .{1}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲没A（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "某人",
+    "name": "丙A",
+    "lean": "{A} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人两样",
+    "name": "丙A又B",
+    "lean": "{A} w .{2} ∧ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或B",
+    "lean": "{A} w .{2} ∨ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "deep": true
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲丙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{0} ∧ {A} w .{2})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S22",
+  "key": "10,12,14,17,20,21,28,33,34,35,42,49",
+  "known": "0000000001010100001100100001000000001110000001000000001000000000",
+  "size": 12,
+  "cost": 3,
+  "kinds": [
+   "如果就",
+   "有人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或没B",
+    "lean": "{A} w .{0} ∨ ¬ {B} w .{0}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p",
+    "counters": 3,
+    "traps": [
+     "把“有人A”当成“只有一个人A”"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 3,
+    "traps": [
+     "把“有人没B”当成“只有一个人没B”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就没B",
+    "lean": "∀ p : Person, ¬ {A} w p → ¬ {B} w p",
+    "counters": 6,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "counters": 4,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人B",
+    "lean": "({B} w .{0} ∧ ¬ {B} w .{1}) ∨ (¬ {B} w .{0} ∧ {B} w .{1})",
+    "counters": 4,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又没B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ ¬ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S23",
+  "key": "0,1,2,3,4,5,6,18,19,22,36,37,38,54",
+  "known": "0000000000000101000000110000000100001111000001010000001100000001",
+  "size": 14,
+  "cost": 3,
+  "kinds": [
+   "如果就",
+   "有人",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p"
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“只有一个人A”",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 1,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 4,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "把“有人A”当成“人人A”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 4,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "把“有人A”当成“人人A”",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "把“有人A”当成“人人A”",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "甲A",
+    "lean": "{A} w .{0}",
+    "counters": 5,
+    "traps": [
+     "把“谁A谁就B”倒过来也当真",
+     "把“有人A”当成“人人A”",
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "甲乙正好一人A",
+    "lean": "({A} w .{0} ∧ ¬ {A} w .{1}) ∨ (¬ {A} w .{0} ∧ {A} w .{1})",
+    "counters": 5,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "counters": 4,
+    "traps": []
+   },
+   {
+    "kind": "两人正好一个",
+    "name": "乙丙正好一人A",
+    "lean": "({A} w .{1} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{1} ∧ {A} w .{2})",
+    "counters": 6,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S24",
+  "key": "1,2,3,4,5,6,10,11,12,13,17,19,20,22",
+  "known": "0000000000000101000000110000011100000111000000110000010100000000",
+  "size": 14,
+  "cost": 4,
+  "kinds": [
+   "有人既又",
+   "某人"
+  ],
+  "facts": [
+   {
+    "kind": "有人既又",
+    "name": "有人A又B",
+    "lean": "∃ p : Person, {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p"
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或B",
+    "lean": "{A} w .{1} ∨ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“有人没A又B”当成“没A的都B”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或B",
+    "lean": "¬ {A} w .{1} ∨ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或B",
+    "lean": "{A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“有人没A又B”当成“没A的都B”"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或B",
+    "lean": "¬ {A} w .{2} ∨ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就B",
+    "lean": "∀ p : Person, {A} w p → {B} w p",
+    "counters": 4,
+    "traps": [
+     "把“有人A又B”当成“A的都B”"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁没A谁就B",
+    "lean": "∀ p : Person, ¬ {A} w p → {B} w p",
+    "counters": 4,
+    "traps": [
+     "把“有人没A又B”当成“没A的都B”"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙B",
+    "lean": "{B} w .{1}",
+    "counters": 4,
+    "traps": []
+   },
+   {
+    "kind": "某人",
+    "name": "丙B",
+    "lean": "{B} w .{2}",
+    "counters": 4,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲A或B",
+    "lean": "{A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "甲没A或B",
+    "lean": "¬ {A} w .{0} ∨ {B} w .{0}",
+    "deep": false
+   }
+  ]
+ },
+ {
+  "sid": "S25",
+  "key": "1,2,9,10,17,18,25,26",
+  "known": "0000000000001111000011110000000000000000000000000000000000000000",
+  "size": 8,
+  "cost": 3,
+  "kinds": [
+   "某人两样",
+   "正好一个"
+  ],
+  "facts": [
+   {
+    "kind": "正好一个",
+    "name": "正好一人A",
+    "lean": "∃ p : Person, {A} w p ∧ ∀ q : Person, {A} w q → q = p"
+   },
+   {
+    "kind": "某人两样",
+    "name": "甲没A又B",
+    "lean": "¬ {A} w .{0} ∧ {B} w .{0}"
+   }
+  ],
+  "holes": [
+   {
+    "kind": "有人",
+    "name": "有人没B",
+    "lean": "∃ p : Person, ¬ {B} w p",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或没B",
+    "lean": "{A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙没A或没B",
+    "lean": "¬ {A} w .{1} ∨ ¬ {B} w .{1}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙A或没B",
+    "lean": "{A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "丙没A或没B",
+    "lean": "¬ {A} w .{2} ∨ ¬ {B} w .{2}",
+    "counters": 2,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "如果就",
+    "name": "谁A谁就没B",
+    "lean": "∀ p : Person, {A} w p → ¬ {B} w p",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "乙没B",
+    "lean": "¬ {B} w .{1}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "某人",
+    "name": "丙没B",
+    "lean": "¬ {B} w .{2}",
+    "counters": 4,
+    "traps": [
+     "以为只有甲B（没说的就当没有）"
+    ]
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人B",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ {B} w p ∧ {B} w q",
+    "counters": 2,
+    "traps": []
+   },
+   {
+    "kind": "某人至少一样",
+    "name": "乙A或B",
+    "lean": "{A} w .{1} ∨ {B} w .{1}",
+    "counters": 2,
+    "traps": []
+   }
+  ],
+  "oks": [
+   {
+    "kind": "两人正好一个",
+    "name": "乙丙正好一人A",
+    "lean": "({A} w .{1} ∧ ¬ {A} w .{2}) ∨ (¬ {A} w .{1} ∧ {A} w .{2})",
+    "deep": true
+   },
+   {
+    "kind": "有人",
+    "name": "有人A",
+    "lean": "∃ p : Person, {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人没A",
+    "lean": "∃ p : Person, ¬ {A} w p",
+    "deep": false
+   },
+   {
+    "kind": "有人",
+    "name": "有人B",
+    "lean": "∃ p : Person, {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "甲没A",
+    "lean": "¬ {A} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "某人",
+    "name": "甲B",
+    "lean": "{B} w .{0}",
+    "deep": false
+   },
+   {
+    "kind": "有人既又",
+    "name": "有人没A又B",
+    "lean": "∃ p : Person, ¬ {A} w p ∧ {B} w p",
+    "deep": false
+   },
+   {
+    "kind": "至少两个",
+    "name": "至少两人没A",
+    "lean": "∃ p : Person, ∃ q : Person, p ≠ q ∧ ¬ {A} w p ∧ ¬ {A} w q",
+    "deep": false
+   }
+  ]
+ }
+]

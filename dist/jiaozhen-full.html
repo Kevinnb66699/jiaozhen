@@ -304,6 +304,9 @@ body{margin:0}
 /* ---- 第四章 AI 关（build/build-d.mjs 的 AI_LINK_LOGIC）：结束页的进度圆点分两行 ---- */
 .jd .jz-dots.is-two { flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; }
 .jd .jz-dots .jz-dot-br { flex-basis: 100%; height: 0; }
+/* ---- 每日一题（build/build-d.mjs 的 DAILY_TEMPLATE）：开始页“开始”“选关”下面的白按钮 ---- */
+.jd .jz-daily-btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; height: 48px; text-decoration: none; }
+.jd .jz-daily-btn:focus-visible { outline: 3px solid #D23F24; outline-offset: 2px; }
 /* 《较真》新手指引的样式（src/guide/guide.js）。颜色和形状照 D 版：黑 #1E1E1E、白、灰、朱红 #D23F24，2 像素黑边，圆角，平的投影。
    整层盖在游戏画面上（跟着画面的位置和缩放走），自己不接点击，只有话框、按钮和说明卡能点。 */
 .jzg-layer { position: fixed; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; z-index: 2147483000; pointer-events: none; overflow: hidden;
@@ -3082,12 +3085,17 @@ window.JZNEXT = (function () {
       lines[0] = lines[0].replace(/（(\d+) 关）/, function (m, n) { return '（' + (+n + L.length) + ' 关）'; });
       return lines.join('\n');
     },
-    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号都清掉
+    // 每日一题的地址（网页里有 <meta name="jz-daily-page"> 才有；?s= 预览时没有）：开始页的“每日一题”按钮用
+    daily: function () {
+      var m = document.querySelector('meta[name="jz-daily-page"]');
+      return m && !(q && q !== 'start') ? m.getAttribute('content') || '' : '';
+    },
+    // 换下一位试玩者：AI 关的成绩、草稿、匿名编号，每日一题的成绩都清掉
     clear: function () {
       if (!on) return;
       try {
         var ks = [];
-        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_ai_/.test(k)) ks.push(k); }
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^jiaozhen_(ai|daily)_/.test(k)) ks.push(k); }
         ks.forEach(function (k) { localStorage.removeItem(k); });
       } catch (e) { /* 清不了就算了 */ }
     },
@@ -3648,6 +3656,7 @@ window.JZNEXT = (function () {
     v.nextLabel = i === LV.length - 1 && !JZNEXT.open() ? '看看成绩' : '下一关';
 
     v.hasRecord = !!D.startedAt;
+    v.dailyHref = JZNEXT.daily(); v.dailyOn = !!v.dailyHref;
     v.restartLabel = g.armed ? '确定清空？再点一次' : '换下一位试玩者';
     v.restart = function () {
       if (!S(c).armed) {
@@ -3833,6 +3842,7 @@ ${v.isStart ? html`
 <button type="button" class="a-btn a-main" style="width: 100%; height: 56px; font-size: 20px; flex: none" onClick=${v.startGame}>${v.startLabel}</button>
 <button type="button" class="a-btn jz-sel-startbtn" onClick=${v.openSelect}>选关</button>
 </div>
+${v.dailyOn ? html`<a class="a-btn jz-daily-btn" href=${v.dailyHref}><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11.2" rx="1.2" /><path d="M2 6.6 H14 M5.2 1.6 V4.2 M10.8 1.6 V4.2" /></g><circle cx="8" cy="10.4" r="1.6" fill="#D23F24" /></svg>每日一题</a>` : null}
 ${v.hasRecord ? html`<button type="button" class="a-link" style="align-self: center; flex: none" onClick=${v.restart}>${v.restartLabel}</button>` : null}
 </div>
 </div>
@@ -4130,7 +4140,7 @@ window.JZ_GUIDE_CFG = {"page":"main","variants":["A"]};
       if (!d || !d.levels || !J) return false;
       return J.levels.some(function (L) { var R = d.levels[L.id]; return L.id !== curId && R && (R.passed || R.skipped) && modeOf(L) === mode; });
     }
-    var r = readJSON('jiaozhen_ai_rec'), D = window.JZ_AI;
+    var D = window.JZ_AI, r = readJSON(D && D.daily ? 'jiaozhen_daily_rec' : 'jiaozhen_ai_rec'); // 每日一题的成绩另记
     if (!r || !r.levels || !D) return false;
     return D.levels.some(function (L) { var x = r.levels[L.id]; return L.id !== curId && x && (x.passed || x.skipped) && modeOf(L) === mode; });
   }
@@ -4156,8 +4166,11 @@ window.JZ_GUIDE_CFG = {"page":"main","variants":["A"]};
       tag = h1 && h1.previousElementSibling;
       list = window.Jiaozhen ? window.Jiaozhen.levels : [];
     } else {
-      tag = F.querySelector('.jz-main .jz-tag-s');
       list = window.JZ_AI ? window.JZ_AI.levels : [];
+      // AI 页给关卡的 .jz-main 标了 data-lv（关卡 id）；每日一题标题行写的是日期，不是“第 N 关”
+      var lvEl = F.querySelector('.jz-main[data-lv]'), byId = lvEl && list.filter(function (x) { return x.id === lvEl.getAttribute('data-lv'); })[0];
+      if (lvEl) return byId ? { n: byId.no, id: byId.id, L: byId, mode: modeOf(byId) } : null;
+      tag = F.querySelector('.jz-main .jz-tag-s');
     }
     m = tag && /第\s*(\d+)\s*关/.exec(tag.textContent || '');
     if (!m) return null;

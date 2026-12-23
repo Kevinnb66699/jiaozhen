@@ -29,3 +29,4 @@ claude-key.txt
 
 # Lean 构建产物
 .lake/
+dist/jiaozhen-daily-preview.html

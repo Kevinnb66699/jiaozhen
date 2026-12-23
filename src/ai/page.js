@@ -13,9 +13,13 @@
 // build/build-refute.mjs 另外打包成只有这三关的 dist/jiaozhen-refute.html。
 //   mode 'claims'：较真说话，玩家在板子上点一点摆反例，对不对照打包时 Lean 算好的表判（见下面“找反例”）。
 // 每关可以有自己的文案（L.text），没有就用 D.text。
+// 每日一题（build/build-daily.mjs 打包，2026-12-23 起）也用这一页：数据里有 daily = { start: 第 1 天的日期, preview: 是不是把每天的题都放出来 }，
+//   每关是一天的题（L.no 是第几天，玩法和找反例一样），按玩家自己的日期出今天的题，没到的天打不开；右上角“往期”列出出过的题（showList），
+//   一天的 4 句说完就算做完（dailyEnd），当天做完的记 onDay，算连续几天。成绩记在 jiaozhen_daily_rec，不和 AI 关混在一起。
 (function () {
   'use strict';
   var D = window.JZ_AI, T = D.text, K = T.kinds, LEVELS = D.levels;
+  var DAILY = D.daily || null; // 每日一题（见上面）
   var meta = document.querySelector('meta[name="jz-ai"]');
   var API = meta && meta.getAttribute('content');
   var DEMO = !API;
@@ -64,7 +68,8 @@
   // { v: 1, levels: { 关卡 id: { t0 第一次进关, tEnd 过关或跳过的时间（毫秒）, attempts 交了几次（判出结果的才算）, hints 看了几条提示,
   //   passed, skipped, log: ['玩家写的话（截短）✓' 或 '……✗理由还不够'] } } }
   // 主游戏（build/build-d.mjs 的 JZNEXT）只读它，“换下一位试玩者”时连同 jiaozhen_ai_ 开头的别的键一起删掉。
-  var RKEY = 'jiaozhen_ai_rec';
+  // 每日一题记在 jiaozhen_daily_rec，每天多记两样：score（第一次做完时每句的结果：caught、fine、shown），onDay（当天做完的）。
+  var RKEY = DAILY ? 'jiaozhen_daily_rec' : 'jiaozhen_ai_rec';
   function newLevel() { return { t0: null, tEnd: null, attempts: 0, hints: 0, passed: false, skipped: false, log: [] }; }
   function readRec() {
     var r = null;
@@ -192,28 +197,55 @@
   var nextOf = function (L) { return LEVELS[idx(L) + 1] || null; };
   var firstOpen = function () { return LEVELS.filter(function (L) { return !isDone(L.id); })[0] || null; };
 
+  // ---------- 每日一题：今天是第几天（按玩家自己的日期）----------
+  var DAY = 864e5;
+  function dayNum(y, m, d) { return Math.round(Date.UTC(y, m, d) / DAY); }
+  function todayNum() { var t = new Date(); return dayNum(t.getFullYear(), t.getMonth(), t.getDate()); }
+  var START = (function () {
+    var m = DAILY && /^(\d{4})-(\d{2})-(\d{2})$/.exec(DAILY.start || '');
+    return m ? dayNum(+m[1], +m[2] - 1, +m[3]) : todayNum();
+  })();
+  function todayIdx() { return Math.max(0, todayNum() - START); } // 0 是第 1 天；还没到第 1 天（时差）也当第 1 天
+  function todayLevel() { return LEVELS[todayIdx()] || null; }
+  function isToday(L) { return L.no - 1 === todayIdx(); }
+  function isOpen(L) { return !DAILY || !!DAILY.preview || L.no - 1 <= todayIdx(); }
+  function dateOf(L) { var d = new Date((START + L.no - 1) * DAY); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
+  function labelOf(L) { return DAILY ? dateOf(L) : '第 ' + L.no + ' 关'; }
+  // 连着几天做完了当天的题（今天的还没做就从昨天往前数）
+  function streak() {
+    var k = todayIdx(), n = 0;
+    if (!LEVELS[k] || !rec(LEVELS[k].id).onDay) k -= 1;
+    while (k >= 0 && LEVELS[k] && rec(LEVELS[k].id).onDay) { n += 1; k -= 1; }
+    return n;
+  }
+
   function show(L) {
     if (S) quit();
     T = L.text || D.text; K = T.kinds;
     var R = rec(L.id);
     S = { L: L, hints: 0, fails: 0, busy: false, sheet: null, timers: [], passed: !!R.passed, status: status }; // fails：这一趟进关以后错了几次（askBox 用）
     upd(L.id, function (x) { if (!x.t0) x.t0 = Date.now(); });
-    document.title = '较真 · 第 ' + L.no + ' 关：' + L.name + '（' + T.tag + '）';
+    document.title = DAILY ? '较真 · 每日一题 · ' + dateOf(L) + '：' + L.name : '较真 · 第 ' + L.no + ' 关：' + L.name + '（' + T.tag + '）';
+    // 地址里写上这一关，刷新还在这一关；每日一题今天的题不写，收藏的地址每天打开都是当天的题
     if (/^https?:$/.test(location.protocol) && LEVELS.length > 1) {
-      try { history.replaceState(null, '', location.pathname + '?l=' + encodeURIComponent(L.id)); } catch (e) { /* 改不了地址就算了 */ }
+      try { history.replaceState(null, '', location.pathname + (DAILY && isToday(L) ? '' : '?l=' + encodeURIComponent(L.id))); } catch (e) { /* 改不了地址就算了 */ }
     }
     empty(app);
-    var main = h('div', { class: 'jz-main' });
+    var main = h('div', { class: 'jz-main', 'data-lv': L.id }); // data-lv：新手指引（src/guide/guide.js）认现在是哪一关
     ui = { main: main };
 
     // 标题行：回到开始页、第几关、这一章的进度点。和主游戏放在一起时（有 jz-home），进度点外面一圈浅色圆角框，
     // 整块能点，去主游戏的选关页（地址后面加 #select，见 build/build-d.mjs 的 JZNEXT.wantSelect）
     var back = HOME ? h('a', { class: 'jz-back', href: HOME, 'aria-label': '回到开始页' }, [art(BACK)]) : null;
-    ui.prog = h('ol', { class: 'jz-prog', 'aria-label': '关卡进度：第 ' + L.no + ' 关，' + T.tag + '共 ' + LEVELS.length + ' 关' });
-    paintProg();
-    var prog = HOME ? h('a', { class: 'jz-sel-dots', href: HOME + '#select', 'aria-label': '选关' }, [ui.prog, art(LIST)]) : ui.prog;
+    var prog;
+    if (DAILY) prog = pastButton(); // 每日一题：右上角是“往期”
+    else {
+      ui.prog = h('ol', { class: 'jz-prog', 'aria-label': '关卡进度：第 ' + L.no + ' 关，' + T.tag + '共 ' + LEVELS.length + ' 关' });
+      paintProg();
+      prog = HOME ? h('a', { class: 'jz-sel-dots', href: HOME + '#select', 'aria-label': '选关' }, [ui.prog, art(LIST)]) : ui.prog;
+    }
     main.appendChild(h('div', { class: 'jz-top' }, [back,
-      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: '第 ' + L.no + ' 关 · ' + T.tag }), h('h1', { text: L.name })]), prog]));
+      h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: labelOf(L) + ' · ' + T.tag }), h('h1', { text: L.name })]), prog]));
 
     var folk = h('div', { class: 'jz-folk' }, (L.mode === 'claims' ? [] : L.people).map(function (p, k) { return h('div', { class: 'jz-p' }, [person(k, 36), h('span', { text: p.name })]); }));
     if (ART[L.art]) folk.appendChild(art(ART[L.art]));
@@ -265,6 +297,7 @@
 
   // 这一章的进度点：过了 ✓，跳过 –，正在玩的这关红底写第几关（和主游戏关卡页右上角一样）
   function paintProg() {
+    if (!ui || !ui.prog) return; // 每日一题没有进度点
     empty(ui.prog);
     LEVELS.forEach(function (Q) {
       var x = rec(Q.id), here = Q === S.L, st = x.passed ? 'done' : x.skipped ? 'skip' : 'todo';
@@ -273,7 +306,7 @@
   }
   function paintSkip() {
     var x = rec(S.L.id);
-    ui.skip.hidden = !!(x.passed || x.skipped) || x.attempts < 3;
+    ui.skip.hidden = !!DAILY || !!(x.passed || x.skipped) || x.attempts < 3; // 每日一题不用跳过：卡住了可以看答案
   }
 
   function grow() { var ta = ui.ta; ta.style.height = 'auto'; ta.style.height = Math.max(118, ta.scrollHeight + 4) + 'px'; }
@@ -646,7 +679,7 @@
 
   function showClaims(L, main) {
     var x = rec(L.id);
-    var round = +x.round || 0;
+    var round = DAILY ? 0 : +x.round || 0; // 每日一题只有一轮，每次都从第一句说起
     C = { round: round, list: L.rounds[round % L.rounds.length], i: 0, w: 0, tries: 0, wrong: 0, res: [] };
     ui.facts = L.facts.map(function (f) { return h('li', { text: f.text }); });
     main.appendChild(h('div', { class: 'jz-facts' }, [h('div', { class: 'k', text: '场景说了这几件事：' }), h('ol', {}, ui.facts)]));
@@ -665,7 +698,7 @@
     main.appendChild(ui.hintBox);
     ui.skip = h('button', { type: 'button', class: 'a-link jz-skip jz-fade', text: '卡住了？跳过这一关', hidden: true, onclick: skip });
     main.appendChild(ui.skip);
-    main.appendChild(h('p', { class: 'jz-note', text: '较真的话是事先想好的一批。每句话有没有漏洞、你摆的每种情况对不对，都事先用 Lean 在 ' + L.worlds + ' 种情况里算好、查过了（' + L.theorems + ' 条定理）。' }));
+    main.appendChild(h('p', { class: 'jz-note', text: L.note || '较真的话是事先想好的一批。每句话有没有漏洞、你摆的每种情况对不对，都事先用 Lean 在 ' + L.worlds + ' 种情况里算好、查过了（' + L.theorems + ' 条定理）。' }));
     ui.go = h('button', { type: 'button', class: 'a-btn a-main', style: 'flex:1.3', text: T.checkLabel, onclick: claimCheck });
     ui.ok = h('button', { type: 'button', class: 'a-btn', style: 'flex:1', text: T.okLabel, onclick: claimOk });
     app.appendChild(main);
@@ -779,7 +812,7 @@
   function againBtn(text) { return h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: text || '再摆摆', onclick: function () { close(); } }); }
   function onBtn(text) {
     var last = C.i + 1 >= C.list.length;
-    return h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: text || (last ? '这一轮说完了' : '下一句'), onclick: function () {
+    return h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: text || (last ? T.lastLabel || '这一轮说完了' : '下一句'), onclick: function () {
       close(function () { if (last) roundEnd(); else setClaim(C.i + 1); });
     } });
   }
@@ -877,6 +910,7 @@
   var RES = { caught: ['✓ 抓到漏洞', 'is-ok'], fine: ['✓ 认出没毛病', 'is-ok'], shown: ['看了答案', 'is-q'] };
   function roundEnd() {
     var L = S.L, shown = C.res.filter(function (r) { return r === 'shown'; }).length, pass = !shown;
+    if (DAILY) { dailyEnd(L, shown); return; }
     upd(L.id, function (x) {
       x.round = (+x.round || 0) + 1;
       if (pass && !x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); }
@@ -903,10 +937,75 @@
     col.appendChild(h('button', { type: 'button', class: 'a-link', style: 'align-self:center', text: nextOf(L) ? '跳过，去下一关' : '先不玩了', onclick: function () { close(skip); } }));
   }
 
-  // 打开哪一关
+  // ---------- 每日一题 ----------
+  // 一天的 4 句说完就算做完了（看了答案的也算）。第一次做完时每句的结果记成 score，再做一遍不改；当天做完的记 onDay，算连续几天。
+  function dailyEnd(L, shown) {
+    var pass = !shown, today = isToday(L);
+    upd(L.id, function (x) {
+      if (!x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); x.score = C.list.map(function (id, k) { return C.res[k] || 'shown'; }); }
+      if (today) x.onDay = true;
+    });
+    S.passed = true;
+    var sh = claimSheet(pass ? (today ? '今天全对！' : '全对！') : (today ? '今天的题做完了' : '这天的题做完了'), 'meh', true), col = sh.col;
+    sh.kind = pass ? 'pass' : 'done';
+    col.appendChild(h('div', { class: 'jz-rows jz-fade' }, C.list.map(function (id, k) {
+      var c = claimOf(L, id), m = RES[C.res[k]] || RES.shown;
+      return h('div', { class: 'jz-row' }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: c.reading }), mark(m[0], m[1])])]);
+    })));
+    col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head(pass ? 'meh' : 'smug', 60),
+      h('div', { class: 'jz-quip', text: pass ? L.quipDefault : '嘿嘿，有 ' + shown + ' 句你是看了答案的。明天再来较真！' })]));
+    if (today) {
+      var n = streak(), next = LEVELS[L.no];
+      col.appendChild(h('p', { class: 'jz-sum jz-fade', text: (n >= 2 ? '你已经连续 ' + n + ' 天做完当天的题了。' : '') + (next ? '明天（' + dateOf(next) + '）还有新题。' : '新题还在路上，过几天再来看看。') }));
+    }
+    col.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: today ? '好的' : '回到往期', onclick: function () { close(showList); } }));
+  }
+  function pastButton() {
+    return h('button', { type: 'button', class: 'jz-sel-dots jz-past', 'aria-label': '往期的题', onclick: function () { if (!S || !(S.busy || S.sheet)) showList(); } }, [h('span', { text: '往期' }), art(LIST)]);
+  }
+  // 往期：出过的题一天一行（今天的在最上面），点哪天做哪天。今天的题做完以后，打开这一页先看到这里
+  function showList() {
+    if (S) quit();
+    S = null;
+    ui = null;
+    empty(app);
+    var ti = todayIdx(), tl = todayLevel(), n = streak(), box;
+    document.title = '较真 · 每日一题';
+    if (/^https?:$/.test(location.protocol)) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* 改不了地址就算了 */ } }
+    var main = h('div', { class: 'jz-main jz-list' });
+    var back = HOME ? h('a', { class: 'jz-back', href: HOME, 'aria-label': '回到开始页' }, [art(BACK)]) : null;
+    main.appendChild(h('div', { class: 'jz-top' }, [back, h('div', { class: 'jz-ttl' }, [h('div', { class: 'jz-tag-s', text: T.tag }), h('h1', { text: '往期的题' })])]));
+    if (!tl) box = [h('p', { text: '新题还在路上，过几天再来看看。先做做往期的题吧。' })];
+    else if (!isDone(tl.id)) box = [h('p', { text: '今天（' + dateOf(tl) + '）的题还没做。' }), h('button', { type: 'button', class: 'a-btn a-main', style: 'width:100%', text: '做今天的题', onclick: function () { show(tl); } })];
+    else box = [h('p', { text: '今天的题做完了' + (n >= 2 ? '，已经连续 ' + n + ' 天' : '') + '。' + (LEVELS[ti + 1] ? '明天（' + dateOf(LEVELS[ti + 1]) + '）还有新题。' : '新题还在路上，过几天再来看看。') })];
+    main.appendChild(h('div', { class: 'jz-sum jz-today' }, box));
+    main.appendChild(h('div', { class: 'jz-days' }, LEVELS.filter(isOpen).reverse().map(function (Q) {
+      var x = rec(Q.id), sc = Array.isArray(x.score) ? x.score : [];
+      var good = sc.filter(function (r) { return r === 'caught' || r === 'fine'; }).length;
+      var m = !x.passed ? null : sc.length && good === sc.length ? ['✓ 全对', 'is-ok'] : ['做完了', 'is-q'];
+      return h('button', { type: 'button', class: 'jz-day' + (Q.no - 1 === ti ? ' is-today' : ''), onclick: function () { show(Q); } }, [
+        h('span', { class: 'dt', text: Q.no - 1 === ti ? '今天' : dateOf(Q) }),
+        ART[Q.art] ? art(ART[Q.art]) : null,
+        h('span', { class: 'nm', text: Q.name }),
+        m ? mark(m[0], m[1]) : Q.no - 1 > ti ? h('span', { class: 'jz-soon', text: '还没到' }) : null,
+      ]);
+    })));
+    if (DAILY.preview) main.appendChild(h('p', { class: 'jz-note', text: '这是预览：' + LEVELS.length + ' 天的题都放出来了。上线以后每天只出一道，没到的天打不开。' }));
+    main.appendChild(h('p', { class: 'jz-note', text: '每天一道新题，是 AI（Claude）照生活里的小场景出的；每句话有没有漏洞，都事先用 Lean 查过。' }));
+    app.appendChild(main);
+    if (!still()) [].forEach.call(main.children, function (el, k) { el.classList.add('jz-rise'); el.style.animationDelay = Math.min(k, 6) * 45 + 'ms'; });
+    main.scrollTop = 0;
+  }
+
+  // 打开哪一关（每日一题：地址里指定的那天到了才开；不指定就开今天的题，今天的做完了先看往期）
   var want = null;
   try { want = byId(new URLSearchParams(location.search).get('l')); } catch (e) { want = null; }
-  show(want || firstOpen() || LEVELS[0]);
+  if (DAILY) {
+    if (want && !isOpen(want)) want = null;
+    if (want) show(want);
+    else if (todayLevel() && !isDone(todayLevel().id)) show(todayLevel());
+    else showList();
+  } else show(want || firstOpen() || LEVELS[0]);
 
   // 给自动测试用
   window.JZAI = {
@@ -923,7 +1022,10 @@
     flip: function (k) { flip(k); },
     check: function () { claimCheck(); },
     ok: function () { claimOk(); },
-    get sheetKind() { return S.sheet ? S.sheet.kind || null : null; },
+    get sheetKind() { return S && S.sheet ? S.sheet.kind || null : null; },
+    // 每日一题
+    get view() { return S ? S.L.id : 'list'; },
+    daily: DAILY ? { todayIdx: todayIdx, streak: streak, dateOf: function (id) { return dateOf(byId(id)); }, list: function () { showList(); } } : null,
     claimLean: function (id, i) { return claimLean(S.L, claimOf(S.L, id), i); },
   };
 })();

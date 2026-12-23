@@ -44,7 +44,7 @@
       if (!d || !d.levels || !J) return false;
       return J.levels.some(function (L) { var R = d.levels[L.id]; return L.id !== curId && R && (R.passed || R.skipped) && modeOf(L) === mode; });
     }
-    var r = readJSON('jiaozhen_ai_rec'), D = window.JZ_AI;
+    var D = window.JZ_AI, r = readJSON(D && D.daily ? 'jiaozhen_daily_rec' : 'jiaozhen_ai_rec'); // 每日一题的成绩另记
     if (!r || !r.levels || !D) return false;
     return D.levels.some(function (L) { var x = r.levels[L.id]; return L.id !== curId && x && (x.passed || x.skipped) && modeOf(L) === mode; });
   }
@@ -70,8 +70,11 @@
       tag = h1 && h1.previousElementSibling;
       list = window.Jiaozhen ? window.Jiaozhen.levels : [];
     } else {
-      tag = F.querySelector('.jz-main .jz-tag-s');
       list = window.JZ_AI ? window.JZ_AI.levels : [];
+      // AI 页给关卡的 .jz-main 标了 data-lv（关卡 id）；每日一题标题行写的是日期，不是“第 N 关”
+      var lvEl = F.querySelector('.jz-main[data-lv]'), byId = lvEl && list.filter(function (x) { return x.id === lvEl.getAttribute('data-lv'); })[0];
+      if (lvEl) return byId ? { n: byId.no, id: byId.id, L: byId, mode: modeOf(byId) } : null;
+      tag = F.querySelector('.jz-main .jz-tag-s');
     }
     m = tag && /第\s*(\d+)\s*关/.exec(tag.textContent || '');
     if (!m) return null;
