@@ -180,7 +180,7 @@ try {
   ok(cl.id === 'more' && s.title === CLAIM_TEXT.kinds.caught.title && s.buttons.includes('这一轮说完了'), '第 4 句也抓到漏洞，这一轮说完了', s);
   await clickSheet(page, '这一轮说完了'); await wait(200);
   s = await sheet(page);
-  ok(s.title === CLAIM_TEXT.kinds.done.title && s.marks.join() === '✓ 抓到漏洞,看了答案,✓ 认出没毛病,✓ 抓到漏洞' && s.buttons.includes('再来一轮'), '看过一次答案：这一轮不算过，列出每句的结果，可以再来一轮', s);
+  ok(s.title === CLAIM_TEXT.kinds.done.title && s.marks.join() === '错 2 次后抓到,看了答案,错 1 次后认出,✓ 抓到漏洞' && s.buttons.includes('再来一轮'), '看过一次答案：这一轮不算过，列出每句的结果（错过的写错了几次），可以再来一轮', s);
   r = await recOf(page, 'C1');
   ok(r && !r.passed && r.round === 1 && r.log.includes(byId.hong.reading + '✗有漏洞却说没毛病') && r.log.includes(byId.hong.reading + '✗看了答案') && r.log.includes(byId.ming.reading + '✓') && r.log.includes(byId.gang.reading + '✗和场景对不上'), '感冒了的成绩：一轮，没过，记着每一步', r);
   await clickSheet(page, '再来一轮'); await wait(300);
@@ -203,12 +203,17 @@ try {
   ok(r && r.passed && r.round === 2 && r.tEnd > 0, '过关记进成绩', r);
 
   // ---------- 第 2、3 关：一轮全对就过 ----------
-  const playRound = async (L) => {
+  // slip：第一句先说错一次再说对
+  const playRound = async (L, slip = false) => {
     const by = Object.fromEntries(CRS[L.id].claims.map((c) => [c.id, c]));
     for (const id of L.rounds[0]) {
       const c = by[id];
       const now = await page.evaluate(() => window.JZAI.claim.id);
       if (now !== id) return `该说“${id}”，说的是“${now}”`;
+      if (slip && id === L.rounds[0][0]) {
+        await page.evaluate((v) => (v ? window.JZAI.check() : window.JZAI.ok()), c.valid); await wait(200);
+        await clickSheet(page, c.valid ? '再摆摆' : '再找找');
+      }
       if (c.valid) await page.evaluate(() => window.JZAI.ok());
       else await page.evaluate((w) => { window.JZAI.setWorld(w); window.JZAI.check(); }, c.example);
       await wait(200);
@@ -232,6 +237,11 @@ try {
   }
   const dots = await page.evaluate(() => [...document.querySelectorAll('.jz-pd')].map((d) => d.className));
   ok(dots.length === 3 && dots.every((d) => /is-done/.test(d)), '三个进度点都打了勾', dots);
+  // 没看答案、但有一句错了才改对：照样过关，只是不说“全对”（2026-12-24 修的）
+  await page.evaluate(() => { localStorage.removeItem('jiaozhen_ai_rec'); window.JZAI.show('C2'); }); await wait(300);
+  s = await playRound(FAIR, true);
+  r = await recOf(page, 'C2');
+  ok(s && s.stamp && s.title === '这一轮过了！' && !s.text.includes('全对') && /^错 1 次后/.test(s.marks[0]) && s.marks.slice(1).every((m) => /^✓/.test(m)) && r.passed, '有一句错了才改对：过关，不说全对，写着错 1 次', s);
 
   // 网页现写的 Lean 和服务器的一模一样（每关每句话、每种反例）
   for (const L of CLAIMS) {

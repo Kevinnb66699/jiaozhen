@@ -5,6 +5,7 @@
 //   网页（无头 Chrome，把浏览器的日期改成上线后的某一天）：按日期出今天的题，标题写日期；从头玩到尾（摆错、和场景对不上、
 //         抓到漏洞、认出没毛病、点错两次看答案）；一天说完记成绩、说明天还有新题；往期列出出过的题、点了能补做，没到的天打不开；
 //         连着几天做完算连续天数；题用完了说“新题还在路上”；第 1 天之前打开也是第 1 天的题；地址：今天的题不带 ?l=；
+//         每句都一次说对才写“全对”：错过再改对的、做错后刷新重来的都不算，以前记错的旧成绩也改过来；
 //         第一次玩有新手指引；成绩只记在 jiaozhen_daily_rec；360 宽的小屏上 30 天的牌子都放得下；没有报错。
 // 用法：node build/build-daily.mjs && node test/play-daily.mjs [截图目录]（要 npm i puppeteer-core；CHROME=… 指定 Chrome）
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -124,12 +125,20 @@ async function catchIt(page, L, c) {
   await page.evaluate(() => window.JZAI.check()); await wait(260);
   return target;
 }
-// 一天从头玩到尾。mode：'clean' 全对；'messy' 先交错的、摆对不上的、点错“没毛病”两次再看一次答案
+// 说错一次再关掉：有漏洞的说“没毛病”，没毛病的硬说摆出了反例
+async function slip(page, c) {
+  await page.evaluate((v) => (v ? window.JZAI.check() : window.JZAI.ok()), c.valid); await wait(260);
+  const s = await sheet(page);
+  if (!(s && s.kind === (c.valid ? 'holds' : 'missed') && !s.stamp)) ok(false, `“${c.reading}”该算说错`, s);
+  await clickSheet(page, c.valid ? '再摆摆' : '再找找');
+}
+// 一天从头玩到尾。mode：'clean' 全对；'messy' 先交错的、摆对不上的、点错“没毛病”两次再看一次答案；'slip' 前两句各说错一次再说对，不看答案
 async function playDay(page, L, mode = 'clean') {
   let s, revealed = false, first = true;
   for (const [k, c] of L.claims.entries()) {
     const cl = await page.evaluate(() => window.JZAI.claim);
     if (!(cl.id === c.id && cl.i === k && cl.w === c.start)) ok(false, `${L.name}第 ${k + 1} 句开头不对`, cl);
+    if (mode === 'slip' && k < 2) await slip(page, c);
     if (mode === 'messy' && first) {
       await page.evaluate(() => window.JZAI.check()); await wait(260);
       s = await sheet(page);
@@ -187,7 +196,7 @@ try {
   ok(/AI（Claude）出的/.test(meta.note) && meta.art && meta.icons.length === 6 && meta.icons.every(Boolean), '小字说明 AI 出题、Lean 查过；场景小图和 6 个牌子的图标都在', meta);
   await shot(page, '1-今天的题');
   let s = await playDay(page, L3, 'messy');
-  ok(s && s.kind === 'done' && s.title === '今天的题做完了' && s.text.includes('有 1 句你是看了答案的') && s.text.includes(`明天（${md(3)}）还有新题`) && s.buttons.join() === '好的', '今天的题说完（看过一次答案）：做完了，说明天还有新题', s);
+  ok(s && s.kind === 'done' && !s.stamp && s.title === '今天的题做完了' && s.text.includes('有 1 句你是看了答案的') && s.text.includes(`明天（${md(3)}）还有新题`) && s.buttons.join() === '好的', '今天的题说完（看过一次答案）：做完了，说明天还有新题', s);
   ok(skipOk(s), '做完不再来一轮、不跳关', s && s.buttons);
   let r = (await recOf(page)).levels[L3.id];
   ok(r && r.passed && r.onDay === true && r.score.length === 4 && r.score.filter((x) => x === 'shown').length === 1, '成绩记下了：做完、当天做的、哪句看了答案', r);
@@ -202,7 +211,7 @@ try {
   v = await view(page);
   ok(v.view === L1.id && v.tag === `${md(0)} · 每日一题` && v.url === `/jiaozhen/daily?l=${L1.id}`, `点 ${md(0)}：补做第 1 天“${L1.name}”，地址带 ?l=`, v);
   s = await playDay(page, L1, 'clean');
-  ok(s && s.kind === 'pass' && s.title === '全对！' && !s.text.includes('明天') && s.buttons.join() === '回到往期', '补做往期全对：全对！不说明天，按钮回往期', s);
+  ok(s && s.kind === 'pass' && s.stamp && s.title === '全对！' && !s.text.includes('明天') && s.buttons.join() === '回到往期', '补做往期全对：全对！不说明天，按钮回往期', s);
   r = (await recOf(page)).levels[L1.id];
   ok(r && r.passed && !r.onDay && r.score.every((x) => x === 'caught' || x === 'fine'), '补做的不算当天做的（不算连续天数）', r);
   await clickSheet(page, '回到往期'); await wait(400);
@@ -212,7 +221,7 @@ try {
   await page.evaluate(() => [...document.querySelectorAll('.jz-day')][0].click()); await wait(450);
   s = await playDay(page, L3, 'clean');
   r = (await recOf(page)).levels[L3.id];
-  ok(s && s.kind === 'pass' && r.score.filter((x) => x === 'shown').length === 1, '今天的再做一遍：这次全对，但记的还是第一次的成绩', { s: s && s.kind, score: r.score });
+  ok(s && s.kind === 'pass' && s.title === '这次全对！' && r.score.filter((x) => x === 'shown').length === 1, '今天的再做一遍：这次全对，但记的还是第一次的成绩', { s: s && s.title, score: r.score });
   await clickSheet(page, '好的'); await wait(300);
   const both = await page.evaluate(() => ({ daily: !!localStorage.getItem('jiaozhen_daily_rec'), ai: localStorage.getItem('jiaozhen_ai_rec') }));
   ok(both.daily && both.ai === null, '成绩只记在 jiaozhen_daily_rec，不碰 AI 关的成绩', both);
@@ -246,6 +255,54 @@ try {
   ok(v.today.includes('还没做') && !v.today.includes('连续') && v.days.length === 6 && v.days.filter((d) => /✓ 全对|做完了/.test(d)).length === 3, '往期：今天的还没做（有“做今天的题”），断了的连续天数不提', v);
   const streak = await page.evaluate(() => window.JZAI.daily.streak());
   ok(streak === 0, '连续天数：昨天没做就是 0', streak);
+  await page.close();
+
+  // 做错过的不能说全对（2026-12-24 修的）
+  const okMark = (c) => (c.valid ? '✓ 认出没毛病' : '✓ 抓到漏洞'), badMark = (c, n = 1) => `错 ${n} 次后${c.valid ? '认出' : '抓到'}`;
+  page = await open({ day: dayStr(2), rec: null });
+  s = await playDay(page, L3, 'slip');
+  ok(s && s.kind === 'done' && !s.stamp && s.title === '今天的题做完了' && !s.text.includes('全对') && s.text.includes('有 2 句你错了才改对。') && !s.text.includes('看了答案'), '错了两句再改对，没看答案：不说全对、不盖章，说有 2 句错了才改对', s);
+  ok(s && s.marks.join() === L3.claims.map((c, k) => (k < 2 ? badMark(c) : okMark(c))).join(), '每句的结果：错过的写错了几次，一次说对的打勾', s && s.marks);
+  await shot(page, '10-错过再改对');
+  r = (await recOf(page)).levels[L3.id];
+  ok(r.passed && r.onDay && r.bad.join() === '1,1,0,0' && r.score.every((x) => x === 'caught' || x === 'fine'), '成绩里记着每句错了几次，照样算当天做完', r);
+  await clickSheet(page, '好的'); await wait(400);
+  v = await view(page);
+  ok(v.days[0].includes('做完了') && !v.days[0].includes('全对'), '往期里这天写“做完了”，不打 ✓ 全对', v.days);
+  await page.evaluate(() => [...document.querySelectorAll('.jz-day')][0].click()); await wait(450);
+  s = await playDay(page, L3, 'clean');
+  await clickSheet(page, '好的'); await wait(400);
+  v = await view(page);
+  ok(s && s.title === '这次全对！' && v.days[0].includes('做完了') && !v.days[0].includes('全对'), '再做一遍都对了：说这次全对，往期还是第一次的成绩', { t: s && s.title, d: v.days });
+  await page.close();
+  // 做错以后刷新、从头再来：前面错的照样算
+  page = await open({ day: dayStr(2), rec: null });
+  await slip(page, L3.claims[0]);
+  await page.reload(); await page.waitForFunction(() => window.JZAI); await wait(450);
+  s = await playDay(page, L3, 'clean');
+  ok(s && s.kind === 'done' && s.title === '今天的题做完了' && s.marks[0] === badMark(L3.claims[0]) && s.text.includes('有 1 句你错了才改对。'), '做错以后刷新、从头都说对：也不算全对', s);
+  await page.close();
+  // 说对了几句再刷新：不算错
+  page = await open({ day: dayStr(2), rec: null });
+  if (L3.claims[0].valid) await page.evaluate(() => window.JZAI.ok()); else await catchIt(page, L3, L3.claims[0]);
+  await wait(260); await page.reload(); await page.waitForFunction(() => window.JZAI); await wait(450);
+  s = await playDay(page, L3, 'clean');
+  ok(s && s.kind === 'pass' && s.title === '今天全对！' && s.stamp, '说对一句以后刷新、从头都说对：还是全对', s);
+  await page.close();
+  // 修好以前记的成绩（没有 bad）：错过的照 log 改成“做完了”，真全对的不动，做到一半的接着算
+  const L2 = D.levels[1], good = (c) => c.reading + '✓', kindOf = (c) => (c.valid ? 'fine' : 'caught');
+  const old = (L, log, more = {}) => ({ t0: 1, tEnd: null, attempts: log.length, hints: 0, passed: false, skipped: false, log, ...more });
+  const done = (L) => ({ passed: true, tEnd: 2, onDay: true, score: L.claims.map(kindOf) });
+  page = await open({ day: dayStr(2), rec: { v: 1, levels: {
+    [L1.id]: old(L1, [L1.claims[0].reading + '✗有漏洞却说没毛病', ...L1.claims.map(good)], done(L1)),
+    [L2.id]: old(L2, [...L2.claims.map(good), L2.claims[0].reading + '✗和场景对不上', ...L2.claims.map(good)], done(L2)),
+    [L3.id]: old(L3, [L3.claims[0].reading + '✗较真的话照样成立']),
+  } } });
+  await page.evaluate(() => window.JZAI.daily.list()); await wait(400);
+  v = await view(page);
+  ok(v.days.length === 3 && v.days[2].includes('做完了') && !v.days[2].includes('全对') && v.days[1].includes('✓ 全对'), '以前错过再改对、写成全对的：改成“做完了”；第一遍真全对的还是全对', v.days);
+  r = (await recOf(page)).levels;
+  ok(r[L1.id].bad.join() === '1,0,0,0' && r[L2.id].bad.join() === '0,0,0,0' && r[L1.id].onDay && r[L3.id].bad.join() === '1' && !r[L3.id].passed, '旧成绩补上了每句错几次，连续天数不变', r);
   await page.close();
 
   // 没到的天打不开；第 1 天以前打开当第 1 天；题用完了

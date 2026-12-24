@@ -315,7 +315,8 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
 // 每关可以有自己的文案（L.text），没有就用 D.text。
 // 每日一题（build/build-daily.mjs 打包，2026-12-23 起）也用这一页：数据里有 daily = { start: 第 1 天的日期, preview: 是不是把每天的题都放出来 }，
 //   每关是一天的题（L.no 是第几天，玩法和找反例一样），按玩家自己的日期出今天的题，没到的天打不开；右上角“往期”列出出过的题（showList），
-//   一天的 4 句说完就算做完（dailyEnd），当天做完的记 onDay，算连续几天。成绩记在 jiaozhen_daily_rec，不和 AI 关混在一起。
+//   一天的 4 句说完就算做完（dailyEnd），每句都一次说对才叫“全对”；当天做完的记 onDay，算连续几天。
+//   成绩记在 jiaozhen_daily_rec，不和 AI 关混在一起。
 (function () {
   'use strict';
   var D = window.JZ_AI, T = D.text, K = T.kinds, LEVELS = D.levels;
@@ -368,7 +369,8 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
   // { v: 1, levels: { 关卡 id: { t0 第一次进关, tEnd 过关或跳过的时间（毫秒）, attempts 交了几次（判出结果的才算）, hints 看了几条提示,
   //   passed, skipped, log: ['玩家写的话（截短）✓' 或 '……✗理由还不够'] } } }
   // 主游戏（build/build-d.mjs 的 JZNEXT）只读它，“换下一位试玩者”时连同 jiaozhen_ai_ 开头的别的键一起删掉。
-  // 每日一题记在 jiaozhen_daily_rec，每天多记两样：score（第一次做完时每句的结果：caught、fine、shown），onDay（当天做完的）。
+  // 每日一题记在 jiaozhen_daily_rec，每天多记三样：score（每句的结果：caught、fine、shown）、bad（每句说对之前错了几次）、onDay（当天做完的）。
+  //   score、bad 只认每句第一次说完时的（keepFirst）：没做完就退出重来，前面错的照样算；做完以后再做一遍，成绩不改。
   var RKEY = DAILY ? 'jiaozhen_daily_rec' : 'jiaozhen_ai_rec';
   function newLevel() { return { t0: null, tEnd: null, attempts: 0, hints: 0, passed: false, skipped: false, log: [] }; }
   function readRec() {
@@ -954,7 +956,7 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
   //   和场景说的都对得上（L.known），较真的话却不成立（claim.holds）→ 抓到漏洞；
   //   或者点“这句没毛病”（claim.valid）。表和定理都是打包时 Lean 算好、查过的（server/ai/claims.mjs）。
   // 一轮说完，一句都没看答案就过关；看了答案就再来一轮（换下一组），也可以跳过。
-  var C = null; // { round 第几轮, list 这一轮的几句（id）, i 第几句, w 板子上的情况, tries 这句摆了几次, wrong 这句点错“没毛病”几次, res 这一轮每句的结果 }
+  var C = null; // { round 第几轮, list 这一轮的几句（id）, i 第几句, w 板子上的情况, tries 这句摆了几次, wrong 这句点错“没毛病”几次, res 这一轮每句的结果, bad 这一轮每句错了几次 }
   function nBitsC(L) { return L.people.length * L.attrs.length; }
   function bitsOf(L, i) { var n = nBitsC(L), b = []; for (var k = 0; k < n; k++) b.push(!!((i >> (n - 1 - k)) & 1)); return b; }
   function idxOf(b) { var n = b.length, i = 0; for (var k = 0; k < n; k++) if (b[k]) i += Math.pow(2, n - 1 - k); return i; }
@@ -982,7 +984,7 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
   function showClaims(L, main) {
     var x = rec(L.id);
     var round = DAILY ? 0 : +x.round || 0; // 每日一题只有一轮，每次都从第一句说起
-    C = { round: round, list: L.rounds[round % L.rounds.length], i: 0, w: 0, tries: 0, wrong: 0, res: [] };
+    C = { round: round, list: L.rounds[round % L.rounds.length], i: 0, w: 0, tries: 0, wrong: 0, res: [], bad: [] };
     ui.facts = L.facts.map(function (f) { return h('li', { text: f.text }); });
     main.appendChild(h('div', { class: 'jz-facts' }, [h('div', { class: 'k', text: '场景说了这几件事：' }), h('ol', {}, ui.facts)]));
     ui.claimB = h('div', { class: 'b' });
@@ -1084,23 +1086,27 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
   // 记一次（摆了一种情况、点了“没毛病”、看了答案）：attempts 加一（看答案不算），log 记“较真的话✓”或“较真的话✗怎么错的”，
   // 和说服关的提交记录一个格式：完整版“复制结果”里照抄，server/summarize.mjs 的“常见错法”照样能数
   var LOG_MARK = { caught: '✓', fine: '✓', unknown: '✗和场景对不上', holds: '✗较真的话照样成立', missed: '✗有漏洞却说没毛病', shown: '✗看了答案', shownOk: '✗看了答案' };
+  function isMiss(kind) { return kind === 'unknown' || kind === 'holds' || kind === 'missed'; } // 算错了一次的
   function noteC(c, kind) {
+    if (isMiss(kind)) C.bad[C.i] = (C.bad[C.i] || 0) + 1;
     upd(S.L.id, function (x) {
       if (kind !== 'shown' && kind !== 'shownOk') x.attempts += 1;
       x.log.push(clip(c.reading, 40) + (LOG_MARK[kind] || '✗' + kind));
       if (x.log.length > 60) x.log = x.log.slice(-60);
+      if (DAILY) keepFirst(x, C.i, kind);
     });
     paintProg();
     paintSkip();
   }
-  function claimSheet(title, face, won) {
+  // won：说对了、说完了，标题用大字，上面盖章（plain：不盖章）
+  function claimSheet(title, face, won, plain) {
     S.busy = true;
     paintBar();
     var scrim = h('div', { class: 'jz-scrim', onclick: function () { if (S.sheet && !S.sheet.won) close(); } });
     var col = h('div', { class: 'jz-col' });
     var sheet = h('div', { class: 'jz-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, [h('div', { class: 'jz-grip' }), col]);
     var sh = S.sheet = { scrim: scrim, sheet: sheet, col: col, ended: true, won: !!won };
-    if (won) col.appendChild(h('div', { class: 'jz-col' }, [art(STAMP), h('h2', { class: 'jz-big', text: title })]));
+    if (won) col.appendChild(h('div', { class: 'jz-col' }, [plain ? null : art(STAMP), h('h2', { class: 'jz-big', text: title })]));
     else col.appendChild(h('div', { class: 'jz-head' }, [head(face || 'smug', 64), h('div', { class: 'jz-pill', text: title })]));
     app.appendChild(scrim);
     app.appendChild(sheet);
@@ -1210,9 +1216,26 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
     sh.kind = 'shown';
   }
   var RES = { caught: ['✓ 抓到漏洞', 'is-ok'], fine: ['✓ 认出没毛病', 'is-ok'], shown: ['看了答案', 'is-q'] };
+  // 一句的结果怎么写：错过几次才说对的不打勾
+  function resMark(res, bad) {
+    if (bad && (res === 'caught' || res === 'fine')) return ['错 ' + bad + ' 次后' + (res === 'caught' ? '抓到' : '认出'), 'is-q'];
+    return RES[res] || RES.shown;
+  }
+  // 几句合起来：ok 一次就说对的，bad 错过才说对的，shown 看了答案的。全是 ok 才叫“全对”
+  function tally(res, bad, n) {
+    var t = { ok: 0, bad: 0, shown: 0 };
+    for (var k = 0; k < n; k++) t[res[k] !== 'caught' && res[k] !== 'fine' ? 'shown' : bad[k] ? 'bad' : 'ok'] += 1;
+    return t;
+  }
+  function resRows(L, res, bad) {
+    return h('div', { class: 'jz-rows jz-fade' }, C.list.map(function (id, k) {
+      var m = resMark(res[k], bad[k]);
+      return h('div', { class: 'jz-row' }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: claimOf(L, id).reading }), mark(m[0], m[1])])]);
+    }));
+  }
   function roundEnd() {
-    var L = S.L, shown = C.res.filter(function (r) { return r === 'shown'; }).length, pass = !shown;
-    if (DAILY) { dailyEnd(L, shown); return; }
+    if (DAILY) { dailyEnd(); return; }
+    var L = S.L, t = tally(C.res, C.bad, C.list.length), pass = !t.shown;
     upd(L.id, function (x) {
       x.round = (+x.round || 0) + 1;
       if (pass && !x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); }
@@ -1220,42 +1243,76 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
     if (pass) S.passed = true;
     paintProg();
     paintSkip();
-    var sh = claimSheet(pass ? '这一轮全对！' : K.done.title, 'meh', pass), col = sh.col;
+    var sh = claimSheet(!pass ? K.done.title : t.bad ? '这一轮过了！' : '这一轮全对！', 'meh', pass), col = sh.col;
     sh.won = true;
     sh.kind = pass ? 'pass' : 'done';
-    col.appendChild(h('div', { class: 'jz-rows jz-fade' }, C.list.map(function (id, k) {
-      var c = claimOf(L, id), m = RES[C.res[k]] || RES.shown;
-      return h('div', { class: 'jz-row' }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: c.reading }), mark(m[0], m[1])])]);
-    })));
+    col.appendChild(resRows(L, C.res, C.bad));
     if (pass) {
       col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head('meh', 60), h('div', { class: 'jz-quip', text: L.quipDefault })]));
       col.appendChild(nextButton());
       return;
     }
-    col.appendChild(h('p', { class: 'jz-sum jz-fade', text: '有 ' + shown + ' 句是看了答案的。再来一轮，较真换几句新的说；一句答案都不看就过关。' }));
+    col.appendChild(h('p', { class: 'jz-sum jz-fade', text: '有 ' + t.shown + ' 句是看了答案的。再来一轮，较真换几句新的说；一句答案都不看就过关。' }));
     col.appendChild(h('button', { type: 'button', class: 'a-btn a-main jz-fade', style: 'width:100%', text: '再来一轮', onclick: function () {
-      close(function () { C.round += 1; C.list = L.rounds[C.round % L.rounds.length]; C.res = []; setClaim(0); });
+      close(function () { C.round += 1; C.list = L.rounds[C.round % L.rounds.length]; C.res = []; C.bad = []; setClaim(0); });
     } }));
     col.appendChild(h('button', { type: 'button', class: 'a-link', style: 'align-self:center', text: nextOf(L) ? '跳过，去下一关' : '先不玩了', onclick: function () { close(skip); } }));
   }
 
   // ---------- 每日一题 ----------
-  // 一天的 4 句说完就算做完了（看了答案的也算）。第一次做完时每句的结果记成 score，再做一遍不改；当天做完的记 onDay，算连续几天。
-  function dailyEnd(L, shown) {
-    var pass = !shown, today = isToday(L);
-    upd(L.id, function (x) {
-      if (!x.passed) { x.passed = true; x.skipped = false; x.tEnd = Date.now(); x.score = C.list.map(function (id, k) { return C.res[k] || 'shown'; }); }
-      if (today) x.onDay = true;
+  // 成绩只认每句第一次说完时的：说完之前错几次记在 bad，结果记在 score，结果记上了就不再改
+  function keepFirst(x, k, kind) {
+    if (!Array.isArray(x.score)) x.score = [];
+    if (!Array.isArray(x.bad)) x.bad = [];
+    if (x.score[k]) return;
+    x.bad[k] = (x.bad[k] || 0) + (isMiss(kind) ? 1 : 0);
+    if (!isMiss(kind)) x.score[k] = kind === 'shownOk' ? 'shown' : kind;
+  }
+  // 2026-12-24 以前没记 bad，错过再改对的也写成“全对”：照 log 里一步一步的记录补上
+  function fixOld() {
+    var r = readRec(), changed = false;
+    LEVELS.forEach(function (L) {
+      var x = r.levels[L.id], y = {}, list = L.rounds[0];
+      if (!x || typeof x !== 'object' || Array.isArray(x.bad) || !Array.isArray(x.log) || !x.log.length) return;
+      x.log.forEach(function (line) {
+        list.some(function (id, k) {
+          var c = claimOf(L, id), said = clip(c.reading, 40), got = String(line).slice(said.length);
+          if (String(line).indexOf(said) !== 0 || !/^[✓✗]/.test(got)) return false;
+          keepFirst(y, k, got === LOG_MARK.fine ? (c.valid ? 'fine' : 'caught') : got === LOG_MARK.shown ? 'shown' : 'missed');
+          return true;
+        });
+      });
+      if (!y.score) return;
+      if (!x.passed || list.every(function (id, k) { return !!y.score[k]; })) x.score = y.score;
+      x.bad = list.map(function (id, k) { return y.bad[k] || 0; });
+      if (!x.passed) x.bad.length = y.bad.length;
+      changed = true;
+    });
+    if (changed) store(RKEY, JSON.stringify(r));
+  }
+  // 一天的 4 句说完就算做完了（错过的、看了答案的也算）；当天做完的记 onDay，算连续几天。
+  // 第一次做完，照成绩里记的写（中途退出重来过的，前面错的也在里面）；做完以后再做一遍，照这一遍的写
+  function dailyEnd() {
+    var L = S.L, today = isToday(L), again, x, t, pass;
+    upd(L.id, function (y) {
+      again = !!y.passed;
+      if (!again) {
+        // 成绩里缺的几句照这一遍的补上（浏览器不让存，或者半路在主游戏里换了人）
+        C.list.forEach(function (id, k) { if (!y.score || !y.score[k]) { keepFirst(y, k, C.res[k]); y.bad[k] = C.bad[k] || 0; } });
+        y.passed = true; y.skipped = false; y.tEnd = Date.now();
+      }
+      if (today) y.onDay = true;
+      x = again ? { score: C.res, bad: C.bad } : y;
     });
     S.passed = true;
-    var sh = claimSheet(pass ? (today ? '今天全对！' : '全对！') : (today ? '今天的题做完了' : '这天的题做完了'), 'meh', true), col = sh.col;
+    t = tally(x.score, x.bad, C.list.length);
+    pass = t.ok === C.list.length;
+    var sh = claimSheet(pass ? (again ? '这次全对！' : today ? '今天全对！' : '全对！') : (today ? '今天的题做完了' : '这天的题做完了'), 'meh', true, !pass), col = sh.col;
     sh.kind = pass ? 'pass' : 'done';
-    col.appendChild(h('div', { class: 'jz-rows jz-fade' }, C.list.map(function (id, k) {
-      var c = claimOf(L, id), m = RES[C.res[k]] || RES.shown;
-      return h('div', { class: 'jz-row' }, [h('div', { class: 'l1' }, [h('span', { class: 'rd', text: c.reading }), mark(m[0], m[1])])]);
-    })));
+    col.appendChild(resRows(L, x.score, x.bad));
+    var slips = [t.bad ? '有 ' + t.bad + ' 句你错了才改对' : '', t.shown ? '有 ' + t.shown + ' 句你是看了答案的' : ''].filter(Boolean).join('，');
     col.appendChild(h('div', { class: 'jz-head jz-fade' }, [head(pass ? 'meh' : 'smug', 60),
-      h('div', { class: 'jz-quip', text: pass ? L.quipDefault : '嘿嘿，有 ' + shown + ' 句你是看了答案的。明天再来较真！' })]));
+      h('div', { class: 'jz-quip', text: pass ? L.quipDefault : '嘿嘿，' + slips + '。明天再来较真！' })]));
     if (today) {
       var n = streak(), next = LEVELS[L.no];
       col.appendChild(h('p', { class: 'jz-sum jz-fade', text: (n >= 2 ? '你已经连续 ' + n + ' 天做完当天的题了。' : '') + (next ? '明天（' + dateOf(next) + '）还有新题。' : '新题还在路上，过几天再来看看。') }));
@@ -1282,9 +1339,8 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
     else box = [h('p', { text: '今天的题做完了' + (n >= 2 ? '，已经连续 ' + n + ' 天' : '') + '。' + (LEVELS[ti + 1] ? '明天（' + dateOf(LEVELS[ti + 1]) + '）还有新题。' : '新题还在路上，过几天再来看看。') })];
     main.appendChild(h('div', { class: 'jz-sum jz-today' }, box));
     main.appendChild(h('div', { class: 'jz-days' }, LEVELS.filter(isOpen).reverse().map(function (Q) {
-      var x = rec(Q.id), sc = Array.isArray(x.score) ? x.score : [];
-      var good = sc.filter(function (r) { return r === 'caught' || r === 'fine'; }).length;
-      var m = !x.passed ? null : sc.length && good === sc.length ? ['✓ 全对', 'is-ok'] : ['做完了', 'is-q'];
+      var x = rec(Q.id), all = Q.rounds[0].length;
+      var m = !x.passed ? null : tally(x.score || [], x.bad || [], all).ok === all ? ['✓ 全对', 'is-ok'] : ['做完了', 'is-q'];
       return h('button', { type: 'button', class: 'jz-day' + (Q.no - 1 === ti ? ' is-today' : ''), onclick: function () { show(Q); } }, [
         h('span', { class: 'dt', text: Q.no - 1 === ti ? '今天' : dateOf(Q) }),
         ART[Q.art] ? art(ART[Q.art]) : null,
@@ -1303,6 +1359,7 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
   var want = null;
   try { want = byId(new URLSearchParams(location.search).get('l')); } catch (e) { want = null; }
   if (DAILY) {
+    fixOld();
     if (want && !isOpen(want)) want = null;
     if (want) show(want);
     else if (todayLevel() && !isDone(todayLevel().id)) show(todayLevel());
@@ -1319,7 +1376,7 @@ window.JZ_DAILY_ART = {"phone":"<svg viewBox=\"0 0 30 28\" width=\"30\" height=\
     get status() { return status; },
     demo: DEMO,
     // 找反例
-    get claim() { return C && S.L.mode === 'claims' ? { id: curClaim().id, i: C.i, round: C.round, w: C.w, res: C.res.slice() } : null; },
+    get claim() { return C && S.L.mode === 'claims' ? { id: curClaim().id, i: C.i, round: C.round, w: C.w, res: C.res.slice(), bad: C.bad.slice() } : null; },
     setWorld: function (i) { C.w = i; paintBoard(); },
     flip: function (k) { flip(k); },
     check: function () { claimCheck(); },
